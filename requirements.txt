@@ -1,0 +1,10 @@
+# Runtime, validated with CPython 3.12 / Linux x86_64.
+mujoco==3.14.0
+glfw==2.10.2
+PyOpenGL==3.1.10
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+Pillow==12.3.0
+imageio==2.37.4
+imageio-ffmpeg==0.6.0

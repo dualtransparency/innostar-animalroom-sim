@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco>
+  <contact>
+    <exclude body1="left/base_link" body2="left/shoulder_link" />
+    <exclude body1="right/base_link" body2="right/shoulder_link" />
+    <exclude body1="torso_link" body2="left/base_link" />
+    <exclude body1="torso_link" body2="right/base_link" />
+    <exclude body1="robot_base" body2="torso_link" />
+    <exclude body1="sensor_lift_link" body2="head_tilt_link" />
+    <exclude body1="head_pan_link" body2="zed2i_link" />
+    <exclude body1="robot_base" body2="wheel_left_link" />
+    <exclude body1="robot_base" body2="wheel_right_link" />
+  </contact>
+</mujoco>

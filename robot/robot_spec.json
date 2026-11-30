@@ -1,0 +1,277 @@
+{
+  "name": "InnoStar white enclosed bimanual proxy v3",
+  "physical_robot_replica": false,
+  "units": "meters_radians_seconds",
+  "forward_axis": "+X",
+  "wheel_radius_m": 0.12,
+  "wheel_track_m": 0.56,
+  "base_box_m": [
+    0.6,
+    0.5,
+    0.2
+  ],
+  "wheel_outer_width_m": 0.63,
+  "neutral_collision_radius_m": 0.43,
+  "recommended_navigation_radius_m": 0.45,
+  "height_range_m": [
+    1.7400000000000002,
+    1.818
+  ],
+  "camera_optical_height_range_at_zero_tilt_m": [
+    0.5,
+    1.75
+  ],
+  "torso": {
+    "body": "sensor_lift_link",
+    "joint": "torso_lift",
+    "actuator": "torso_lift",
+    "range_m": [
+      0,
+      1.25
+    ],
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "neutral_control_m": 0.19999999999999996,
+    "meaning": "Independent sensor platform elevator; joint name retained for compatibility. Main torso and arm mounts remain fixed.",
+    "gravity_compensation": "Ideal gravity compensation enabled on sensor platform/head subtree",
+    "assumed": true
+  },
+  "head": {
+    "pan_body": "head_pan_link",
+    "tilt_body": "head_tilt_link",
+    "pan_joint_and_actuator": "head_pan",
+    "tilt_joint_and_actuator": "head_tilt",
+    "pan_range_rad": [
+      -2.96705972839,
+      2.96705972839
+    ],
+    "tilt_range_rad": [
+      -1.0471975512,
+      1.2217304764
+    ],
+    "pan_axis": [
+      0,
+      0,
+      1
+    ],
+    "tilt_axis": [
+      0,
+      -1,
+      0
+    ],
+    "positive_pan": "turn left counterclockwise viewed from above",
+    "positive_tilt": "look up",
+    "neutral_controls_rad": [
+      0,
+      0
+    ],
+    "pivot_height_at_zero_lift_m": 0.488,
+    "head_pan_pivot_base_xyz": [
+      0.3,
+      0,
+      0.448
+    ],
+    "head_pivot_base_xyz": [
+      0.335,
+      0,
+      0.488
+    ],
+    "pan_to_tilt_offset_m": [
+      0.035,
+      0,
+      0.04
+    ],
+    "pivot_note": "Base coordinates at torso_lift=0 and head_pan=0. Add measured lift to Z and rotate pan_to_tilt_offset XY by measured pan."
+  },
+  "camera": {
+    "model": "ZED 2i wide 2.1mm idealized stereo proxy",
+    "body": "head_tilt_link",
+    "housing_body": "zed2i_link",
+    "primary": "zed_left",
+    "stereo_pair": [
+      "zed_left",
+      "zed_right"
+    ],
+    "left_offset_m": [
+      0.092,
+      0.06,
+      0.012
+    ],
+    "right_offset_m": [
+      0.092,
+      -0.06,
+      0.012
+    ],
+    "stereo_baseline_m": 0.12,
+    "housing_width_height_depth_m": [
+      0.1753,
+      0.0303,
+      0.0431
+    ],
+    "mass_kg": 0.229,
+    "zero_lift_optical_height_m": 0.5,
+    "optical_forward": "+X",
+    "optical_image_right": "-Y",
+    "optical_image_up": "+Z",
+    "fovy_deg": 70,
+    "simulated_hfov_at_16_9_deg": 102.44785777798825,
+    "official_maximum_hfov_vfov_deg": [
+      110,
+      70
+    ],
+    "official_depth_range_m": [
+      0.3,
+      20
+    ],
+    "projection_note": "Ideal pinhole rendering with 70 degree vertical FOV; horizontal FOV follows viewport aspect. Not calibrated per-device ZED SDK optics, distortion or stereo depth error.",
+    "official_source": "https://docs.stereolabs.com/docs/products/cameras/zed/specifications",
+    "camera_center_offset_in_tilt": [
+      0.092,
+      0,
+      0.012
+    ],
+    "head_pivot_base_xyz": [
+      0.335,
+      0,
+      0.488
+    ],
+    "optical_height_range_zero_tilt_m": [
+      0.5,
+      1.75
+    ],
+    "preferred_pan_range_without_looking_into_torso_rad": [
+      -1.5708,
+      1.5708
+    ],
+    "self_occlusion_note": "At some lift/tilt settings, large rearward pan angles look toward the fixed torso/arms. Mechanical range is not a promise of an unobstructed optical ray; use base rotation or ray-cast visibility to select a view.",
+    "intrinsics_reference_resolution": [
+      1280,
+      720
+    ],
+    "intrinsics_reference_K": [
+      [
+        514.1332824271612,
+        0,
+        640
+      ],
+      [
+        0,
+        514.1332824271612,
+        360
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "intrinsics_for_viewport": "fy=height/(2*tan(35deg)); fx=fy; cx=width/2; cy=height/2"
+  },
+  "base_joints": [
+    "base_x",
+    "base_y",
+    "base_yaw"
+  ],
+  "wheel_velocity_actuators": [
+    "wheel_left",
+    "wheel_right"
+  ],
+  "recommended_max_linear_velocity_m_s": 0.25,
+  "arm_initial_qpos_per_arm": [
+    0,
+    -0.96,
+    1.16,
+    0,
+    -0.3,
+    0,
+    0.0084,
+    0.0084
+  ],
+  "arm_position_actuator_ctrl_per_arm": [
+    0,
+    -0.96,
+    1.16,
+    0,
+    -0.3,
+    0,
+    0.0084
+  ],
+  "arm_mounts_base_xyz_m": {
+    "left": [
+      -0.015,
+      0.235,
+      1.28
+    ],
+    "right": [
+      -0.015,
+      -0.235,
+      1.28
+    ]
+  },
+  "arm_mount_orientation_rpy_rad": [
+    3.141592653589793,
+    0,
+    0
+  ],
+  "arm_mount_note": "Project-designed inverted shoulder mounts allow arms to fold down beside the fixed torso; original ALOHA arm internal kinematics are unchanged.",
+  "qpos_order": "base_x, base_y, base_yaw, suspension_left, wheel_left, suspension_right, wheel_right, left arm 8, right arm 8, torso_lift, head_pan, head_tilt",
+  "actuator_order": "left arm 7, right arm 7, wheel_left, wheel_right, torso_lift, head_pan, head_tilt",
+  "neutral_ctrl": [
+    0,
+    -0.96,
+    1.16,
+    0,
+    -0.3,
+    0,
+    0.0084,
+    0,
+    -0.96,
+    1.16,
+    0,
+    -0.3,
+    0,
+    0.0084,
+    0,
+    0,
+    0.19999999999999996,
+    0,
+    0
+  ],
+  "drive_model": "dynamic planar guide + friction-driven differential wheels; no direct base actuators",
+  "limitation": "Planar guide suppresses chassis heave/roll/pitch. Wheel suspensions use 10kN/m stiffness with 250N preload each. Chassis, torso, head geometry/masses, joint strokes and mounts are design assumptions. ALOHA arms are preserved open-source components. This is not an official Mobile ALOHA, TIAGo or commercial humanoid replica.",
+  "observation_design": {
+    "source": "assets/scene.json inspection_targets[].position[2]",
+    "observation_heights_m": [
+      0.7,
+      1.7
+    ],
+    "optical_range_zero_tilt_m": [
+      0.5,
+      1.75
+    ],
+    "lift_range_m": [
+      0.0,
+      1.25
+    ],
+    "neutral_lift_m": 0.19999999999999996,
+    "vertical_margin_m": 0.05,
+    "nominal_view_pitch_deg": 0.0,
+    "rationale": "Optical centre at each compartment centre avoids up-looking. Upper centre + 50 mm reserve defines max travel; 500 mm lower service position retained.",
+    "field_of_view_check": {
+      "vertical_fov_deg": 70.0,
+      "compartment_clear_height_m": 0.85,
+      "minimum_horizontal_distance_for_full_height_m": 0.6069629028653987
+    }
+  },
+  "cmf": "Satin white chassis, fixed torso enclosure and arm shells; dark tires, lenses and service panel",
+  "thermal": {
+    "camera": "thermal_proxy",
+    "kind": "synthetic LWIR radiance proxy",
+    "registration": "co-located with zed_left for ideal registered modality comparison",
+    "hardware": "separate hypothetical thermal sensor, NOT a ZED feature",
+    "temperature_source": "configured synthetic surface temperatures; not core temperature or clinical measurement"
+  }
+}

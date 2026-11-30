@@ -1,0 +1,18 @@
+{
+  "schema": "innostar-layout-v1",
+  "source": "AnimalRoom/animalroomCAD.dxf",
+  "cad_to_world": {"origin_raw": [226.26477299, -480.0, 0], "metres_per_raw_unit": 0.099986665,
+    "basis": "4400 mm dimension / 44.005868 CAD units; DXF is plotted/scaled, INSUNITS alone is insufficient"},
+  "wall_height_m": 3.0,
+  "wall_height_status": "assumed_pending_site_measurement",
+  "room_extension_m": {"W321": 1.25, "W322": 1.70, "W323": 1.70},
+  "extension_status": "user_authorized_new_capacity_design; original_CAD_unchanged; not_as_built",
+  "rooms": [
+    {"id": "W321", "label": "犬/猴房", "bounds_raw": [314.774589575, -377.436407155, 416.790179035, -337.181039078], "door_raw": [313.274389522, -357.18448121], "entrance_space": "W307", "cad_handle": "44316"},
+    {"id": "W322", "label": "犬/猴房", "bounds_raw": [282.272240989, -418.941941943, 416.790179035, -379.436673892], "door_raw": [280.772040936, -398.690015998], "entrance_space": "W309", "cad_handle": "44318"},
+    {"id": "W323", "label": "犬/猴房", "bounds_raw": [282.272240989, -465.448143572, 416.790179035, -425.942875521], "door_raw": [280.772040936, -445.196217627], "entrance_space": "W309", "cad_handle": "4431A"}
+  ],
+  "cages": {"width_m": 0.8, "depth_m": 0.9, "height_m": 2.16, "per_side_by_room": {"W321": 11, "W322": 15, "W323": 15}, "placement_status": "user_confirmed_capacity; extended_room_design_not_as_built", "row_gap_m": 0.12, "wall_gap_m": 0.15},
+  "animals": {"per_compartment": 1, "representation": "original_procedural_rigid_monkey_proxy", "motion": "seeded_smooth_SE3_no_limb_joints", "occupancy": "simulated", "real_subject_mapping": null, "collision": false},
+  "assumptions": ["CAD geometry transcribed from selected wall faces, not a surveyed as-built", "CMF proposed: off-white hygienic walls, sage epoxy floor, teal doors, brushed 304 stainless cages", "Doors initially closed; local JSON protocol and simulated hinged door controller; no physical PLC connected", "164 original procedural rigid monkey proxies with smooth random SE3 motion; not animal biomechanics or real identities", "User authorized room length extensions: W321 +1.25 m, W322/W323 +1.70 m; design proposal NOT original CAD or surveyed as-built; 120 mm row gaps retained", "Thermal values are synthetic surface radiance, not core body temperatures or ZED measurements", "CAD drainage slope i=1% is documented but floor physics is level", "Crop boundary walls are simulation closures, not CAD walls"]
+}

@@ -1,0 +1,14 @@
+{
+  "AnimalRoom/animalroomCAD.dxf": {
+    "sha256": "29000793623ddca5a8bf2e6bfa91c558a7c3cff24eb3c55159020519fe683435",
+    "distribution": "private Release source-inputs.zip"
+  },
+  "AnimalRoom/DogRoom/CAD平面图.jpeg": {
+    "sha256": "573ef40ad57112aa03ba46f39e62465e7f54164e286b59df98adbe0196583148",
+    "distribution": "private Release source-inputs.zip"
+  },
+  "AnimalRoom/DogRoom/犬笼尺寸.jpeg": {
+    "sha256": "f43454a6e1f730bb4844c2319fca604a1561a9670b0b05471ae154d744a1f633",
+    "distribution": "private Release source-inputs.zip"
+  }
+}
