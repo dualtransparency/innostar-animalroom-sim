@@ -1,0 +1,212 @@
+--- a/drivers/net/can/usb/peak_usb/pcan_usb.c
++++ b/drivers/net/can/usb/peak_usb/pcan_usb.c
+@@ -632,7 +632,8 @@
+ 			return err;
+ 		break;
+ 	default:
+-		netdev_err(mc->netdev, "unexpected function %u\n", f);
++		if (net_ratelimit())
++			netdev_err(mc->netdev, "unexpected function %u\n", f);
+ 		break;
+ 	}
+ 
+@@ -759,8 +760,9 @@
+ 			urb->actual_length);
+ 
+ 	} else if (urb->actual_length > 0) {
+-		netdev_err(dev->netdev, "usb message length error (%u)\n",
+-			urb->actual_length);
++		if (net_ratelimit())
++			netdev_err(dev->netdev, "usb message length error (%u)\n",
++				   urb->actual_length);
+ 		err = -EINVAL;
+ 	}
+ 
+--- a/drivers/net/can/usb/peak_usb/pcan_usb_core.c
++++ b/drivers/net/can/usb/peak_usb/pcan_usb_core.c
+@@ -13,6 +13,7 @@
+ #include <linux/init.h>
+ #include <linux/module.h>
+ #include <linux/netdevice.h>
++#include <linux/ratelimit.h>
+ #include <linux/signal.h>
+ #include <linux/slab.h>
+ #include <linux/sysfs.h>
+@@ -27,6 +28,9 @@
+ MODULE_AUTHOR("Stephane Grosjean <s.grosjean@peak-system.com>");
+ MODULE_DESCRIPTION("CAN driver for PEAK-System USB adapters");
+ MODULE_LICENSE("GPL v2");
++
++/* Separate budget keeps a decoder summary observable during other net errors. */
++static DEFINE_RATELIMIT_STATE(peak_usb_decode_rs, 5 * HZ, 2);
+ 
+ /* Table of devices that work with this driver */
+ static const struct usb_device_id peak_usb_table[] = {
+@@ -265,10 +269,14 @@
+ 		/* handle these kinds of msgs only if _start callback called */
+ 		if (dev->state & PCAN_USB_STATE_STARTED) {
+ 			err = dev->adapter->dev_decode_buf(dev, urb);
+-			if (err)
++			if (err && __ratelimit(&peak_usb_decode_rs)) {
++				netdev_err(netdev,
++					   "USB RX decode failed: err=%d received=%u bytes; bounded sample\n",
++					   err, urb->actual_length);
+ 				pcan_dump_mem("received usb message",
+ 					      urb->transfer_buffer,
+-					      urb->transfer_buffer_length);
++					      urb->actual_length);
++			}
+ 		}
+ 	}
+ 
+--- a/drivers/net/can/usb/peak_usb/pcan_usb_fd.c
++++ b/drivers/net/can/usb/peak_usb/pcan_usb_fd.c
+@@ -770,15 +770,17 @@
+ 
+ 		/* check if the record goes out of current packet */
+ 		if (rx_msg_size > msg_end - msg_ptr) {
+-			netdev_err(netdev,
+-				   "got frag rec: should inc usb rx buf sze\n");
++			if (net_ratelimit())
++				netdev_err(netdev,
++					   "got frag rec: should inc usb rx buf sze\n");
+ 			err = -EBADMSG;
+ 			break;
+ 		}
+ 
+ 		rx_msg_min_size = pcan_usb_fd_rx_msg_min_size(rx_msg_type);
+ 		if (rx_msg_size < rx_msg_min_size) {
+-			netdev_err(netdev, "got short rec\n");
++			if (net_ratelimit())
++				netdev_err(netdev, "got short rec\n");
+ 			err = -EBADMSG;
+ 			break;
+ 		}
+@@ -787,7 +789,7 @@
+ 		case PUCAN_MSG_CAN_RX:
+ 			err = pcan_usb_fd_decode_canmsg(usb_if, rx_msg);
+ 			if (err < 0)
+-				goto fail;
++				return err;
+ 			break;
+ 
+ 		case PCAN_UFD_MSG_CALIBRATION:
+@@ -797,35 +799,32 @@
+ 		case PUCAN_MSG_ERROR:
+ 			err = pcan_usb_fd_decode_error(usb_if, rx_msg);
+ 			if (err < 0)
+-				goto fail;
++				return err;
+ 			break;
+ 
+ 		case PUCAN_MSG_STATUS:
+ 			err = pcan_usb_fd_decode_status(usb_if, rx_msg);
+ 			if (err < 0)
+-				goto fail;
++				return err;
+ 			break;
+ 
+ 		case PCAN_UFD_MSG_OVERRUN:
+ 			err = pcan_usb_fd_decode_overrun(usb_if, rx_msg);
+ 			if (err < 0)
+-				goto fail;
++				return err;
+ 			break;
+ 
+ 		default:
+-			netdev_err(netdev,
+-				   "unhandled msg type 0x%02x (%d): ignored\n",
+-				   rx_msg_type, rx_msg_type);
++			if (net_ratelimit())
++				netdev_err(netdev,
++					   "unhandled msg type 0x%02x (%d): ignored\n",
++					   rx_msg_type, rx_msg_type);
+ 			break;
+ 		}
+ 
+ 		msg_ptr += rx_msg_size;
+ 	}
+ 
+-fail:
+-	if (err)
+-		pcan_dump_mem("received msg",
+-			      urb->transfer_buffer, urb->actual_length);
+ 	return err;
+ }
+ 
+--- a/drivers/net/can/usb/peak_usb/pcan_usb_pro.c
++++ b/drivers/net/can/usb/peak_usb/pcan_usb_pro.c
+@@ -719,7 +719,9 @@
+ 	rec_ptr = pcan_msg_init(&usb_msg, urb->transfer_buffer,
+ 					urb->actual_length);
+ 	if (!rec_ptr) {
+-		netdev_err(netdev, "bad msg hdr len %d\n", urb->actual_length);
++		if (net_ratelimit())
++			netdev_err(netdev, "bad msg hdr len %d\n",
++				   urb->actual_length);
+ 		return -EINVAL;
+ 	}
+ 
+@@ -731,16 +733,18 @@
+ 		u16 sizeof_rec = pcan_usb_pro_sizeof_rec[pr->data_type];
+ 
+ 		if (!sizeof_rec) {
+-			netdev_err(netdev,
+-				   "got unsupported rec in usb msg:\n");
++			if (net_ratelimit())
++				netdev_err(netdev,
++					   "got unsupported rec in usb msg\n");
+ 			err = -ENOTSUPP;
+ 			break;
+ 		}
+ 
+ 		/* check if the record goes out of current packet */
+ 		if (rec_ptr + sizeof_rec > msg_end) {
+-			netdev_err(netdev,
+-				"got frag rec: should inc usb rx buf size\n");
++			if (net_ratelimit())
++				netdev_err(netdev,
++					   "got frag rec: should inc usb rx buf size\n");
+ 			err = -EBADMSG;
+ 			break;
+ 		}
+@@ -752,13 +756,13 @@
+ 		case PCAN_USBPRO_RXRTR:
+ 			err = pcan_usb_pro_handle_canmsg(usb_if, &pr->rx_msg);
+ 			if (err < 0)
+-				goto fail;
++				return err;
+ 			break;
+ 
+ 		case PCAN_USBPRO_RXSTATUS:
+ 			err = pcan_usb_pro_handle_error(usb_if, &pr->rx_status);
+ 			if (err < 0)
+-				goto fail;
++				return err;
+ 			break;
+ 
+ 		case PCAN_USBPRO_RXTS:
+@@ -766,19 +770,15 @@
+ 			break;
+ 
+ 		default:
+-			netdev_err(netdev,
+-				   "unhandled rec type 0x%02x (%d): ignored\n",
+-				   pr->data_type, pr->data_type);
++			if (net_ratelimit())
++				netdev_err(netdev,
++					   "unhandled rec type 0x%02x (%d): ignored\n",
++					   pr->data_type, pr->data_type);
+ 			break;
+ 		}
+ 
+ 		rec_ptr += sizeof_rec;
+ 	}
+-
+-fail:
+-	if (err)
+-		pcan_dump_mem("received msg",
+-			      urb->transfer_buffer, urb->actual_length);
+ 
+ 	return err;
+ }

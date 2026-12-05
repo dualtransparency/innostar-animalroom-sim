@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "kind": "distance_direction_mapping",
+  "addresses": {
+    "front": 82,
+    "right": 81,
+    "rear": 83,
+    "left": 84
+  },
+  "physical_verified": true,
+  "source": "2026-11-02 用户逐方向放置挡板确认，主机记录独立测距采样",
+  "evidence_path": "log/route_upgrade_20261102/mapping_evidence.json"
+}

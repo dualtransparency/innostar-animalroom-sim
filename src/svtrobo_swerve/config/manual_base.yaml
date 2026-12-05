@@ -1,0 +1,37 @@
+/**:
+  ros__parameters:
+    # 本机标定值仍由 params.yaml 提供；这里只覆盖运行限制。
+    control.auto_home: false
+    control.max_steer_rate: 0.5
+    control.steer_csp_speed: 1.0
+    robot.max_wheel_rpm: 50.0
+    safety.command_timeout_s: 0.5
+    safety.clear_fault_on_start: false
+    session_duration_s: 0.0
+
+    device_path: /dev/input/svtrobo-f710
+    safety.gate_until_first_a: true
+    safety.require_deadman: false
+    safety.estop_latch: true
+    startup.zero_cmd_sec: 2.0
+    velocity.max_linear: 0.5
+    velocity.limit_linear_norm: true
+    velocity.max_angular: 1.0
+    velocity.angular_scale: 1.0
+    speed_scale.min: 0.2
+    speed_scale.max: 1.0
+    speed_scale.hard_max: 1.0
+    speed_scale.initial: 0.2
+    speed_scale.step: 0.1
+    ramp.norm_accel: 0.5
+    ramp.norm_decel: 4.0
+    lift.speed: 100
+    debug.log_axes: false
+
+    # Kept off until the coordinated arm/hand executor has been deployed.
+    # F710 stays the only publisher of /svtrobot_cmd in either mode.
+    social.enabled: true
+    axis.dpad_x: 4
+    axis.dpad_y: 5
+    social.input_path: /run/svtrobo-control/svtrobo-social-input.json
+    social.state_path: /run/svtrobo-control/svtrobo-social-state.json

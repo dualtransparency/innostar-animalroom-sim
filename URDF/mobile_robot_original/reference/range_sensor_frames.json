@@ -1,0 +1,94 @@
+[
+  {
+    "name": "front",
+    "body_link": "range_front_link",
+    "sensing_frame": "range_front_sensor_frame",
+    "center_xyz_m": [
+      0.23,
+      0.0,
+      0.3005
+    ],
+    "sensing_origin_xyz_m": [
+      0.23270000000000002,
+      0.0,
+      0.3005
+    ],
+    "outward_axis": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "radius_m": 0.015,
+    "deck_top_z_m": 0.2745,
+    "height_status": "Restores the previously agreed four top-deck edge probes. CAD deck edge locations verified; 26 mm height and exact clip dimensions still require physical measurement."
+  },
+  {
+    "name": "rear",
+    "body_link": "range_rear_link",
+    "sensing_frame": "range_rear_sensor_frame",
+    "center_xyz_m": [
+      -0.23,
+      0.0,
+      0.3005
+    ],
+    "sensing_origin_xyz_m": [
+      -0.23270000000000002,
+      3.3065463576978538e-19,
+      0.3005
+    ],
+    "outward_axis": [
+      -1.0,
+      1.2246467991473532e-16,
+      0.0
+    ],
+    "radius_m": 0.015,
+    "deck_top_z_m": 0.2745,
+    "height_status": "Restores the previously agreed four top-deck edge probes. CAD deck edge locations verified; 26 mm height and exact clip dimensions still require physical measurement."
+  },
+  {
+    "name": "left",
+    "body_link": "range_left_link",
+    "sensing_frame": "range_left_sensor_frame",
+    "center_xyz_m": [
+      0.0,
+      0.277,
+      0.3005
+    ],
+    "sensing_origin_xyz_m": [
+      5.995204332975846e-19,
+      0.2797,
+      0.3005
+    ],
+    "outward_axis": [
+      2.220446049250313e-16,
+      1.0,
+      0.0
+    ],
+    "radius_m": 0.015,
+    "deck_top_z_m": 0.2745,
+    "height_status": "Restores the previously agreed four top-deck edge probes. CAD deck edge locations verified; 26 mm height and exact clip dimensions still require physical measurement."
+  },
+  {
+    "name": "right",
+    "body_link": "range_right_link",
+    "sensing_frame": "range_right_sensor_frame",
+    "center_xyz_m": [
+      0.0,
+      -0.277,
+      0.3005
+    ],
+    "sensing_origin_xyz_m": [
+      5.995204332975846e-19,
+      -0.2797,
+      0.3005
+    ],
+    "outward_axis": [
+      2.220446049250313e-16,
+      -1.0,
+      -0.0
+    ],
+    "radius_m": 0.015,
+    "deck_top_z_m": 0.2745,
+    "height_status": "Restores the previously agreed four top-deck edge probes. CAD deck edge locations verified; 26 mm height and exact clip dimensions still require physical measurement."
+  }
+]

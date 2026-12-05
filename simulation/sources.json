@@ -1,0 +1,9 @@
+{
+  "arm_description": "/home/openarm/ros2_ws/src/openarm_description",
+  "arm_model": "Expanded local v10 bimanual URDF; hand=false, ros2_control=false",
+  "O6_repository": "https://github.com/linker-bot/linkerhand-urdf",
+  "O6_revision": "075cc7d42cc1e756bdcbece0fc069a0779fc5237",
+  "user_reference_repository": "https://github.com/wjn790/vla_data_collector",
+  "user_reference_revision": "843624283ee561c3c2737789f15cf1eb66e25dab",
+  "physical_O6_mount_transform": "unknown; hands are separate models"
+}

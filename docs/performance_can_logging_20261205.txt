@@ -1,0 +1,78 @@
+PEAK USB kernel log storm — read-only investigation, 2026-12-05
+
+Installed module: peak_usb, Ubuntu 6.8.0-149.149~22.04.1.
+Module srcversion: 63D6FC7BB14A7436209EBE5.
+Evidence: log/performance_20261205/peak_usb_evidence.json and installed_pcan_dump_disassembly.txt.
+
+The installed pcan_dump_mem function directly calls _printk and print_hex_dump.
+This matches the INFO-level implementation in Linux v6.8, not dynamic-debug printing.
+Therefore disabling peak_usb dynamic debug does not stop these hexadecimal dumps.
+Reference source:
+https://raw.githubusercontent.com/torvalds/linux/v6.8/drivers/net/can/usb/peak_usb/pcan_usb_core.c
+
+A bounded journalctl kernel-only sample contained 12,000 rows spanning 0.286617 s:
+- 11,820 raw hexadecimal lines omitted from saved evidence/output.
+- 90 full-buffer dump headers (2,048 bytes each).
+- 90 matching received-message headers: 44 of 40 bytes, 40 of 20 bytes, 6 of 36 bytes.
+- No non-hex decoder-error string or interface name appeared in this short sample.
+This is approximately 41,868 log rows/s during that slice, not a long-term average.
+Counts only: log/performance_20261205/peak_usb_bounded_journal.json.
+
+The two dumps per failure and 2,048-byte buffer fit the upstream PCAN-USB FD-family
+error path. Its subordinate decode functions can also return errors without a textual
+message, for example on allocation failure or an invalid channel. The sample therefore
+does not establish low memory, malformed USB records, a specific adapter, or bad wiring.
+Reference decoder:
+https://raw.githubusercontent.com/torvalds/linux/v6.8/drivers/net/can/usb/peak_usb/pcan_usb_fd.c
+
+A maintainer-proposed fix removes duplicate dumps, prints only actual received bytes,
+and rate-limits decoder errors and dumps while retaining diagnostics:
+https://lists.openwall.net/linux-kernel/2026/11/26/1054
+This is a posted v9 patch, not proof of inclusion in an installed Ubuntu release.
+Exact Ubuntu source must be checked before any backport/package change.
+
+Recommended remedy is a scoped driver/kernel fix during a separate maintenance window,
+retaining representative errors and counts of repeated failures. Do not globally filter
+journals, lower global logging to conceal the condition, or treat logging reduction as
+repair of the unresolved adapter/firmware/resource problem. There is no verified runtime
+switch for this unconditional dump; module replacement/reset would affect active CAN
+users and was not attempted.
+
+No driver/service changes, debug-control writes, reset, interface change, CAN command,
+USB device query, robot operation, GUI restart, installation, build or reboot occurred.
+Only installed files/disassembly and a bounded existing kernel-journal sample were read.
+
+Retention audit — 2026-12-05 approximately 12:01 CST
+The host already had controls written at01:21, before the currently running log daemons:
+- /etc/systemd/journald.conf.d/60-log-cap.conf: persistent500MiB/files32MiB,
+  runtime100MiB/files16MiB.
+- /etc/logrotate.d/rsyslog: syslog/kern.log daily or above50MiB, four archives,
+  compression with delaycompress. Other listed logs retain their weekly policy.
+- /etc/systemd/system/logrotate.timer.d/60-size-check.conf: checks every minute;
+  latest12:01 logrotate.service completed successfully.
+- /etc/rsyslog.d/10-peak-usb-hexdump.conf: drops only matched kern.info peak_usb
+  raw dump headers/hex rows at rsyslog; warning/error priorities remain.
+These are existing host settings, not installed/modified by this performance task.
+
+Observed journal footprint approximately520MiB; active files/rotation granularity
+explain the slight overage. /var/log overall about1.1GiB, filesystem51GiB free.
+The bounded journal list/first-last sample retained only approximately31seconds
+(12:01:10–12:01:41) because the flood continuously evicts older journal entries.
+Other ordinary text logs are separately retained by rsyslog rotation. The existing
+rsyslog filter limits duplicate text output but does not prevent kernel/journald
+processing or the source flood. An extra periodic delete job is unnecessary and
+does not fix CPU/I/O load. No extra deletion/restart/configuration change performed.
+
+Offline repair prepared — later on2026-12-05
+User explicitly confirmed still away; prepare software only. ExactUbuntu source
+linux-hwe-6.8 6.8.0-149.149~22.04.1 obtained and matchingGCC12.3 extracted locally.
+Rebuilt baseline srcversion equals the installed63D6FC7BB14A7436209EBE5.
+Candidate srcversionF74F6EA19A9D2E2F3784EE9; exactvermagic/importCRCs checked.
+Four-source logging-only backport: remove duplicate receive dumps, actual_length
+only, dedicatedtwo corediagnostic groups/five seconds with errno/interface/length,
+decoder error print rate limits and standard suppressed counts.
+Seven extractedcallback mockedtests preserve transport/decode/resubmit semantics.
+Independentreview passed. No runtimeactivation orhardwarevalidation claimed.
+Bundle andinstructions: maintenance/peak_usb_20261205/bundle/README.txt.
+Next-boot stage/rollback helper deliberately has no runtime module reload/CAN/
+robot-service/reboot command. Neither stage nor rollback was run on the host.

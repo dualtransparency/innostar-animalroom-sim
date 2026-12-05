@@ -1,0 +1,15 @@
+test_check_is_read_only (__main__.BundleManageTests) ... ok
+test_checksum_mismatch_refused_before_stage (__main__.BundleManageTests) ... ok
+test_failed_rollback_depmod_restores_override (__main__.BundleManageTests) ... ok
+test_failed_rollback_initrd_restores_override (__main__.BundleManageTests) ... ok
+test_failed_stage_depmod_restores_stock (__main__.BundleManageTests) ... ok
+test_failed_stage_initrd_restores_stock (__main__.BundleManageTests) ... ok
+test_secureboot_enabled_refuses_stage (__main__.BundleManageTests) ... ok
+test_stage_then_rollback_and_initrd (__main__.BundleManageTests) ... ok
+test_symlink_override_refused (__main__.BundleManageTests) ... ok
+test_unknown_override_refused (__main__.BundleManageTests) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 5.570s
+
+OK

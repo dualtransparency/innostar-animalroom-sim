@@ -1,0 +1,66 @@
+[
+  {
+    "side": "RIGHT",
+    "center_mm": [
+      277.0,
+      0.0,
+      300.5
+    ],
+    "axis": [
+      1,
+      0,
+      0
+    ],
+    "deck_z_mm": 274.5,
+    "radius_mm": 15,
+    "height_status": "26 mm proposed clip offset above CAD top plate, clearing existing screw heads; actual sensor clip to measure"
+  },
+  {
+    "side": "LEFT",
+    "center_mm": [
+      -277.0,
+      0.0,
+      300.5
+    ],
+    "axis": [
+      -1,
+      0,
+      0
+    ],
+    "deck_z_mm": 274.5,
+    "radius_mm": 15,
+    "height_status": "26 mm proposed clip offset above CAD top plate, clearing existing screw heads; actual sensor clip to measure"
+  },
+  {
+    "side": "FRONT",
+    "center_mm": [
+      0.0,
+      230.0,
+      300.5
+    ],
+    "axis": [
+      0,
+      1,
+      0
+    ],
+    "deck_z_mm": 274.5,
+    "radius_mm": 15,
+    "height_status": "26 mm proposed clip offset above CAD top plate, clearing existing screw heads; actual sensor clip to measure"
+  },
+  {
+    "side": "REAR",
+    "center_mm": [
+      0.0,
+      -230.0,
+      300.5
+    ],
+    "axis": [
+      0,
+      -1,
+      0
+    ],
+    "deck_z_mm": 274.5,
+    "radius_mm": 15,
+    "height_status": "26 mm proposed clip offset above CAD top plate, clearing existing screw heads; actual sensor clip to measure"
+  }
+]

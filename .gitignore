@@ -20,3 +20,19 @@ release-assets/
 .idea/
 .vscode/
 MUJOCO_LOG.TXT
+# Runtime, credentials, dependency caches and generated artifacts
+build/
+install/
+log/
+.venv*/
+node_modules/
+!.env.example
+*.sqlite*
+*.db
+/simulation/generated/
+/deploy/generated/
+/external/tiny1c_sdk/libiruvc.so
+*.o
+*.ko
+*.exe
+*.dll

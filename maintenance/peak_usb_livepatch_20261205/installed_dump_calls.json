@@ -1,0 +1,14 @@
+{
+  "module": "/lib/modules/6.8.0-149-generic/kernel/drivers/net/can/usb/peak_usb/peak_usb.ko",
+  "calls": [
+    {
+      "function": "peak_usb_read_bulk_callback",
+      "relocation": "152f: R_X86_64_PLT32\tprint_hex_dump-0x4"
+    },
+    {
+      "function": "pcan_dump_mem",
+      "relocation": "16aa: R_X86_64_PLT32\tprint_hex_dump-0x4"
+    }
+  ],
+  "read_only": true
+}

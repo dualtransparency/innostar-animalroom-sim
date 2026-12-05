@@ -1,0 +1,100 @@
+Dengo 动物房巡检工作流 — 2026-12-05
+
+当前约束
+真机保持不运动。开发、验证及下列命令均为本地仿真或文件操作；没有启动
+电机、CAN、ROS 运动输出或控制服务。纯仿真窗口没有真机执行客户端。
+
+一、在当前 Dengo UI 中连续巡检
+1. Facility 选择犬房或猴房，再选择 Room / Cage。
+2. 展开 Mission queue，Add cage 加入当前笼位；Add room 加入该房间的
+   上层候选笼位。可 Remove / Clear queue。下层目标仍受固定相机视野限制。
+3. Plan queued patrol 生成访问顺序、路径和每笼位观察动作。规划器可优化
+   次序，界面队列随之更新，JSON 同时保留最初选择和实际执行次序。
+4. Preview 只做本地回放；Run simulation 执行巡检并保存每笼位结果。
+   Pause / Resume、Stop、Skip cage 都只作用于当前仿真。
+5. Save mission / Load mission 保存与读取计划；Restore checkpoint 恢复
+   已执行状态，恢复后保持暂停，明确 Resume 才继续。已完成或跳过的笼位
+   不重复执行。新运行要求当前位置和朝向与计划起点一致，否则重新规划。
+
+二、临时障碍与任务续接
+Run simulation 开始巡检后，Add obstacle ahead 在仿真机器人朝向前方
+1.2m 放置半径 0.18m 的障碍物。障碍在地图和三维视图中显示。
+规划器检查剩余路径；受影响时在当前位姿停下仿真进度，保持原目标，重新
+运行静态地图加障碍膨胀的 A*，再继续未完成任务。没有通路时显示 Blocked，
+保留任务和原因；Clear simulated obstacles 可移除测试障碍并重新尝试。
+同一障碍版本及同一目标的重试次数有限，不会不停计算同一条失败路线。
+这验证的是显式注入的仿真障碍；没有把真实深度或测距接入物理绕障。
+
+三、统一 Data 页
+Data 页放在同一 Dengo 主窗口中：
+- 仿真：任务进度、地图位姿、累计模拟路程、最近一次笼位 RGB / 米制深度。
+  图像显示对应笼位和模拟采集时刻，不能当成当前真机图像。
+- 实测：读取现有采集文件里的 ZED RGB / CPU 双目深度、Tiny-1C 热红外、
+  温度、里程计、IMU、四向距离。此页不会启动设备或采集服务。
+- 无效或过时数据显示不可用；热图有效不代表温度数据有效。
+- 没有模拟温度数据。真机局部里程计不替代动物房地图中的仿真位姿。
+Studio 原有里程计、路线库、动作库、深度、热红外与显示模式继续保留。
+
+四、几何与观察检查
+先展开 Geometry & real-room preparation。该高级区域默认折叠；右侧面板
+可以纵向滚动，展开队列和高级工具也不会压缩控制按钮。
+Check geometry & camera 对保存的计划进行有限采样，检查 CAD 关节范围、
+机身及臂手代理包围盒、相邻样本的保守运动包络、估计相机视场和中心射线。
+报告保存在 log/facility_missions/validation/，绑定计划、模型和地图哈希。
+它使用独立 MjData，不改变正在显示的模型。仿真障碍变化会撤销旧报告。
+检查原保存计划，不会把绕障后的运行轨迹冒充原计划已通过几何检查。
+保守包围盒重叠可能是假阳性，应查看证据；采样之间也不是连续碰撞证明。
+动力学、真实接触力、自碰撞、真实门体联动、相机标定仍未验证，报告不会
+作为真机运动许可。当前模型仍以运动学回放为主。
+
+五、真实动物房接入准备
+已提供地图到 odom 的刚性 SE(2) 配准、残差计算、测量来源/时间/里程计会话
+检查和兼容现有运动编译器的分段路径导出。所有导出均不发送控制请求。
+Save registration input template 生成空模板，至少填入两个有足够间距的
+实测对应点；建议使用三个以上分布较开的点，以便评估测量误差。
+必须保留米/弧度单位，明确实测地图版本与里程计 boot/session/calibration
+标识。不要用推测数据填成已校准。Load map registration 读取模板或拟合结果；
+Load verified localization record 读取有时间戳和来源的定位记录。
+Export transfer review 生成审核文件；缺少配准时仍可导出明确的阻断原因，
+但没有运动指令。通过文件检查也不会直接运行真机。
+现有编译器只能承接转换后的底盘路径；开门、观察采集、末端朝向、停留和
+臂手动作保留为语义步骤，尚未由真实动物房执行器串联。
+
+Agent / CLI（复用当前 Codex，无需新 API 密钥）
+Agent 可生成语义请求 JSON，再调用下列离线入口。任务目标、仿真结果、
+检查点及错误原因均为结构化 JSON；没有从模型 qpos 到电机的直通接口。
+
+cd ~/svtrobo_4ws
+.venv-whole-robot/bin/python scripts/facility_task_cli.py plan \
+  --scenario dog --room 1308 --limit 3 --output log/patrol.json
+.venv-whole-robot/bin/python scripts/facility_task_cli.py run \
+  --mission log/patrol.json --output log/patrol_runs
+.venv-whole-robot/bin/python scripts/facility_task_cli.py resume \
+  --checkpoint <巡检目录>/checkpoint.json
+.venv-whole-robot/bin/python scripts/facility_task_cli.py register \
+  --input <实测配准模板>.json --output log/registration.json
+.venv-whole-robot/bin/python scripts/facility_task_cli.py export \
+  --mission log/patrol.json --output log/transfer_review.json
+
+CLI 的 run / resume 没有渲染器，明确不生成相机图像；在 UI 中运行才保存
+逐笼位模拟 RGB / depth。--request 可以读取包含 scenario、target_ids 或
+room_id、limit、speed_m_s、dwell_s 的 JSON。所有入口都只有离线能力。
+
+任务文件与检查点
+log/facility_missions/<时间>_<场景>/plan.json
+  patrol-<id>/mission.json
+  patrol-<id>/checkpoint.json
+  patrol-<id>/result.json
+  下级每笼位独立 result.json、simulated_rgb.png、simulated_depth_m.npy
+检查点验证内容哈希、完成顺序、当前位姿、子任务结果和路径范围。
+本轮新增障碍和初始轮组朝向字段，旧版动物房计划需重新规划后保存；
+原 Studio 路线库的格式没有改变。
+
+验证及当前待办
+测试记录：log/animalroom_phase2_20261205/。
+完成离线软件链路，不等于已完成真实动物房部署。真实场地仍需：实测地图
+对应、连续定位与漂移评估、相机/升降/云台能力校准、动力学及接触模型、
+语义任务的真实执行器编排，以及用户在场时另行进行的物理验证。
+
+纯仿真界面启动：
+bash scripts/start_digital_twin.sh --simulation-only --scenario dog --windowed

@@ -1,0 +1,1039 @@
+[
+  {
+    "name": "mast_fixed",
+    "parent": "base_link",
+    "child": "mast_link",
+    "type": "fixed",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "lift_joint",
+    "parent": "mast_link",
+    "child": "lift_carriage_link",
+    "type": "prismatic",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      1.3713605457000002
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits": [
+      -0.6,
+      0.0
+    ],
+    "source": "Original slider and vertical column; travel limits unmeasured",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_right_joint1",
+    "parent": "lift_carriage_link",
+    "child": "openarm_right_link1",
+    "type": "revolute",
+    "origin_xyz": [
+      0.06949948033750641,
+      -0.08700000000019623,
+      9.07567354602179e-11
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      8.881784197001268e-16,
+      -1.0,
+      -2.947825191113081e-15
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature813",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_right_joint2",
+    "parent": "openarm_right_link1",
+    "child": "openarm_right_link2",
+    "type": "revolute",
+    "origin_xyz": [
+      0.02040000014266917,
+      -0.11050000014263955,
+      -2.003166521546973e-10
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      -1.0,
+      -7.850462262461512e-17,
+      -1.783029182976698e-10
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature1229",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_right_joint3",
+    "parent": "openarm_right_link2",
+    "child": "openarm_right_link3",
+    "type": "revolute",
+    "origin_xyz": [
+      -0.020399999988191725,
+      2.34989777636585e-10,
+      -0.06799999990195271
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      1.783022520186188e-10,
+      1.3582339723427693e-09,
+      -1.0
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature1206",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_right_joint4",
+    "parent": "openarm_right_link3",
+    "child": "openarm_right_link4",
+    "type": "revolute",
+    "origin_xyz": [
+      2.9279204061261055e-11,
+      -0.030499999793547783,
+      -0.15200000004141612
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      -7.133942721840556e-11,
+      1.0,
+      1.3582331293679158e-09
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature1192",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_right_joint5",
+    "parent": "openarm_right_link4",
+    "child": "openarm_right_link5",
+    "type": "revolute",
+    "origin_xyz": [
+      0.0007387497902562462,
+      0.03045000012994345,
+      -0.09449711234154279
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      -0.00781745814092626,
+      -1.3587458513686272e-09,
+      0.9999694432072488
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature842",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_right_joint6",
+    "parent": "openarm_right_link5",
+    "child": "openarm_right_link6",
+    "type": "revolute",
+    "origin_xyz": [
+      0.01546125019808181,
+      6.581357681056943e-11,
+      -0.04650288761765409
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      -1.0,
+      -1.6648922389856558e-10,
+      4.950332750880937e-11
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature901",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_right_joint7",
+    "parent": "openarm_right_link6",
+    "child": "openarm_right_link7",
+    "type": "revolute",
+    "origin_xyz": [
+      -0.016200000000354736,
+      -0.019499999900667947,
+      -0.07500000002537255
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      -1.6648020656452252e-10,
+      1.0,
+      1.358231564636059e-09
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature877",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_left_joint1",
+    "parent": "lift_carriage_link",
+    "child": "openarm_left_link1",
+    "type": "revolute",
+    "origin_xyz": [
+      0.06949948048015102,
+      0.0870000000001998,
+      -1.1104450692300816e-11
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      1.0318215802998608e-15,
+      1.0,
+      -6.122174808886921e-15
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature980",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_left_joint2",
+    "parent": "openarm_left_link1",
+    "child": "openarm_left_link2",
+    "type": "revolute",
+    "origin_xyz": [
+      0.020400000000024593,
+      0.11050000388432421,
+      -2.8215223490946073e-09
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      -1.0,
+      -7.850462262461512e-17,
+      -1.783029182976698e-10
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature1291",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_left_joint3",
+    "parent": "openarm_left_link2",
+    "child": "openarm_left_link3",
+    "type": "revolute",
+    "origin_xyz": [
+      -0.020399999988232373,
+      -3.976686896445258e-09,
+      -0.06799999717888872
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      1.783025922122823e-10,
+      -1.3582333376572305e-09,
+      -1.0
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature1268",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_left_joint4",
+    "parent": "openarm_left_link3",
+    "child": "openarm_left_link4",
+    "type": "revolute",
+    "origin_xyz": [
+      2.9281160829341957e-11,
+      0.030499999793524996,
+      -0.15200000004141923
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      -7.13389052751587e-11,
+      -1.0,
+      1.3582331314130003e-09
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature1254",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_left_joint5",
+    "parent": "openarm_left_link4",
+    "child": "openarm_left_link5",
+    "type": "revolute",
+    "origin_xyz": [
+      0.0007387497902863194,
+      -0.030450000129899735,
+      -0.0944971123415288
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      -0.007817458140929979,
+      1.3587447286313726e-09,
+      0.9999694432072488
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature1028",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_left_joint6",
+    "parent": "openarm_left_link5",
+    "child": "openarm_left_link6",
+    "type": "revolute",
+    "origin_xyz": [
+      0.01546125019809623,
+      -6.588246614924742e-11,
+      -0.04650288761765453
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      -1.0,
+      1.6649099610143307e-10,
+      4.950704748858239e-11
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature1087",
+    "calibration": "unverified"
+  },
+  {
+    "name": "openarm_left_joint7",
+    "parent": "openarm_left_link6",
+    "child": "openarm_left_link7",
+    "type": "revolute",
+    "origin_xyz": [
+      -0.016200000000394107,
+      0.01949999990073581,
+      -0.07500000002544405
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      -1.664815486397686e-10,
+      -1.0,
+      1.358235284615835e-09
+    ],
+    "limits": [
+      -3.141592653589793,
+      3.141592653589793
+    ],
+    "source": "Part__Feature1063",
+    "calibration": "unverified"
+  },
+  {
+    "name": "front_right_steer_joint",
+    "parent": "base_link",
+    "child": "front_right_steer_link",
+    "type": "continuous",
+    "origin_xyz": [
+      0.175,
+      -0.175,
+      0.2645
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits": null,
+    "source": "CAD steering pulley concentric axis",
+    "calibration": "unverified"
+  },
+  {
+    "name": "front_right_wheel_joint",
+    "parent": "front_right_steer_link",
+    "child": "front_right_wheel_link",
+    "type": "continuous",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      -0.15750000000000003
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "limits": null,
+    "source": "CAD hub spindle axis; +rotation rolls toward +x",
+    "calibration": "unverified"
+  },
+  {
+    "name": "front_left_steer_joint",
+    "parent": "base_link",
+    "child": "front_left_steer_link",
+    "type": "continuous",
+    "origin_xyz": [
+      0.175,
+      0.175,
+      0.2645
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits": null,
+    "source": "CAD steering pulley concentric axis",
+    "calibration": "unverified"
+  },
+  {
+    "name": "front_left_wheel_joint",
+    "parent": "front_left_steer_link",
+    "child": "front_left_wheel_link",
+    "type": "continuous",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      -0.15750000000000003
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "limits": null,
+    "source": "CAD hub spindle axis; +rotation rolls toward +x",
+    "calibration": "unverified"
+  },
+  {
+    "name": "rear_right_steer_joint",
+    "parent": "base_link",
+    "child": "rear_right_steer_link",
+    "type": "continuous",
+    "origin_xyz": [
+      -0.175,
+      -0.175,
+      0.2645
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits": null,
+    "source": "CAD steering pulley concentric axis",
+    "calibration": "unverified"
+  },
+  {
+    "name": "rear_right_wheel_joint",
+    "parent": "rear_right_steer_link",
+    "child": "rear_right_wheel_link",
+    "type": "continuous",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      -0.15750000000000003
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "limits": null,
+    "source": "CAD hub spindle axis; +rotation rolls toward +x",
+    "calibration": "unverified"
+  },
+  {
+    "name": "rear_left_steer_joint",
+    "parent": "base_link",
+    "child": "rear_left_steer_link",
+    "type": "continuous",
+    "origin_xyz": [
+      -0.175,
+      0.175,
+      0.2645
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "limits": null,
+    "source": "CAD steering pulley concentric axis",
+    "calibration": "unverified"
+  },
+  {
+    "name": "rear_left_wheel_joint",
+    "parent": "rear_left_steer_link",
+    "child": "rear_left_wheel_link",
+    "type": "continuous",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      -0.15750000000000003
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "limits": null,
+    "source": "CAD hub spindle axis; +rotation rolls toward +x",
+    "calibration": "unverified"
+  },
+  {
+    "name": "range_front_fixed",
+    "parent": "base_link",
+    "child": "range_front_link",
+    "type": "fixed",
+    "origin_xyz": [
+      0.23,
+      0.0,
+      0.3005
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": "Confirmed top-deck four-probe arrangement; height awaiting measurement",
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "range_front_sensor_frame_fixed",
+    "parent": "range_front_link",
+    "child": "range_front_sensor_frame",
+    "type": "fixed",
+    "origin_xyz": [
+      0.002700000000000008,
+      0.0,
+      0.0
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "range_rear_fixed",
+    "parent": "base_link",
+    "child": "range_rear_link",
+    "type": "fixed",
+    "origin_xyz": [
+      -0.23,
+      0.0,
+      0.3005
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      3.141592653589793
+    ],
+    "axis": null,
+    "limits": null,
+    "source": "Confirmed top-deck four-probe arrangement; height awaiting measurement",
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "range_rear_sensor_frame_fixed",
+    "parent": "range_rear_link",
+    "child": "range_rear_sensor_frame",
+    "type": "fixed",
+    "origin_xyz": [
+      0.002700000000000008,
+      6.162975822039155e-33,
+      0.0
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "range_left_fixed",
+    "parent": "base_link",
+    "child": "range_left_link",
+    "type": "fixed",
+    "origin_xyz": [
+      0.0,
+      0.277,
+      0.3005
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      1.5707963267948963
+    ],
+    "axis": null,
+    "limits": null,
+    "source": "Confirmed top-deck four-probe arrangement; height awaiting measurement",
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "range_left_sensor_frame_fixed",
+    "parent": "range_left_link",
+    "child": "range_left_sensor_frame",
+    "type": "fixed",
+    "origin_xyz": [
+      0.00269999999999998,
+      0.0,
+      0.0
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "range_right_fixed",
+    "parent": "base_link",
+    "child": "range_right_link",
+    "type": "fixed",
+    "origin_xyz": [
+      0.0,
+      -0.277,
+      0.3005
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      -1.5707963267948963
+    ],
+    "axis": null,
+    "limits": null,
+    "source": "Confirmed top-deck four-probe arrangement; height awaiting measurement",
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "range_right_sensor_frame_fixed",
+    "parent": "range_right_link",
+    "child": "range_right_sensor_frame",
+    "type": "fixed",
+    "origin_xyz": [
+      0.00269999999999998,
+      0.0,
+      0.0
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "right_hand_flange_fixed",
+    "parent": "openarm_right_link7",
+    "child": "right_hand_flange_link",
+    "type": "fixed",
+    "origin_xyz": [
+      -9.246381438288154e-12,
+      0.019499999906304716,
+      -0.0544999999625021
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "right_o6_mount_fixed",
+    "parent": "right_hand_flange_link",
+    "child": "rh_hand_base_link",
+    "type": "fixed",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      -0.0050000000000000044
+    ],
+    "origin_rpy": [
+      3.141592653589793,
+      0.0,
+      1.5707963267948966
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "right_tool0_fixed",
+    "parent": "rh_hand_base_link",
+    "child": "right_tool0",
+    "type": "fixed",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "left_hand_flange_fixed",
+    "parent": "openarm_left_link7",
+    "child": "left_hand_flange_link",
+    "type": "fixed",
+    "origin_xyz": [
+      -9.212838825156666e-12,
+      -0.019499999906315735,
+      -0.05449999996243815
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "left_o6_mount_fixed",
+    "parent": "left_hand_flange_link",
+    "child": "lh_hand_base_link",
+    "type": "fixed",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      -0.0050000000000000044
+    ],
+    "origin_rpy": [
+      3.1415926535897927,
+      0.0,
+      -1.570796326794897
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "left_tool0_fixed",
+    "parent": "lh_hand_base_link",
+    "child": "left_tool0",
+    "type": "fixed",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "camera_anchor_fixed",
+    "parent": "mast_link",
+    "child": "camera_mount_anchor",
+    "type": "fixed",
+    "origin_xyz": [
+      -0.03150052,
+      0.0,
+      1.64580239
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "camera_plate_fixed",
+    "parent": "camera_mount_anchor",
+    "child": "camera_plate_link",
+    "type": "fixed",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      0.03620000000000001
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "ball_base_fixed",
+    "parent": "camera_plate_link",
+    "child": "ball_base_link",
+    "type": "fixed",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      0.006000000000000005
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "ball_angle_fixed",
+    "parent": "ball_base_link",
+    "child": "ball_swivel_link",
+    "type": "fixed",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      0.02400000000000002
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "zed2i_mount_fixed",
+    "parent": "ball_swivel_link",
+    "child": "zed2i_mount_link",
+    "type": "fixed",
+    "origin_xyz": [
+      0.0,
+      0.0,
+      0.020999999999999908
+    ],
+    "origin_rpy": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "zed2i_left_optical_frame_fixed",
+    "parent": "zed2i_mount_link",
+    "child": "zed2i_left_optical_frame",
+    "type": "fixed",
+    "origin_xyz": [
+      0.011003597,
+      0.06,
+      0.015125239999999929
+    ],
+    "origin_rpy": [
+      -1.5707963267948966,
+      0.0,
+      -1.5707963267948966
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  },
+  {
+    "name": "zed2i_right_optical_frame_fixed",
+    "parent": "zed2i_mount_link",
+    "child": "zed2i_right_optical_frame",
+    "type": "fixed",
+    "origin_xyz": [
+      0.011003597,
+      -0.06,
+      0.015125239999999929
+    ],
+    "origin_rpy": [
+      -1.5707963267948966,
+      0.0,
+      -1.5707963267948966
+    ],
+    "axis": null,
+    "limits": null,
+    "source": null,
+    "calibration": "fixed CAD/mount frame"
+  }
+]

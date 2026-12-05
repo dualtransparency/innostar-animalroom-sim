@@ -1,0 +1,10 @@
+# Python 3.10 isolated agent environment; do not install into the ROS/MuJoCo venv.
+# Last Pydantic AI series supporting Python 3.10, verified from PyPI metadata.
+pydantic-ai-slim[openrouter]==2.54.0
+# Native OpenRouter adapter/client versions exercised by the integration tests.
+openai==3.65.0
+httpx2==2.14.0
+pydantic==2.14.4
+# Existing local facility route compiler runs in the same isolated worker.
+numpy==2.2.6
+scipy==1.15.3

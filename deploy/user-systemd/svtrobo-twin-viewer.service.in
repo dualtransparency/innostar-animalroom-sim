@@ -1,0 +1,15 @@
+[Unit]
+# User-session unit; installed separately from the robot system services.
+Description=Dengo Robot Studio · whole-robot digital twin
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+WorkingDirectory=@WORKSPACE@
+ExecStart=/bin/bash @WORKSPACE@/scripts/start_digital_twin.sh
+KillSignal=SIGTERM
+KillMode=control-group
+TimeoutStopSec=15
+Restart=no
+UMask=0027

@@ -1,0 +1,17 @@
+# Isolated, tested model-preview environment; do not install into system ROS Python.
+absl-py==2.5.1
+etils==1.13.0
+fsspec==2026.9.0
+glfw==2.11.0
+importlib_resources==7.1.0
+mujoco==3.16.0
+numpy==2.2.6
+pillow==12.3.0
+PySide6-Essentials==6.8.3
+shiboken6==6.8.3
+PyOpenGL==3.1.10
+scipy==1.15.3
+trimesh==5.1.1
+typing_extensions==4.16.0
+websockets==16.1.1
+zipp==4.1.1

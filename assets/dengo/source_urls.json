@@ -1,0 +1,10 @@
+{
+  "logo.png": "https://dengo.com/cdn/shop/files/logo.png?v=1680542020&width=600",
+  "hero.webp": "https://dengo.com/cdn/shop/files/Banner_home_desk_1_1944x_c1aaa1f9-1ae8-4729-8e08-d621698c297d.webp?v=1680607935&width=1600",
+  "footer-mark.svg": "https://dengo.com/cdn/shop/files/svgviewer-output.svg?v=1720811127&width=760",
+  "worksans-light.woff2": "https://dengo.com/cdn/fonts/work_sans/worksans_n3.9147fb8a17f92eea90fbd0f4a12980752c760985.woff2",
+  "worksans-medium.woff2": "https://dengo.com/cdn/fonts/work_sans/worksans_n5.42fc03d7028ac0f31a2ddf10d4a2904a7483a1c4.woff2",
+  "worksans-bold.woff2": "https://dengo.com/cdn/fonts/work_sans/worksans_n7.e2cf5bd8f2c7e9d30c030f9ea8eafc69f5a92f7b.woff2",
+  "WorkSans-Variable.ttf": "https://raw.githubusercontent.com/google/fonts/main/ofl/worksans/WorkSans%5Bwght%5D.ttf",
+  "WorkSans-OFL.txt": "https://raw.githubusercontent.com/google/fonts/main/ofl/worksans/OFL.txt"
+}

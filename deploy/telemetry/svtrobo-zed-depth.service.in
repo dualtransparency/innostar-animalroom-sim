@@ -1,0 +1,31 @@
+[Unit]
+Description=ZED calibrated CPU stereo depth visualization from existing image telemetry
+After=svtrobo-zed-telemetry.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@WORKSPACE@
+Environment=HOME=@HOME@
+Environment=PYTHONNOUSERSITE=1
+Environment=OPENBLAS_NUM_THREADS=1
+Environment=OMP_NUM_THREADS=1
+RuntimeDirectory=svtrobo-telemetry
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/python3 @WORKSPACE@/scripts/zed_depth_telemetry.py
+Nice=10
+CPUWeight=20
+CPUQuota=50%
+NoNewPrivileges=true
+PrivateDevices=true
+KillSignal=SIGINT
+TimeoutStopSec=5
+Restart=on-failure
+RestartSec=5
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

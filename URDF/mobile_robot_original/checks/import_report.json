@@ -1,0 +1,26 @@
+{
+  "mujoco_version": "3.16.0",
+  "files": {
+    "mobile_robot_original.xml": {
+      "nbody": 69,
+      "njnt": 45,
+      "nq": 45,
+      "nv": 45,
+      "neq": 10
+    },
+    "scene.xml": {
+      "nbody": 69,
+      "njnt": 45,
+      "nq": 45,
+      "nv": 45,
+      "neq": 10
+    },
+    "scene_floating.xml": {
+      "nbody": 69,
+      "njnt": 46,
+      "nq": 52,
+      "nv": 51,
+      "neq": 10
+    }
+  }
+}

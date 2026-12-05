@@ -1,0 +1,29 @@
+{
+  "tests_run": 172,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": true,
+  "gui_environment_tests": 162,
+  "ros_system_environment_tests": 10,
+  "patterns": [
+    "test_animalroom_provenance.py",
+    "test_animalroom_git_layout.py",
+    "test_integrated_release_export.py",
+    "test_release_dependencies.py",
+    "test_animalroom_performance.py",
+    "test_twin_measurement_stream.py",
+    "test_twin_image_presentation.py",
+    "test_touchscreen_orientation.py",
+    "test_twin_modality_strip_integration.py",
+    "test_animalroom_modalities.py",
+    "test_facility_measured_presentation.py",
+    "test_presentation_sources.py",
+    "test_thermal_display_widget.py",
+    "test_facility_execution*.py",
+    "test_motion_environment.py"
+  ],
+  "native_model_loaded": false,
+  "robot_interfaces_used": false,
+  "environment_note": "GUI tests use isolated GUI venv; controller environment tests use system Python with PyYAML, matching the existing deployment split."
+}

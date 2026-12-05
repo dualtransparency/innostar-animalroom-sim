@@ -1,0 +1,121 @@
+2026-11-03 继续上午未 resume 的工作（约12:31）。本文件优先于11月2日关机交接中的“未部署”状态。
+
+恢复的用户意图
+- 上午两段会话要求：开机后已存路线可以预览/校验；小触屏使用大按钮，固定路线与预览/执行/停止集中；全屏有停止；自主预览作为首页，不要下拉选择路线。
+- 本次没有发送运动执行请求、没有真机路线/机械臂试跑。
+
+已完成并加载
+1. twin_dashboard.py 默认自主预览首页；不自动选择旧forward_20cm，也不恢复旧全屏偏好遮住首页。明确 --display-mode 或 F11/按钮仍进入全屏。
+   固定/已存路线直接大按钮，两列且滚动；预览/执行/停止固定在上方；自定义编辑默认折叠；臂手动作改复选框。换路线撤销旧预览，执行中拒绝换路线；旧路线相对当前位姿加载。
+   概览/动作库索引随首页移动已修正；大按钮销毁前隐藏，避免刷新残影。全屏停止沿现有 stop 接口发送停止当前计划，不是实体急停替代品。
+2. route_speed_limit.py 只有 direction_mapping_verified=true 才按方向用远距放行高速；未知方向按缺测降速。近障观测仍由独立pause observer保留。
+3. social_base_monitor.py 新 set_stationary_pause：只在暂停且独立反馈连续停稳、四轮原始RPM严格为0、健康字段新鲜时，以短租约豁免零RPM量化余量。真实非零RPM、过期租约/反馈恢复保守积分，已有里程不清零。motion_plan_service负责结合静止里程计刷新租约。
+4. motion_segment_control.py 对可执行的外部动态限速提供有界速度时间预算，按整数RPM计算；不是逐帧无限延期。原目标、不前进超时、反馈/几何检查、真实停稳时间检查保留。障碍暂停时间单独计。
+5. social_program_timeline.py baseline_region_errors 与原 boolean 校验共享相同阈值，仅提供具体关节/角度。motion_plan_reference.py 准备阻断显示原因，不放宽原生起始姿态窗口。
+6. install_social_autostart.py --restore-motion-plans 已实际执行；已备份删除昨晚禁用GUI计划的维护override，恢复 --motion-plans。备份 log/social_install_20261103_122644_951625/。
+   已在板端 colcon build --packages-select svtrobo_swerve 成功，F710源/install逐字相同。停止旧base/social/GUI后重新启动；两轮毂停止日志 fault/current/speed均0，14臂关节status=0。
+   当前base/social enabled且active，GUI用户服务active，桌面登录自启动保持。最新计划后台can_prepare=true，idle，stop_confirmed=true，无fault；A未开启，neutral=true，输出[0,0,0]。
+
+验证与保留证据
+- controller/monitor/speed/真实执行循环模拟：90项通过，包括真实接收器解析器的125秒障碍held+B退出，未累计假里程；1m动态限速原目标完成，卡住仍失败。
+- 编译器/F710 gate/client/reference/pause/guard/service/UI纯逻辑/route library/presets：221项通过。
+- 之后姿态错误提示与全屏长标题修改：reference/timeline/display 56项通过（与前述有重叠）。
+- touch_dashboard_ui_check.py 离屏Qt通过，1024×600，大库19条长标题、可见操作区、换路线/拒绝活动中替换、保存加载、地图编辑、全屏停止等；无硬件调用。
+- 四条真实已存路线均能只读编译/采样（23/14/15/19段）。将臂手cue设none的只读校验均 blockers=[]；未修改用户路线文件、未生成执行请求。
+- log/resume_20261103/：源码快照completed_source_snapshot.tar.gz、Qt截图与结果、实际桌面截图、read_only_saved_route_validation.json、重载后IPC状态。
+
+当前实物姿态阻断，下一步先处理
+14个关节反馈新鲜/有效、status_nibble=0，但右臂can1:4约0.2237rad(12.8°)，原允许abs<0.20rad；can1:5约−0.9691rad(−55.5°)，超出原abs<0.35或[-0.80,-0.50]rad的捕获区间。
+所以含gentle_wave臂手的路线仍有 compiled_arm_reference/arm_pose 阻断；不是CAN掉线，不应擅自扩大窗口或把机械臂归零。
+已经异步询问用户右肘是否略弯/前臂曾转过，只观察，不扳动。若用户尚未回复，继续保留阻断。只测试底盘可在自定义编辑中取消“臂手表达”，重新预览校验；此项当前仅只读验证通过，未运动。
+
+仍须明确的限制
+- 0.5m/s是请求上限；按环境距离/缺测(.1m/s)/动态制动/短段降速。本轮未实测0.5m/s制动距离。
+- pause_resume 是停车等待、清除后原目标续行，非完整自主侧绕；四个点测距不能证明扫掠区域无障碍，ZED仍无已验证深度。上一份交接中的此限制保留。
+- 超60秒或同一区域反复遇障进入held，不反复强行朝障碍运动。GUI可停止后重规划。
+- 待后续评估：F710仍有30秒preparing超时，起步准备阶段长时间遇障与运动中held的超时行为不同；未放宽此项。7200秒任务总上限保留。
+- 升降自动动作仍未启用（高度换算/上端基准未完善）。
+
+重载命令（仅机器人停稳且手柄退出时使用，当前已完成，无需重复）
+cd ~/svtrobo_4ws
+source /opt/ros/humble/setup.bash
+colcon build --packages-select svtrobo_swerve
+source install/setup.bash
+sudo systemctl restart svtrobo-social.service
+systemctl --user restart svtrobo-twin-viewer.service
+
+
+2026-11-03 17:47 右前臂捕获姿态恢复（覆盖上文“当前实物姿态阻断”）
+用户确认：“右臂都正常呢，垂直下垂，线缆都正常，先解决这个报错，我需要不影响底盘正常移动。”
+随后12次0.1秒间隔的新鲜失能反馈：can1:5恒为-0.9317540245670255rad；can1:4约0.19131rad（10.96°）已回到旧窗口内。
+只在social_program_timeline.py新增独立J5捕获区：当前中心±1°，即[-0.9492073170869688,-0.9143007320470822]rad。保留旧[-.80,-.50]与常规区，中间未确认间隙仍拒绝；J4及其他关节限制不变。capture_evidence按命中区记录日期与实物确认。J5继续捕获当前值并保持，不归零、不增加J5运动。
+GUI reference、one-shot worker、resident worker共享该规则；CAPTURE_POSE_WINDOWS J5外包络=.96，最终仍执行离散区间检查。硬件健康、实时性、目标保持、实际偏差、B停止不变。
+验证：四个capture/reference/resident/limb测试文件77项通过，额外compiler/service/client59项通过。15个预设在当前实测参考下只读编译与blockers全部为空；未进行真机运动测试。
+部署：只在手柄退出、无活动计划、四轮0RPM时重启svtrobo-social.service，新PID449345；底盘PID94728保持不变，GUI未重启。后台can_prepare=true、idle、stop_confirmed=true、fault=null，旧prepared已清除。用户需要在原窗口重新预览校验并明确点击执行；本轮没有执行动作。
+证据：log/arm_capture_restore_20261103/capture_confirmation.json、readonly_program.json、social_program_timeline_after.py。
+此前交付的里程计压缩包不包含social_program_timeline，本次不改动该压缩包。
+
+2026-11-03 19:03 闭合巡游中止、预览/停止界面恢复
+用户反馈小范围闭合巡游走一段后不动，预览和停止也没有效果。本轮只读诊断、离线修改/验证及重载GUI，没有发送执行请求，没有重跑真机动作。
+实测日志 log/motion_plans/20261103_185032_e477fb9b：第一段平移约25.1cm、约90°转向均完成；第二条直线走约17.9cm时，左臂J1 can0:1反馈-0.252747rad/s超过保持速度阈值0.20rad/s，整段中止。四轮停车、14臂关节失能已确认。另184855左让行也因同关节-0.208791rad/s中止；184936左让行成功。
+原始帧重新解码一致，温度/状态正常；J1目标始终固定，故障前后约20ms位置下降0.153°。更符合保持纠偏瞬态，但无法仅凭日志区分机械间隙、摩擦、增益或速度估计噪声。未放宽速度/力矩/漂移保护，未声称已修好机械臂保持问题。
+界面问题：client一直保留历史执行为停止目标；GUI错过terminal帧后停留在等待停止文案。路线执行后当前位姿已改变，旧起点不能直接复用，而具体恢复提示不明显。
+修复 scripts/twin_motion_client.py：新鲜同会话停稳仲裁确认后退休旧停止目标；已停stop不再写旧请求；未确认提交、过期/断连仍保留停止能力，不把未知状态当停止。
+修复 scripts/twin_dashboard.py：idle也恢复终态显示；顶部显示上次中止原因；已停时停止按钮禁用，新的活动请求仍可停止；突出“保留路线，从当前位置重新出发”；臂手表达开关移至路线公共区，保留用户选择、不静默关闭；新计划的校验阻断优先于上次错误，旧票据不能直接重用。
+验证：client/dashboard 53项离线测试通过；1024x600离屏Qt集成通过，包括终态丢帧、长标题/停止按钮可见、折叠编辑区仍可访问臂手开关、全屏停止。真实IPC副本在临时目录回放：can_prepare=true、stop_confirmed=true、can_stop=false、pending_request_id=null，新prepare可提交；未写真实执行请求。
+当前姿态限制：中止后右肘can1:4约15.813°，超出既有起始abs<0.20rad（约11.5°）窗口。带臂手路线仍须先解决姿态与J1保持问题；纯底盘闭合路线当前只读编译/检查blockers=[]。可由用户取消“臂手表达”后重新预览执行，仅底盘路线不使能臂手；没有自动将组合动作降级。
+部署：仅重启用户svtrobo-twin-viewer.service，新PID557212，实际窗口已核对。base PID94728、social PID449345不变。重载后state idle、can_prepare=true、stop_confirmed=true；manual_armed=false、neutral=true、四轮RPM=0。最后request仍为原先stop，没有新增execute。已有桌面自启动自动加载这次Python脚本修改，无需ROS重新编译。
+证据 log/cruise_recovery_20261103/：failure_diagnosis.json、readonly_validation.json、client_replay.json、重载前后状态、只读编译程序、截图与源码快照。
+
+2026-11-03 19:32 起始姿态分级与巡游上身降级（覆盖上一节J4仍阻断的结论）
+用户要求去掉过于严格的起始姿态限制，问题优先warning，不影响底盘路线效率。本轮已开发、离线验证并加载；没有发送运动执行请求，没有真机试走。
+
+起始姿态
+- 旧J4 abs<.20rad来自早期调试，不是机械限位。shared baseline近零要求改为提示；新增捕获允许既有J4原生范围，真正参与运动时仍检查编译/实时起点+本次最大幅度，以及worker逐帧原生/目标范围。左肘原小于1°负起点例外保留。
+- 保留旧near-zero捕获区供非动作侧保持，避免新增回归：如右J4=-.001或左J4=-.1，不动它时仍允许捕获保持；选择它运动时仍按原生约束拒绝。其他肩/腕模型未标定，不直接将URDF范围或MIT编码pmax当原生机械范围。
+- 当前真实右肘15.8135°的闭合巡游+臂手只读编译blockers=[]，仅arm_start_advisory提示，仍needs_arms=true/needs_hands=true，无归零动作。
+- 对route/waypoints的历史姿态或原生屈肘目标不适合，prepare明确重编译“仅底盘”计划，新的hash/preview里臂手均无动作，并显示upper_body_skipped warning。保留其他硬件、数据源及底盘阻断；不把任意故障都吞成warning。纯臂动作preset不降级成空动作成功。
+
+运行时降级
+- 新策略pause_confirm_then_base_only只适用GUI route/waypoints，写入prepared并pin进driver_configuration摘要；其他preset继续stop_all。
+- 仅孤立保持关节Speed保护（原worker仍按.20rad/s立即停止；事后候选最多.50rad/s且其他关节健康/温度/力矩/漂移/跟踪/原生限制全部通过）可进入上身降级。按当前segment判断selected，不能借其他段的active集合放宽当前保持关节。
+- 立即向F710发布零底盘、撤销上身lease并停止双臂+双手。保留同一session/request/ticket/hash、原SegmentController/anchor/目标/已走里程；非阻塞每20ms更新paused+freeze_deadline，不把running退回preparing。
+- 两worker可信退出、同身份终态、watchdog恢复/失能/手freeze确认后，只释放上身query锁；臂/手命令锁保留至整任务结束。只读collector重开CAN socket后，要求释放锁后的新鲜14关节失能无故障、双手健康且保持冻结目标，连续0.5秒上身与四轮停稳，再继续原目标；最多6秒不能确认则全停。
+- 恢复后不重启臂手；上身保持只读监测。初始停稳阈值.05rad/s，底盘行驶时沿用原保持关节.20rad/s与2°包络，正常被动微摆不套用静止阈值。数据/观察间隙>.25秒、硬件异常、明显漂移或B/急停/心跳丢失仍全停。
+- 上身核验期间复用严格零RPM静止租约，防止量化余量累积假里程。结果分别记录base_completed、upper_body_completed、upper_body_skipped、warnings；降级后底盘完成可以completed=true，但UI明确“底盘完成，臂手已略过”，不声称全身完成。
+
+界面与验证
+- 主窗口和全屏均显示姿态提示、上身停稳核验、仅底盘续行和部分完成。warnings不加入blockers；新的真实阻断优先，历史错误不遮盖新预览。
+- 姿态/reference/resident/worker回归83项通过，最终passive/active兼容相关26项通过；prepare协议24项、compiler/client/telemetry/F710 77项、显示49项通过；原执行循环21项、新纯证据18项、新故障注入执行7项通过。包含真实监督器event逐帧重放F710 gate、B取消、缺测/冻结失败/并发故障不恢复、原目标跨段完成。离屏1024x600 Qt通过，停止按钮可见。
+- 真实185032与184855两次故障日志仅静态回放，均识别到可降级的can0:1速度事件；这不代替新策略的真机验收。
+- 19:31:51仅重启svtrobo-social.service（新PID617291）与用户GUI（新PID617505）；base PID94728未重启，CAN配置未变。开机自启动保持enabled。最新后台新session idle、can_prepare=true、stop_confirmed=true，manual_armed=false、neutral=true、四轮0RPM、14关节status=0。旧执行票据失效，下一次须重新预览后由用户执行。
+- 证据 log/upper_policy_20261103/：readonly_current_pose.json、real_abort_offline_replay.json、重载前后状态、verification.json、loaded_source_snapshot.tar.gz和截图。
+- 这次是直接加载的Python脚本，不需要colcon重新编译。新motion_plan_policy.py、motion_upper_recovery.py必须一并同步；后续真实巡游需有人观察验证降级流程，不要把离线通过写成真机已通过。
+
+
+=== 20:43 局部自主避障恢复已加载，未自动执行 ===
+用户实测58.5×58.5cm，最大59cm；按60×60cm规划。新增低速退离/侧移/重采样/接回原世界目标分支，原ticket/hash及臂手时间线保留；F710校验独立子步。策略每步<=20cm、0.05m/s、累计1m/8步/90s，缺测方向不给候选，已知点矩形扫掠检查、防反复、严格同射线3新样本撤销动态旧点。Codex gpt-6-astra有限候选选择接入，8秒合成在线请求超时，本地回退已验证。355项离线测试及板端build通过，静态障碍5小步仿真接回(0.6,0.6)，误差2.7mm为仿真非实物。另修初始上身卸载力矩等待并记录证据。用户B归零后已重启base/social/GUI，读到idle、can_prepare=true、四轮RPM和输出0，无fault。没有自动发起真机动作。详情 docs/local_recovery_20261103.txt，证据 log/local_recovery_20261103/。下一步用户MuJoCo重新预览路线、点击执行，观察恢复与回接；左侧测距间歇无效仍存在，不能把未知方向当空旷。
+
+
+=== 21:11 圆圈路线后退后中止修复（已加载，无自动重放）===
+真实记录 log/motion_plans/20261103_205645_f174c244；error=NOT_STATIONARY_582，前6恢复步已提交，第7选择后、moving记录前失败，定位对舵阶段错误立即要求静止。驱动fault码未见异常，最终停车确认。旧版本+合成0.4RPM后轮扰动0.12s准确复现（实测当时RPM没有落盘，不能等同）。修复local_align按原普通准备<=1RPM/<=15mm检查，再等待原0.3RPM/0.5s静止；仅NOT_STATIONARY允许零速重试，其余fault/stale/超限仍失败，12秒对舵和2秒停稳上限保留。已补故障阶段/stack/轮速快照、每步测距暂停原因。规划器每incident累计实际退离<=20cm，缺测侧移动作只在3个更新有效样本+冷却后一次同侧有限重试，期间不继续后退。Codex原服务PATH找不到CLI已修复resolver；按service PATH合成调用已启动但8.08s超时，本地回退，每次incident只问模型一次。119单元/接口/策略+7完整闭环测试通过，social后台已重载；base服务未重启；当前idle/can_prepare=true，手柄B状态，四轮RPM0，无fault，未自动执行圆圈。证据 log/circle_recovery_fix_20261103/verification.json。用户下一步重新预览圆圈，明确点击执行。
+
+
+2026-11-03 圆圈到点误停与 GUI 会话恢复修复
+- 真机证据 log/motion_plans/20261103_212351_5d9a6401：完成首个旋转后，平移目标 .848307 m；沿程 .848766 m、横偏 .006568 m、终点二维误差 .006584 m。stopped_outside_target_tolerance 来自旧 5 mm 到点门槛。local_recovery=null，轮组 fault=null；本次不是避障触发。此前上身 Speed: can0:1 已单独降级为 base-only 并继续，不是最终终止原因。上述数值均为轮里程估计，不是地面真值。
+- compiler v4：route/waypoints 父路段使用 15 mm 平移到点容差（小于下一段 20 mm anchor 门槛），>5 mm 记录 navigation_terminal_residual 警告。下一段从实测位置指向原 world 目标，不整体移动已规划路线。局部避障短步和其它动作仍为 5 mm；旋转、运动中横偏/偏航、硬件/反馈/停止要求未改变。常规运行、只读准备检查、绕障接回均使用 controller_for_program。
+- GUI：新 backend session 双端新鲜、闲置停稳且旧 click 过接收窗口后，退休旧 execute/pending/preview，保留用户 proposal 和 used tickets，不自动重放。准备失败显示实际原因且清旧预览；不确定写入的新 prepare 请求保留以等待匹配回包。到点误差中止直接显示中文原因。
+- F710 gate 同样要求 compiler v4 明确提供每段 speed_limit，旧缺省速度协议不扩大。
+- 本轮开发没有主动执行真机路线。保存原路线 log/circle_arrival_fix_20261103/saved_circle.json；精简诊断 diagnosis.json 与 source_sha256.json 同目录。部署/验证结果见 verification.json（完成后生成）。
+
+部署完成：237 个唯一离线测试通过；板端 svtrobo_swerve 构建成功，安装 gate 与源码 hash 一致。严格 fresh/idle/B/neutral/zero-output 检查后重启 base/social/viewer，新 session ced5c834-e8dc-477e-8320-a09952223cfc。已仅重新选中保存的圆圈并点击只读预览，v4 eligible=true/can_execute=true，未发 execute，底盘 active=false / sent_twist=0。UI截屏 preview_ready.png；后续由用户明确点击真机执行。
+
+
+2026-11-03 转舵准备滚动的可恢复处理（继圆圈到点修复）
+- 真机证据 log/motion_plans/20261103_214439_3144ed9a：后退15cm完成后，在左移准备阶段触发 Preparation wheel speed exceeds 1 RPM；后轴一轮1.7RPM，另三轮0/.1/.2RPM，fault=null。准备阶段实测最大轮滚1.284mm、保守积分5.478mm，不等于车体位移；旧日志无法证明脉冲持续时间。
+- 不移除B/急停/心跳/硬故障/反馈身份/实际运动边界。把合法反馈且准备累计轮滚仍<=15mm时的>1RPM转为明确的PreparationRollPending，撤销转舵目标（驱动park到实测角）、保持零速度，原<=.3RPM连续.5s后最多两次重试同一方向；重试不reset距离或总准备时间。
+- 若局部准备耗尽且确实已停稳，发cancelled子步与匹配id的停稳证明，原任务保留；该候选记失败，后续重新判断可行方向/保持任务。已完成的退离不重放。Gate新增cancelled但不允许其运动/转舵/跳回running，不刷新已用预算；普通硬错误仍按原流程停止。
+- 子避障步仅stopped_outside_target_tolerance转成确认停稳、记录失败和实测位置后重新观察，不宣称成功、不放宽5mm。导航父路段15mm策略不变。
+- 新增steering_preparation.jsonl记录每个准备tick的轮速、里程、转舵状态与重试；UI显示等待轮组稳定。审计目录 log/steering_settle_fix_20261103，最终部署结果见verification.json。
+
+部署完成：156个唯一离线测试通过（100核心/UI/Gate+31ordinary/settling+25计划协议）。base/social/viewer已从fresh idle/B/neutral/zero-output状态加载更新；新增cancelled当前停稳证明在local_tick和统一publish两处验证，失去证明不刷新旧true。预览票据由120s延长到600s，单次执行身份及执行前新鲜反馈/起点/配置重校验保留；社交服务已另行加载这一改动。已重新只读准备圆圈，eligible=true，未发execute。详见log/steering_settle_fix_20261103/verification.json。

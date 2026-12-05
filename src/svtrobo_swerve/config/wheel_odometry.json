@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "geometry_source": "URDF/mobile_robot_original/urdf/mobile_robot_original.urdf: four steer_joint origins",
+  "wheel_xy_m": [[0.175, 0.175], [0.175, -0.175], [-0.175, 0.175], [-0.175, -0.175]],
+  "geometry_ground_verified": false,
+  "translation_scale": 1.0,
+  "distance_calibrated": false,
+  "calibration_evidence": null,
+  "frame_id": "odom",
+  "child_frame_id": "base_link",
+  "publish_tf": false,
+  "freshness_s": 0.25,
+  "max_skew_s": 0.1,
+  "note": "Read-only wheel estimate. Wheel circumference and steering zeros are loaded from params.yaml; this config never changes motion control."
+}

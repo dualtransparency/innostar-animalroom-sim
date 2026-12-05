@@ -1,0 +1,14 @@
+{
+  "patch_sha256": "169b595e38b4468a1155b2c03ecd09874d5e5e072585f81a979a15cd3fcd3f01",
+  "candidate_sha256": "871298e73ab8a764a1d5926e9bb5aba255229f3d01b754134b77c18e1f1c4fba",
+  "external_symbols_added": [
+    "___ratelimit"
+  ],
+  "external_symbols_removed": [],
+  "vermagic_unchanged": true,
+  "aliases_unchanged": true,
+  "dependencies_unchanged": true,
+  "baseline_srcversion": "63D6FC7BB14A7436209EBE5",
+  "patched_srcversion": "F74F6EA19A9D2E2F3784EE9",
+  "no_runtime_actions": true
+}

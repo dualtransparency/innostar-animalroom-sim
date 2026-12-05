@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Dengo Robot Studio
+Comment=Dengo live robot, perception and motion workspace
+Icon=@WORKSPACE@/assets/dengo/dengo-app.svg
+Exec=/bin/bash @WORKSPACE@/scripts/start_twin_desktop.sh
+Terminal=false
+Hidden=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=8

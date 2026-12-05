@@ -1,0 +1,39 @@
+{
+  "units": "mm",
+  "overall_width": 600.0,
+  "overall_depth": 200.0,
+  "slot_width": 51.0,
+  "slot_depth": 150.0,
+  "bridge_depth": 50.0,
+  "wheel_width_measured_by_operator": 50,
+  "slot_total_nominal_clearance": 1,
+  "slot_center_pitch_measured_by_operator": 350.0,
+  "slot_center_x": [
+    125.0,
+    475.0
+  ],
+  "slot_x_ranges": [
+    [
+      99.5,
+      150.5
+    ],
+    [
+      449.5,
+      500.5
+    ]
+  ],
+  "slot_y_range_svg": [
+    50.0,
+    200.0
+  ],
+  "minimum_outer_side_web": 99.5,
+  "middle_web": 299.0,
+  "material": null,
+  "material_thickness": null,
+  "wheel_diameter_measured": null,
+  "kerf_compensation_mm": null,
+  "nominal_geometry_only": true,
+  "application": "Removable non-load-bearing alignment gauge; requires external chassis datum and repeatable working height. Not a powered wheel restraint.",
+  "direction_convention": "SVG origin upper left. Slots open at y=200. BODY AXIS is bidirectional, not drive polarity.",
+  "design_validation_scope": "2D geometry/export only; stiffness, accessibility, tire profile and repeatability require fit check."
+}

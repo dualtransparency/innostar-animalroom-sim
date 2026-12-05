@@ -1,0 +1,10 @@
+{
+  "stock_sha256": "371c900be2c85ffb1fea23f3d371d59a759de99dcdb80fd764fcfa850721a66e",
+  "stock_unchanged": true,
+  "loaded_srcversion": "63D6FC7BB14A7436209EBE5",
+  "loaded_driver_is_original": true,
+  "kernel_taint": "0",
+  "override_exists": false,
+  "robot_motion_requested": false,
+  "drivers_loaded_or_unloaded": false
+}

@@ -1,0 +1,20 @@
+gpg: 钥匙箱‘/home/openarm/svtrobo_4ws/maintenance/peak_usb_20261205/source/gnupg/pubring.kbx’已创建
+gpg: /home/openarm/svtrobo_4ws/maintenance/peak_usb_20261205/source/gnupg/trustdb.gpg：建立了信任度数据库
+gpg: 密钥 8A986318F1D44369：公钥 “Ian Whitfield <ian.whitfield@canonical.com>” 已导入
+gpg: 处理的总数：1
+gpg:               已导入：1
+[GNUPG:] NEWSIG ian.whitfield@canonical.com
+[GNUPG:] KEY_CONSIDERED 726221222C0F68DFF21B8EC78A986318F1D44369 0
+[GNUPG:] SIG_ID VBTRf37yipLwZBMHyzTEDzn2tJ4 2026-10-28 1793218199
+[GNUPG:] GOODSIG 8A986318F1D44369 Ian Whitfield <ian.whitfield@canonical.com>
+[GNUPG:] VALIDSIG 726221222C0F68DFF21B8EC78A986318F1D44369 2026-10-28 1793218199 0 4 0 1 10 01 726221222C0F68DFF21B8EC78A986318F1D44369
+[GNUPG:] KEY_CONSIDERED 726221222C0F68DFF21B8EC78A986318F1D44369 0
+[GNUPG:] TRUST_UNDEFINED 0 pgp
+[GNUPG:] VERIFICATION_COMPLIANCE_MODE 23
+gpg: 签名建立于 Thu Oct 29 04:09:59 2026 CST
+gpg:                使用 RSA 密钥 726221222C0F68DFF21B8EC78A986318F1D44369
+gpg:                签发者 "ian.whitfield@canonical.com"
+gpg: 完好的签名，来自于 “Ian Whitfield <ian.whitfield@canonical.com>” [未知]
+gpg: 警告：此密钥未被受信任签名认证！
+gpg:          没有证据表明此签名属于其声称的所有者。
+主密钥指纹： 7262 2122 2C0F 68DF F21B  8EC7 8A98 6318 F1D4 4369

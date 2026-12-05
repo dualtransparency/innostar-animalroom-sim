@@ -1,0 +1,38 @@
+[
+  {
+    "name": "linux-hwe-6.8_6.8.0.orig.tar.gz",
+    "sha256": "26512115972bdf017a4ac826cc7d3e9b0ba397d4f85cd330e4e4ff54c78061c8",
+    "size": 230060117,
+    "url": "https://mirrors.ustc.edu.cn/ubuntu/pool/main/l/linux-hwe-6.8/linux-hwe-6.8_6.8.0.orig.tar.gz"
+  },
+  {
+    "name": "linux-hwe-6.8_6.8.0-149.149~22.04.1.diff.gz",
+    "sha256": "078f599a322ed94777da232a60db92beefc936df00e53797f86b1816312f719f",
+    "size": 13467720,
+    "url": "https://mirrors.ustc.edu.cn/ubuntu/pool/main/l/linux-hwe-6.8/linux-hwe-6.8_6.8.0-149.149~22.04.1.diff.gz"
+  },
+  {
+    "name": "gcc-12_12.3.0-1ubuntu1~22.04.3_amd64.deb",
+    "sha256": "f1ce0ee798bd9c3d30c5602962521fc7faf309795fc6596de88df1cfc4732d55",
+    "size": 21740140,
+    "url": "https://mirrors.ustc.edu.cn/ubuntu/pool/main/g/gcc-12/gcc-12_12.3.0-1ubuntu1~22.04.3_amd64.deb"
+  },
+  {
+    "name": "cpp-12_12.3.0-1ubuntu1~22.04.3_amd64.deb",
+    "sha256": "58a71c973aaaa24e2194ac061c362118e9aab3f2c926c92f6ecc70f82ac78c76",
+    "size": 10833634,
+    "url": "https://mirrors.ustc.edu.cn/ubuntu/pool/main/g/gcc-12/cpp-12_12.3.0-1ubuntu1~22.04.3_amd64.deb"
+  },
+  {
+    "name": "libgcc-12-dev_12.3.0-1ubuntu1~22.04.3_amd64.deb",
+    "sha256": "a9933d9949219f3a0598bf48390091f45c03c036fe736de38f33b7c60eddca0e",
+    "size": 2617904,
+    "url": "https://mirrors.ustc.edu.cn/ubuntu/pool/main/g/gcc-12/libgcc-12-dev_12.3.0-1ubuntu1~22.04.3_amd64.deb"
+  },
+  {
+    "name": "gcc-12-base_12.3.0-1ubuntu1~22.04.3_amd64.deb",
+    "sha256": "7f9253b7e0976f0526fc21346c73ee006e185a7b2f2f865048ea78a2af55bc8d",
+    "size": 215782,
+    "url": "https://mirrors.ustc.edu.cn/ubuntu/pool/main/g/gcc-12/gcc-12-base_12.3.0-1ubuntu1~22.04.3_amd64.deb"
+  }
+]

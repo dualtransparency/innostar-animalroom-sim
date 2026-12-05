@@ -1,0 +1,26 @@
+[Unit]
+Description=Experimental wheel and ZED gyro odometry comparison observer
+After=svtrobo-wheel-odometry.service svtrobo-zed-imu.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@WORKSPACE@
+Environment=HOME=@HOME@
+Environment=ROS_DOMAIN_ID=0
+Environment=ROS_LOCALHOST_ONLY=1
+Environment=PYTHONNOUSERSITE=1
+RuntimeDirectory=svtrobo-telemetry
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+ExecStart=/bin/bash --noprofile --norc @WORKSPACE@/scripts/start_wheel_imu_odometry.sh
+KillSignal=SIGINT
+TimeoutStopSec=5
+Restart=on-failure
+RestartSec=3
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

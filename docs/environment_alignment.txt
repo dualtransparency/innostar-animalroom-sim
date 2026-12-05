@@ -1,0 +1,29 @@
+区域 CAD / Blender 与整机数字孪生的后续接入
+
+目前地图显示使用本机 wheel_odometry 的局部 odom 坐标。区域模型尚未导入；
+在界面中点选的航点只驱动虚拟模型，没有真机导航输出，也没有环境避障验证。
+
+区域文件到位时，需要一起约定以下几项：
+1. 文件使用的长度单位、竖直方向，以及一个容易在实地找到的地图原点。
+   保留原始 .blend/CAD，另提供可导出的网格；显示网格和简化碰撞网格可以分开。
+2. 地面、墙、柱、门洞和固定障碍的范围；可移动物体不能仅依靠静态模型。
+3. 起始时机器人 base_link 在地图中的 x、y 和航向，不能只给一个位置点。
+   同时记录该时刻的 odom 位姿，避免把运行了一段时间的非零里程当作零点。
+
+坐标关系采用 T_map_odom = T_map_base_start × inverse(T_odom_base_start)。
+scripts/twin_odometry_view.py 的 MapAnchor.from_reference 已实现这个二维刚体变换，
+它只是显示坐标配准：不覆盖实时里程，不重置编码器，不发送 TF/运动命令。
+
+CAD 与已知起点会帮助检查比例、墙体位置、通道宽度和规划终点，也可减少初始定位的不确定性。
+但这两个输入不会持续测量机器人真实位置，不能消除轮滑、转舵/轮径误差和 IMU 漂移。
+后续仍需由相机定位、可观测地标等持续更新 map→odom，且需要处理定位丢失与动态障碍。
+目前 ZED 提供原始双目 RGB 和 IMU，尚未在本工程启用深度或视觉定位；
+四向测距也不是完整环境模型，现有方向映射/侧向无效读数仍需核对。
+
+因此本次自主预览只验证航点跟随的运动学行为和界面交互。
+后续真机自主导航还要统一底盘几何、完成位置/航向实测、接入定位与障碍观测，
+并通过现有控制仲裁实现目标到达、反馈失效和停止处理。
+
+参考：ROS 坐标系定义及 Nav2 状态估计（本次查阅）
+https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-0105.rst
+https://docs.nav2.org/rolling/getting_started/navigation_concepts/state_estimation/

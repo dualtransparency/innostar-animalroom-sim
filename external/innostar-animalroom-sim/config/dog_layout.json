@@ -1,0 +1,56 @@
+{
+  "schema": "innostar-dog-layout-v1",
+  "source": "AnimalRoom/DogRoom/CAD平面图.jpeg",
+  "cage_source": "AnimalRoom/DogRoom/犬笼尺寸.jpeg",
+  "source_status": "raster_plan_reconstruction_with_authorized_room_extensions_NOT_as_built",
+  "raster_calibration": {
+    "metres_per_pixel": 0.01256,
+    "dimension_checks": [[4400, 350], [2700, 215], [4000, 319]],
+    "dimension_units": "millimetres / image pixels",
+    "note": "Approximate reading of screenshot dimension endpoints; no editable dog CAD supplied. X right, Y up, Z up."
+  },
+  "rooms": [
+    {"id": "1308", "bank": "west", "row": "north"},
+    {"id": "1307", "bank": "east", "row": "north"},
+    {"id": "1310", "bank": "west", "row": "south"},
+    {"id": "1309", "bank": "east", "row": "south"}
+  ],
+  "room_length_m": 7.50,
+  "room_width_m": 5.75,
+  "raster_room_length_estimate_m": 5.5264,
+  "preparation_width_m": 3.0,
+  "cages": {
+    "per_side": 5,
+    "width_m": 1.080,
+    "depth_m": 0.930,
+    "height_m": 2.240,
+    "tier_outer_height_m": 0.900,
+    "deck_heights_m": [0.30, 1.32],
+    "row_gap_m": 0.12,
+    "wall_gap_m": 0.15,
+    "caster_height_m": 0.130,
+    "tray_clearance_m": 0.120,
+    "side_door_m": [0.43, 0.90],
+    "square_tube_m": 0.030,
+    "square_tube_wall_m": 0.0015,
+    "sheet_thickness_m": 0.001,
+    "roof_rod_diameter_m": 0.004,
+    "roof_clear_grid_m": 0.0254,
+    "front_rod_diameter_m": 0.008,
+    "front_clear_gap_m": 0.032,
+    "perimeter_rod_diameter_m": 0.0095
+  },
+  "observation_heights_m": [0.60, 1.62],
+  "assumptions": [
+    "Four named dog rooms and the central preparation space are reconstructed; neighbouring cropped rooms are not invented.",
+    "Five physical units on each side are counted from the supplied plan. Double-tier specification gives 20 independent compartments per room, 80 total. The procurement quantity 230 is NOT the quantity of this cropped region.",
+    "The 1080 mm dimension is placed along the row and 930 mm perpendicular to it; dimension orientation is a fit-out assumption.",
+    "Room width 5.75 m and preparation width 3.0 m are rounded raster estimates. Both east and west wings extend outward by 1.9736 m per room, preserving central connections.",
+    "Wall height 3.0 m, opening 1.25 x 2.2 m, door hinges and automatic devices are simulation assumptions.",
+    "The north mixed corridor 1302 is cropped: modelled depth 2.6 m is an explicit simulation closure. Southern cropped openings are closed at the scenario boundary.",
+    "Tier floors 0.30/1.32 m and 0.12 m row gaps are engineering allocations; exact stacking and tray mounting detail is not supplied. Side access doors are static closed geometry, not animal transfer actuators.",
+    "Floor grate pattern and feeders are provisional: referenced specification item 18 is not in the supplied crop. Tube wall thickness is metadata; simplified solid render/collision proxies are used.",
+    "Beagles are original tricolour rigid visual proxies, not individual scans, articulated locomotion, animal welfare validation or physiological temperature models.",
+    "Observe each independent compartment for 10 s. Synthetic infrared and simulator-ground-truth boxes/skeletons are inherited, not real sensing or learned perception."
+  ]
+}

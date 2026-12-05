@@ -1,0 +1,100 @@
+Dengo / Innostar laboratory execution handoff — 2026-12-05
+
+User priority: validate simulation workflow on the real robot in a roughly
+3 m × 8 m lab with equipment shelves, before actual animal-room deployment.
+Initial map/physical robot-centre XY and BODY heading alignment is essential.
+Robot remains powered/unattended: NO physical movement, CAN/device changes or
+robot-service reload in this turn. Current GUI is simulation-only. Later pilot
+must be attended; no auto-actuation/restart instructions are included here.
+
+Delivered software:
+- Execution Environment panel before Agent Task Planning: Laboratory validation
+  vs Real animal room. Lab width/length/shelf side/depth editable; initial values
+  3 × 8 m, LEFT shelf 0.45 m deep. Defaults remain unmeasured assumptions.
+- Same profile + start generates lab MJCF and semantic scene, without animals.
+  Cache ~/.cache/dengo/lab-scenes/ stores display settings, not trusted alignment.
+- Start = robot BASE CENTRE at doorway, +X body forward, +Y left; default inset
+  0.65 m. Manual confirmation of usable bounds AND physical placement required.
+  Use perpendicular floor lines + known measured length. Wheel headings are not
+  body heading. Rigid SE(2), scale=1; no SLAM, drift correction or surveyed-map claim.
+- Shared lab task: 9 m / 27 operations by default: 11 navigate, 3 aim, 4 gesture,
+  5 dwell, 4 capture. Upper/lower checkpoints at x=2.25/4.50 m, then return.
+  Right-elbow20deg/four-finger gesture; no lift. Lower view is not qualified.
+- LabExecutionRun preview uses the same operations. Simulated obstacle blocks
+  current step; clearing + 5 clear samples resumes remaining work. Save/load
+  missions restore their own scene/profile/start, never automatically run.
+- Explicit physical bridge: review current measured start -> one-use Start ->
+  existing compiler/tickets/preview/feedback adapter, separate bounded thread
+  so CAD rendering does not govern heartbeat or Stop. Fresh matching terminal
+  feedback plus measured endpoint required before next operation.
+- New backend boundary protocol and F710 B evidence are REQUIRED for admission:
+  facility_environment_protocol=1; operator_stop_monotonic_s. Old running
+  services will not advertise these until an ATTENDED reload/deployment.
+- Lab local recovery preserves original goals; filters retreat/side-step/rejoin
+  against confirmed lab boundary/shelves. B/Stop cancels whole task including
+  dwell/capture gaps. Persistent obstruction -> needs_replan with remaining work,
+  not unbounded retry or automatic cloud control. Lab recovery bypasses Codex
+  candidate selection. Existing unrelated route policies remain independent.
+- RGB/thermal observation/record-only in lab, no animal or map-image matching.
+  Capture currently saves measured availability/numeric/temperature summaries,
+  explicitly image_frames_saved=false, animal_assessment_performed=false.
+  Navigation requires fresh odom + all verified/fresh four-direction ranges.
+  IMU/depth auxiliary; no newly implemented fused localization.
+- Physical scene display uses measured odometry transformed through alignment;
+  missing joint feedback is not replaced with a planned trajectory.
+- Real animal-room profile remains PREPARATION ONLY pending surveyed map,
+  real doors, calibrated sensing and laboratory feedback.
+
+Main modules:
+  simulation/config/facility_execution_profiles.json
+  scripts/facility_execution.py / facility_lab_scene.py
+  scripts/facility_execution_ui.py / facility_execution_preview.py
+  scripts/facility_execution_runner.py / facility_execution_adapter.py
+  scripts/facility_execution_workspace.py / motion_environment.py
+  Existing animalroom_scene/mission/panel/workspace/workspace_tools/actions hooks
+  Existing motion_program/service/segment_control + route_recovery_runtime
+  src/svtrobo_swerve/teleop/f710/f710_motion_plan.py
+  Harness context: facility_agent_core.py / animalroom_agent_ui.py
+
+UI flow: Plan -> Laboratory validation -> dimensions/start -> Build lab
+verification route -> Rehearse execution strategy -> Preview / Run simulation.
+After attended backend deployment: B and neutral -> mark floor/confirm start ->
+Record starting alignment -> rehearse -> Review measured starting state
+(read-only) -> Execute reviewed task (explicit physical action only).
+Profile/reference/session/calibration changes invalidate alignment/review.
+Reloaded files never restore trusted physical placement.
+
+Tests are fake/offline by default; do not concurrently instantiate a large
+native model while the GUI owns one. GUI tests use .venv-whole-robot (Qt/MuJoCo).
+Backend tests use /usr/bin/python3 (PyYAML available). Python-only modifications.
+  QT_QPA_PLATFORM=offscreen .venv-whole-robot/bin/python -m unittest discover \
+    -s src/svtrobo_swerve/test -p 'test_facility_execution*.py' -v
+  QT_QPA_PLATFORM=offscreen .venv-whole-robot/bin/python -m unittest discover \
+    -s src/svtrobo_swerve/test -p 'test_facility_lab*.py' -v
+  /usr/bin/python3 -m unittest discover \
+    -s src/svtrobo_swerve/test -p 'test_motion_environment.py' -v
+
+Previously completed component checks: lab UI9, assets4, integration7,
+existing panel14, mission14, performance6 passed with no native/model/device/API
+operations. Parent integration may add further test results; inspect artifacts
+and current final report for the latest combined totals/native validation.
+
+Final parent checks: native lab GUI + complete shared-task preview + simulated
+pedestrian pause/clear/resume passed; static CAD screening189 samples passed,
+no collision candidates. log/facility_execution_20261205/native_smoke.json,
+native_geometry.json and laboratory_ui.png hold evidence. Latest production
+GUI opened simulation-only, scenario lab, PID2534904 (verify before acting).
+Facility test group145 passed at the recorded test snapshot; subsequent owned
+runner28 +adapter14 tests passed with recovery budgets wait20/recover90/total120,
+operation180 seconds. Actual backend supervisor22/22 passed after fixing its
+stationary range-wait controller freshness gap. No physical commands were sent.
+Session ownership stays locked on unconfirmed stop, then only matching late
+terminal proof releases it. Rendering rejects changed odometry identity and
+marks held/unverified joints. Fullscreen uses real modality data in measured
+facility mode; simulated mode remains clearly labelled. Agent remains last.
+
+Next: review actual measured lab dimensions/starting markings; attended backend
+deployment; confirm B during movement AND between operations; short pilot,
+endpoint/heading error, return-to-start error, obstacle pause/recovery; then
+expand tasks. No camera extrinsic/lower-shelf/lift/complete dynamics qualification.
+User guide: docs/laboratory_execution_sop.md.

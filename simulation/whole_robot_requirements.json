@@ -1,0 +1,74 @@
+{
+  "schema_version": 2,
+  "purpose": "Whole robot model assembly inventory; not a runnable robot model or motion authorization",
+  "user_requirement": "One scene containing mobile base, lift, both arms and both O6 hands; no separate arm/hand viewers",
+  "status": "whole_model_imported_candidate_feedback_mapping_validated_physical_calibration_pending",
+  "existing_sources": {
+    "arms_and_column": "simulation/source/openarm_bimanual_no_hand.urdf",
+    "left_o6": "simulation/vendor/linkerhand/O6/left/linkerhand_o6_left.urdf",
+    "right_o6": "simulation/vendor/linkerhand/O6/right/linkerhand_o6_right.urdf",
+    "whole_robot_urdf": "URDF/mobile_robot_original/urdf/mobile_robot_original.urdf",
+    "whole_robot_scene": "URDF/mobile_robot_original/mujoco/scene.xml",
+    "whole_robot_floating_scene": "URDF/mobile_robot_original/mujoco/scene_floating.xml",
+    "host_mapping": "simulation/config/whole_robot_mapping.json"
+  },
+  "missing_geometry": {},
+  "missing_feedback_calibration": {
+    "wheel_encoder_counts_per_revolution": null,
+    "wheel_axis_directions_in_model": {
+      "source": "simulation/config/whole_robot_mapping.json",
+      "encoder_order_physical": [
+        "FR",
+        "FL",
+        "RL",
+        "RR"
+      ],
+      "encoder_forward_sign_by_source_index": [
+        -1,
+        1,
+        -1,
+        -1
+      ],
+      "rpm_sign_by_source_index": [
+        1,
+        -1,
+        1,
+        1
+      ],
+      "physical_evidence": "log/zero_calibration_20261015_172754/direction_measurement.json",
+      "counts_per_revolution_still_unknown": true
+    },
+    "lift_metres_per_motor_revolution": null,
+    "lift_zero_and_travel_metres": null,
+    "arm_encoder_zero_and_sign_validation": null,
+    "o6_raw_to_radian_validation": null
+  },
+  "existing_feedback": {
+    "arms_and_hands": "/svtrobo/telemetry/joint_states",
+    "steering_angles_rad": "/all_steering_angles",
+    "wheel_rpm": "/all_wheel_rpm",
+    "wheel_encoder_counts": "/all_wheel_position",
+    "lift_motor_revolutions": "/aimotor/position_state",
+    "distance_status": "/svtrobo/telemetry/distance_status",
+    "zed_status": "/svtrobo/telemetry/zed_status"
+  },
+  "mobile_base_pose_source": null,
+  "whole_robot_model_generated": false,
+  "real_arm_execution_implemented": false,
+  "whole_robot_model_available": true,
+  "whole_robot_model_origin": "User-supplied ZIP; imported and validated without regenerating geometry",
+  "live_whole_robot_mirror_running": false,
+  "geometry_source": "User-provided complete model; dimensions and joint origins accepted per user; original geometry preserved",
+  "pending_physical_verification": [
+    "arm_encoder_signs_and_CAD_reference_offsets",
+    "left_right_O6_mount_clocking_vs_wrist_zero",
+    "O6_raw_angle_and_mimic_limit_conflicts",
+    "lift_height_reference_and_scale",
+    "wheel_counts_per_output_revolution",
+    "camera_optical_extrinsics_and_fixed_mast_mount",
+    "range_sensor_real_external_transforms",
+    "real_motion_limits_and_dynamics"
+  ],
+  "validation_report": "log/whole_robot_mapping_20261016/model_validation.json",
+  "candidate_mapping_report": "log/whole_robot_mapping_20261016/mapping_preview_report.json"
+}

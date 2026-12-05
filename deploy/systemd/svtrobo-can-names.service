@@ -1,0 +1,10 @@
+[Unit]
+Description=Restore verified robot CAN names independently of USB enumeration order
+After=systemd-udev-trigger.service
+Before=svtrobo-can.service svtrobo-upper-body-can.service svtrobo-upper-body-telemetry.service svtrobo-wheel-odometry.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /home/openarm/svtrobo_4ws/scripts/restore_can_names.py --apply --wait-seconds 30
+RemainAfterExit=yes
+TimeoutStartSec=40

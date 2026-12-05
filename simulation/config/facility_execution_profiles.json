@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "lab": {
+      "profile_id": "lab",
+      "label": "Laboratory validation",
+      "width_m": 3.0,
+      "length_m": 8.0,
+      "shelf_side": "left",
+      "shelf_depth_m": 0.45,
+      "start_offset_m": 0.65,
+      "clearance_m": 0.10,
+      "footprint_m": [0.60, 0.60],
+      "speed_m_s": 0.12,
+      "gesture_enabled": true,
+      "gesture_radius_m": 0.70,
+      "dimension_source": "operator rough estimate; confirm measured usable bounds before physical alignment"
+    },
+    "animalroom": {
+      "profile_id": "animalroom",
+      "label": "Real animal room — preparation",
+      "width_m": 3.0,
+      "length_m": 8.0,
+      "shelf_side": "none",
+      "shelf_depth_m": 0.0,
+      "start_offset_m": 0.65,
+      "clearance_m": 0.10,
+      "footprint_m": [0.60, 0.60],
+      "speed_m_s": 0.12,
+      "gesture_enabled": false,
+      "gesture_radius_m": 0.70,
+      "dimension_source": "placeholder only; animal-room execution requires a surveyed map"
+    }
+  }
+}

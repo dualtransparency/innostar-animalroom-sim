@@ -1,0 +1,1344 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="innostar_lifting_mobile_bimanual_proxy">
+  <mujoco>
+    <compiler discardvisual="false" strippath="false" fusestatic="false" />
+  </mujoco>
+  <link name="robot_base">
+    <inertial>
+      <origin xyz="-0.01354245881 0 0.3509759189" rpy="-0.03366737896 0 1.570796327" />
+      <mass value="39.45" />
+      <inertia ixx="3.2503626601711013" iyy="2.8821441016412157" izz="1.5967363418632199" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.24" rpy="0 0 0" />
+      <geometry>
+        <box size="0.6 0.5 0.2" />
+      </geometry>
+      <material name="geom_0">
+        <color rgba="0.9300000072 0.9399999976 0.9300000072 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.24" rpy="0 0 0" />
+      <geometry>
+        <box size="0.6 0.5 0.2" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.09 0 0.57" rpy="0 0 0" />
+      <geometry>
+        <box size="0.19 0.2 0.5" />
+      </geometry>
+      <material name="geom_1">
+        <color rgba="0.150000006 0.200000003 0.25 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.09 0 0.57" rpy="0 0 0" />
+      <geometry>
+        <box size="0.19 0.2 0.5" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.09 0 0.57" rpy="0 0 0" />
+      <geometry>
+        <box size="0.206 0.224 0.51" />
+      </geometry>
+      <material name="geom_2">
+        <color rgba="0.9300000072 0.9399999976 0.9300000072 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.09 0 0.57" rpy="0 0 0" />
+      <geometry>
+        <box size="0.206 0.224 0.51" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.011 0 0.57" rpy="0 0 0" />
+      <geometry>
+        <box size="0.016 0.17 0.46" />
+      </geometry>
+      <material name="geom_3">
+        <color rgba="0.6200000048 0.6899999976 0.7400000095 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.011 0 0.57" rpy="0 0 0" />
+      <geometry>
+        <box size="0.016 0.17 0.46" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.22 0 0.365" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.055" length="0.06" />
+      </geometry>
+      <material name="geom_4">
+        <color rgba="0.1000000015 0.3000000119 0.349999994 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.22 0 0.365" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.055" length="0.06" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.23 0 0.04" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.04" />
+      </geometry>
+      <material name="geom_5">
+        <color rgba="0.150000006 0.150000006 0.150000006 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.23 0 0.04" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.04" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.23 0 0.04" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.04" />
+      </geometry>
+      <material name="geom_6">
+        <color rgba="0.150000006 0.150000006 0.150000006 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.23 0 0.04" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.04" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.1 0 1.055" rpy="0 0 0" />
+      <geometry>
+        <box size="0.024 0.05 1.37" />
+      </geometry>
+      <material name="geom_7">
+        <color rgba="0.7699999809 0.7900000215 0.8000000119 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.1 0 1.055" rpy="0 0 0" />
+      <geometry>
+        <box size="0.024 0.05 1.37" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="wheel_left_suspension">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.2" />
+      <inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+  </link>
+  <joint name="suspension_left" type="prismatic">
+    <parent link="robot_base" />
+    <child link="wheel_left_suspension" />
+    <origin xyz="0 0.28 0.12" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.03" upper="0.03" effort="150" velocity="12" />
+    <dynamics damping="100.0" />
+  </joint>
+  <link name="wheel_left_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="1.570796327 0 0" />
+      <mass value="1.2" />
+      <inertia ixx="0.004809999999999999" iyy="0.004809999999999999" izz="0.008639999999999998" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.12" length="0.07" />
+      </geometry>
+      <material name="geom_8">
+        <color rgba="0.04500000179 0.05000000075 0.0549999997 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.12" length="0.07" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wheel_left" type="continuous">
+    <parent link="wheel_left_suspension" />
+    <child link="wheel_left_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="0.0" upper="0.0" effort="150" velocity="12" />
+    <dynamics damping="0.03" />
+  </joint>
+  <link name="wheel_right_suspension">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.2" />
+      <inertia ixx="0.001" iyy="0.001" izz="0.001" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+  </link>
+  <joint name="suspension_right" type="prismatic">
+    <parent link="robot_base" />
+    <child link="wheel_right_suspension" />
+    <origin xyz="0 -0.28 0.12" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-0.03" upper="0.03" effort="150" velocity="12" />
+    <dynamics damping="100.0" />
+  </joint>
+  <link name="wheel_right_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="1.570796327 0 0" />
+      <mass value="1.2" />
+      <inertia ixx="0.004809999999999999" iyy="0.004809999999999999" izz="0.008639999999999998" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.12" length="0.07" />
+      </geometry>
+      <material name="geom_9">
+        <color rgba="0.04500000179 0.05000000075 0.0549999997 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.570796327 0 0" />
+      <geometry>
+        <cylinder radius="0.12" length="0.07" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wheel_right" type="continuous">
+    <parent link="wheel_right_suspension" />
+    <child link="wheel_right_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="0.0" upper="0.0" effort="150" velocity="12" />
+    <dynamics damping="0.03" />
+  </joint>
+  <link name="torso_link">
+    <inertial>
+      <origin xyz="-0.03642901716 0 0.2369032761" rpy="0 0.1192401095 0" />
+      <mass value="12.82" />
+      <inertia ixx="0.7118466671556202" iyy="0.6726678204680189" izz="0.12765669997906542" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.09 0 -0.08" rpy="0 0 0" />
+      <geometry>
+        <box size="0.134 0.134 0.36" />
+      </geometry>
+      <material name="geom_10">
+        <color rgba="0.6499999762 0.7099999785 0.75 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.09 0 -0.08" rpy="0 0 0" />
+      <geometry>
+        <box size="0.134 0.134 0.36" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.025 0 0.3" rpy="0 0 0" />
+      <geometry>
+        <box size="0.208 0.268 0.448" />
+      </geometry>
+      <material name="geom_11">
+        <color rgba="0.9300000072 0.9399999976 0.9300000072 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.025 0 0.3" rpy="0 0 0" />
+      <geometry>
+        <box size="0.208 0.268 0.448" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.079 0 0.32" rpy="0 0 0" />
+      <geometry>
+        <box size="0.016 0.2 0.26" />
+      </geometry>
+      <material name="geom_12">
+        <color rgba="0.1000000015 0.2399999946 0.3000000119 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.079 0 0.32" rpy="0 0 0" />
+      <geometry>
+        <box size="0.016 0.2 0.26" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.089 0 0.43" rpy="0 0 0" />
+      <geometry>
+        <box size="0.006 0.142 0.014" />
+      </geometry>
+      <material name="geom_13">
+        <color rgba="0.09000000358 0.75 0.8399999738 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.089 0 0.43" rpy="0 0 0" />
+      <geometry>
+        <box size="0.006 0.142 0.014" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.015 0 0.515" rpy="0 0 0" />
+      <geometry>
+        <box size="0.19 0.49 0.05" />
+      </geometry>
+      <material name="geom_14">
+        <color rgba="0.9300000072 0.9399999976 0.9300000072 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.015 0 0.515" rpy="0 0 0" />
+      <geometry>
+        <box size="0.19 0.49 0.05" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="torso_link_fixed" type="fixed">
+    <parent link="robot_base" />
+    <child link="torso_link" />
+    <origin xyz="0 0 0.78" rpy="0 0 0" />
+  </joint>
+  <link name="left_base_link">
+    <inertial>
+      <origin xyz="-0.0534774 -0.000562575 0.0205961" rpy="2.975957661 -1.55517579 0.1765631584" />
+      <mass value="0.969034" />
+      <inertia ixx="0.0071633" iyy="0.00602451" izz="0.00169819" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="6.938893904e-18 3.093344471e-18 -2.081668171e-17" rpy="1.110223025e-16 -2.220446049e-16 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_1_base.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="geom_15">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="6.938893904e-18 3.093344471e-18 -2.081668171e-17" rpy="1.110223025e-16 -2.220446049e-16 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_1_base.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_base_link_fixed" type="fixed">
+    <parent link="torso_link" />
+    <child link="left_base_link" />
+    <origin xyz="-0.015 0.235 0.5" rpy="3.141592654 0 0" />
+  </joint>
+  <link name="left_shoulder_link">
+    <inertial>
+      <origin xyz="0.000259233 -3.3552e-06 0.0116129" rpy="1.570025565 -1.477348336 -3.140821891" />
+      <mass value="0.798614" />
+      <inertia ixx="0.00120156" iyy="0.00113744" izz="0.0009388" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="-2.168404345e-19 -2.584939414e-26 -0.003" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_2_shoulder.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="geom_17">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-2.168404345e-19 -2.584939414e-26 -0.003" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_2_shoulder.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_waist" type="revolute">
+    <parent link="left_base_link" />
+    <child link="left_shoulder_link" />
+    <origin xyz="0 0 0.079" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.14158" upper="3.14158" effort="150" velocity="12" />
+    <dynamics damping="5.76" />
+  </joint>
+  <link name="left_upper_arm_link">
+    <inertial>
+      <origin xyz="0.0206949 4e-10 0.226459" rpy="0 -0.1458207924 3.141592654" />
+      <mass value="0.792592" />
+      <inertia ixx="0.00911338" iyy="0.008925" izz="0.000759317" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="-6.938893904e-18 -4.135903063e-25 -1.110223025e-16" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_3_upper_arm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="geom_19">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-6.938893904e-18 -4.135903063e-25 -1.110223025e-16" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_3_upper_arm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_shoulder" type="revolute">
+    <parent link="left_shoulder_link" />
+    <child link="left_upper_arm_link" />
+    <origin xyz="0 0 0.04805" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.85005" upper="1.25664" effort="150" velocity="12" />
+    <dynamics damping="20.0" />
+  </joint>
+  <link name="left_upper_forearm_link">
+    <inertial>
+      <origin xyz="0.105723 0 0" rpy="1.137466858 -1.555300818 2.019896091" />
+      <mass value="0.322228" />
+      <inertia ixx="0.00144107" iyy="0.00134228" izz="0.000152047" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_4_upper_forearm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="geom_21">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_4_upper_forearm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_elbow" type="revolute">
+    <parent link="left_upper_arm_link" />
+    <child link="left_upper_forearm_link" />
+    <origin xyz="0.05955 0 0.3" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.76278" upper="1.6057" effort="150" velocity="12" />
+    <dynamics damping="18.49" />
+  </joint>
+  <link name="left_lower_forearm_link">
+    <inertial>
+      <origin xyz="0.0513477 0.00680462 0" rpy="0.2258271179 1.570796327 0" />
+      <mass value="0.414823" />
+      <inertia ixx="0.0005911" iyy="0.000546493" izz="0.000155707" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="3.141592654 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_5_lower_forearm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="geom_23">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="3.141592654 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_5_lower_forearm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_forearm_roll" type="revolute">
+    <parent link="left_upper_forearm_link" />
+    <child link="left_lower_forearm_link" />
+    <origin xyz="0.2 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-3.14158" upper="3.14158" effort="150" velocity="12" />
+    <dynamics damping="6.78" />
+  </joint>
+  <link name="left_wrist_link">
+    <inertial>
+      <origin xyz="0.046743 -7.6652e-06 0.010565" rpy="0.008277755597 -1.151791261 3.138606937" />
+      <mass value="0.115395" />
+      <inertia ixx="5.45707e-05" iyy="4.63101e-05" izz="4.32692e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="-1.387778781e-17 5.421010862e-20 -3.469446952e-18" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_6_wrist.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="geom_25">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-1.387778781e-17 5.421010862e-20 -3.469446952e-18" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_6_wrist.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_wrist_angle" type="revolute">
+    <parent link="left_lower_forearm_link" />
+    <child link="left_wrist_link" />
+    <origin xyz="0.1 0 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.8675" upper="2.23402" effort="150" velocity="12" />
+    <dynamics damping="6.28" />
+  </joint>
+  <link name="left_gripper_link">
+    <inertial>
+      <origin xyz="0.0395662 -2.56311e-07 0.00400649" rpy="1.569606202 -1.002483763 0.0009536419229" />
+      <mass value="0.251652" />
+      <inertia ixx="0.000689546" iyy="0.000650316" izz="0.000468142" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+  </link>
+  <joint name="left_wrist_rotate" type="revolute">
+    <parent link="left_wrist_link" />
+    <child link="left_gripper_link" />
+    <origin xyz="0.069744 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-3.14158" upper="3.14158" effort="150" velocity="12" />
+    <dynamics damping="1.2" />
+  </joint>
+  <link name="left_gripper_base">
+    <inertial>
+      <origin xyz="0.000182154 -0.0341589 -0.0106026" rpy="-3.12683971 -1.339665376 -1.572495102" />
+      <mass value="0.42158" />
+      <inertia ixx="0.00110438" iyy="0.000790537" izz="0.000469727" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_7_gripper_prop.stl" scale="1 1 1" />
+      </geometry>
+      <material name="geom_27">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_7_gripper_prop.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_7_gripper_bar.stl" scale="1 1 1" />
+      </geometry>
+      <material name="geom_29">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_7_gripper_bar.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="-8.67361738e-19 -0.03525 -0.0227" rpy="-3.141592654 -1.570796327 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_7_gripper_wrist_mount.stl" scale="1 1 1" />
+      </geometry>
+      <material name="geom_31">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-8.67361738e-19 -0.03525 -0.0227" rpy="-3.141592654 -1.570796327 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_7_gripper_wrist_mount.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="-1.355252716e-18 -0.0824748 -0.0095955" rpy="0.4363330699 0 -3.141592654" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/d405_solid.stl" scale="1 1 1" />
+      </geometry>
+      <material name="geom_33">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-1.355252716e-18 -0.0824748 -0.0095955" rpy="0.4363330699 0 -3.141592654" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/d405_solid.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_gripper_base_fixed" type="fixed">
+    <parent link="left_gripper_link" />
+    <child link="left_gripper_base" />
+    <origin xyz="0.035 0 0" rpy="-1.57 0.0007963265424 -1.570795693" />
+  </joint>
+  <link name="left_left_finger_link">
+    <inertial>
+      <origin xyz="0.0143478 -0.0284791 0.0122897" rpy="-0.01157335477 -1.396570388 1.602972172" />
+      <mass value="0.0862937" />
+      <inertia ixx="5.86848e-05" iyy="4.46887e-05" izz="1.8397e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0.0141637 0.0211727 0.06" rpy="1.570796327 1.570796327 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_8_custom_finger_left.stl" scale="1 1 1" />
+      </geometry>
+      <material name="geom_35">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0141637 0.0211727 0.06" rpy="1.570796327 1.570796327 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_8_custom_finger_left.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.013 -0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+      <material name="geom_37">
+        <color rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.013 -0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.0222 -0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+      <material name="geom_38">
+        <color rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0222 -0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.0182 -0.0845 0.0266" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+      <material name="geom_39">
+        <color rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0182 -0.0845 0.0266" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_left_finger" type="prismatic">
+    <parent link="left_gripper_base" />
+    <child link="left_left_finger_link" />
+    <origin xyz="0.0191 -0.0141637 0.0211727" rpy="-1.570796327 0 1.570796327" />
+    <axis xyz="0 0 -1" />
+    <limit lower="0.0" upper="0.041" effort="150" velocity="12" />
+    <dynamics damping="40.0" />
+  </joint>
+  <link name="left_right_finger_link">
+    <inertial>
+      <origin xyz="0.0143711 0.0284792 0.0121421" rpy="3.098944131 -1.396605189 -1.549515216" />
+      <mass value="0.0862932" />
+      <inertia ixx="5.86828e-05" iyy="4.46887e-05" izz="1.83949e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0.0141637 -0.0211727 0.0597067" rpy="-1.570796327 -1.570796327 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_8_custom_finger_right.stl" scale="1 1 1" />
+      </geometry>
+      <material name="geom_40">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0141637 -0.0211727 0.0597067" rpy="-1.570796327 -1.570796327 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_8_custom_finger_right.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.013 0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+      <material name="geom_42">
+        <color rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.013 0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.0222 0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+      <material name="geom_43">
+        <color rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0222 0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.0182 0.0845 0.0266" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+      <material name="geom_44">
+        <color rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0182 0.0845 0.0266" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_right_finger" type="prismatic">
+    <parent link="left_gripper_base" />
+    <child link="left_right_finger_link" />
+    <origin xyz="-0.0191 -0.0141637 0.0211727" rpy="1.570796327 0 1.570796327" />
+    <axis xyz="0 0 -1" />
+    <limit lower="0.0" upper="0.041" effort="150" velocity="12" />
+    <dynamics damping="40.0" />
+    <mimic joint="left_left_finger" multiplier="1" offset="0" />
+  </joint>
+  <link name="right_base_link">
+    <inertial>
+      <origin xyz="-0.0534774 -0.000562575 0.0205961" rpy="2.975957661 -1.55517579 0.1765631584" />
+      <mass value="0.969034" />
+      <inertia ixx="0.0071633" iyy="0.00602451" izz="0.00169819" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="6.938893904e-18 3.093344471e-18 -2.081668171e-17" rpy="1.110223025e-16 -2.220446049e-16 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_1_base.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="geom_45">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="6.938893904e-18 3.093344471e-18 -2.081668171e-17" rpy="1.110223025e-16 -2.220446049e-16 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_1_base.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_base_link_fixed" type="fixed">
+    <parent link="torso_link" />
+    <child link="right_base_link" />
+    <origin xyz="-0.015 -0.235 0.5" rpy="3.141592654 0 0" />
+  </joint>
+  <link name="right_shoulder_link">
+    <inertial>
+      <origin xyz="0.000259233 -3.3552e-06 0.0116129" rpy="1.570025565 -1.477348336 -3.140821891" />
+      <mass value="0.798614" />
+      <inertia ixx="0.00120156" iyy="0.00113744" izz="0.0009388" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="-2.168404345e-19 -2.584939414e-26 -0.003" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_2_shoulder.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="geom_47">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-2.168404345e-19 -2.584939414e-26 -0.003" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_2_shoulder.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_waist" type="revolute">
+    <parent link="right_base_link" />
+    <child link="right_shoulder_link" />
+    <origin xyz="0 0 0.079" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-3.14158" upper="3.14158" effort="150" velocity="12" />
+    <dynamics damping="5.76" />
+  </joint>
+  <link name="right_upper_arm_link">
+    <inertial>
+      <origin xyz="0.0206949 4e-10 0.226459" rpy="0 -0.1458207924 3.141592654" />
+      <mass value="0.792592" />
+      <inertia ixx="0.00911338" iyy="0.008925" izz="0.000759317" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="-6.938893904e-18 -4.135903063e-25 -1.110223025e-16" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_3_upper_arm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="geom_49">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-6.938893904e-18 -4.135903063e-25 -1.110223025e-16" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_3_upper_arm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_shoulder" type="revolute">
+    <parent link="right_shoulder_link" />
+    <child link="right_upper_arm_link" />
+    <origin xyz="0 0 0.04805" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.85005" upper="1.25664" effort="150" velocity="12" />
+    <dynamics damping="20.0" />
+  </joint>
+  <link name="right_upper_forearm_link">
+    <inertial>
+      <origin xyz="0.105723 0 0" rpy="1.137466858 -1.555300818 2.019896091" />
+      <mass value="0.322228" />
+      <inertia ixx="0.00144107" iyy="0.00134228" izz="0.000152047" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_4_upper_forearm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="geom_51">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_4_upper_forearm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_elbow" type="revolute">
+    <parent link="right_upper_arm_link" />
+    <child link="right_upper_forearm_link" />
+    <origin xyz="0.05955 0 0.3" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.76278" upper="1.6057" effort="150" velocity="12" />
+    <dynamics damping="18.49" />
+  </joint>
+  <link name="right_lower_forearm_link">
+    <inertial>
+      <origin xyz="0.0513477 0.00680462 0" rpy="0.2258271179 1.570796327 0" />
+      <mass value="0.414823" />
+      <inertia ixx="0.0005911" iyy="0.000546493" izz="0.000155707" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="3.141592654 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_5_lower_forearm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="geom_53">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="3.141592654 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_5_lower_forearm.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_forearm_roll" type="revolute">
+    <parent link="right_upper_forearm_link" />
+    <child link="right_lower_forearm_link" />
+    <origin xyz="0.2 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-3.14158" upper="3.14158" effort="150" velocity="12" />
+    <dynamics damping="6.78" />
+  </joint>
+  <link name="right_wrist_link">
+    <inertial>
+      <origin xyz="0.046743 -7.6652e-06 0.010565" rpy="0.008277755597 -1.151791261 3.138606937" />
+      <mass value="0.115395" />
+      <inertia ixx="5.45707e-05" iyy="4.63101e-05" izz="4.32692e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="-1.387778781e-17 5.421010862e-20 -3.469446952e-18" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_6_wrist.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="geom_55">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-1.387778781e-17 5.421010862e-20 -3.469446952e-18" rpy="0 0 1.570796327" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_6_wrist.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_wrist_angle" type="revolute">
+    <parent link="right_lower_forearm_link" />
+    <child link="right_wrist_link" />
+    <origin xyz="0.1 0 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit lower="-1.8675" upper="2.23402" effort="150" velocity="12" />
+    <dynamics damping="6.28" />
+  </joint>
+  <link name="right_gripper_link">
+    <inertial>
+      <origin xyz="0.0395662 -2.56311e-07 0.00400649" rpy="1.569606202 -1.002483763 0.0009536419229" />
+      <mass value="0.251652" />
+      <inertia ixx="0.000689546" iyy="0.000650316" izz="0.000468142" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+  </link>
+  <joint name="right_wrist_rotate" type="revolute">
+    <parent link="right_wrist_link" />
+    <child link="right_gripper_link" />
+    <origin xyz="0.069744 0 0" rpy="0 0 0" />
+    <axis xyz="1 0 0" />
+    <limit lower="-3.14158" upper="3.14158" effort="150" velocity="12" />
+    <dynamics damping="1.2" />
+  </joint>
+  <link name="right_gripper_base">
+    <inertial>
+      <origin xyz="0.000182154 -0.0341589 -0.0106026" rpy="-3.12683971 -1.339665376 -1.572495102" />
+      <mass value="0.42158" />
+      <inertia ixx="0.00110438" iyy="0.000790537" izz="0.000469727" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_7_gripper_prop.stl" scale="1 1 1" />
+      </geometry>
+      <material name="geom_57">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_7_gripper_prop.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_7_gripper_bar.stl" scale="1 1 1" />
+      </geometry>
+      <material name="geom_59">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_7_gripper_bar.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="-8.67361738e-19 -0.03525 -0.0227" rpy="-3.141592654 -1.570796327 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_7_gripper_wrist_mount.stl" scale="1 1 1" />
+      </geometry>
+      <material name="geom_61">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-8.67361738e-19 -0.03525 -0.0227" rpy="-3.141592654 -1.570796327 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_7_gripper_wrist_mount.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="-1.355252716e-18 -0.0824748 -0.0095955" rpy="0.4363330699 0 -3.141592654" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/d405_solid.stl" scale="1 1 1" />
+      </geometry>
+      <material name="geom_63">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-1.355252716e-18 -0.0824748 -0.0095955" rpy="0.4363330699 0 -3.141592654" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/d405_solid.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_gripper_base_fixed" type="fixed">
+    <parent link="right_gripper_link" />
+    <child link="right_gripper_base" />
+    <origin xyz="0.035 0 0" rpy="-1.57 0.0007963265424 -1.570795693" />
+  </joint>
+  <link name="right_left_finger_link">
+    <inertial>
+      <origin xyz="0.0143478 -0.0284791 0.0122897" rpy="-0.01157335477 -1.396570388 1.602972172" />
+      <mass value="0.0862937" />
+      <inertia ixx="5.86848e-05" iyy="4.46887e-05" izz="1.8397e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0.0141637 0.0211727 0.06" rpy="1.570796327 1.570796327 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_8_custom_finger_left.stl" scale="1 1 1" />
+      </geometry>
+      <material name="geom_65">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0141637 0.0211727 0.06" rpy="1.570796327 1.570796327 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_8_custom_finger_left.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.013 -0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+      <material name="geom_67">
+        <color rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.013 -0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.0222 -0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+      <material name="geom_68">
+        <color rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0222 -0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.0182 -0.0845 0.0266" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+      <material name="geom_69">
+        <color rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0182 -0.0845 0.0266" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_left_finger" type="prismatic">
+    <parent link="right_gripper_base" />
+    <child link="right_left_finger_link" />
+    <origin xyz="0.0191 -0.0141637 0.0211727" rpy="-1.570796327 0 1.570796327" />
+    <axis xyz="0 0 -1" />
+    <limit lower="0.0" upper="0.041" effort="150" velocity="12" />
+    <dynamics damping="40.0" />
+  </joint>
+  <link name="right_right_finger_link">
+    <inertial>
+      <origin xyz="0.0143711 0.0284792 0.0121421" rpy="3.098944131 -1.396605189 -1.549515216" />
+      <mass value="0.0862932" />
+      <inertia ixx="5.86828e-05" iyy="4.46887e-05" izz="1.83949e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0.0141637 -0.0211727 0.0597067" rpy="-1.570796327 -1.570796327 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_8_custom_finger_right.stl" scale="1 1 1" />
+      </geometry>
+      <material name="geom_70">
+        <color rgba="0.5 0.5 0.5 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0141637 -0.0211727 0.0597067" rpy="-1.570796327 -1.570796327 0" />
+      <geometry>
+        <mesh filename="vendor/aloha/assets/vx300s_8_custom_finger_right.stl" scale="1 1 1" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.013 0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+      <material name="geom_72">
+        <color rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.013 0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.0222 0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+      <material name="geom_73">
+        <color rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0222 0.0892 0.0268" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.0182 0.0845 0.0266" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+      <material name="geom_74">
+        <color rgba="1 0 0 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0182 0.0845 0.0266" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0006" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_right_finger" type="prismatic">
+    <parent link="right_gripper_base" />
+    <child link="right_right_finger_link" />
+    <origin xyz="-0.0191 -0.0141637 0.0211727" rpy="1.570796327 0 1.570796327" />
+    <axis xyz="0 0 -1" />
+    <limit lower="0.0" upper="0.041" effort="150" velocity="12" />
+    <dynamics damping="40.0" />
+    <mimic joint="right_left_finger" multiplier="1" offset="0" />
+  </joint>
+  <link name="sensor_lift_link">
+    <inertial>
+      <origin xyz="-0.1388888889 0 -0.0475" rpy="1.603571859 0 1.570796327" />
+      <mass value="0.7200000000000001" />
+      <inertia ixx="0.005409694444444446" iyy="0.005247729202088682" izz="0.0006678652423557629" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.2 0 -0.04" rpy="0 0 0" />
+      <geometry>
+        <box size="0.04 0.076 0.08" />
+      </geometry>
+      <material name="geom_75">
+        <color rgba="0.1700000018 0.2300000042 0.2700000107 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.2 0 -0.04" rpy="0 0 0" />
+      <geometry>
+        <box size="0.04 0.076 0.08" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="-0.1 0 -0.07" rpy="0 0 0" />
+      <geometry>
+        <box size="0.22 0.05 0.03" />
+      </geometry>
+      <material name="geom_76">
+        <color rgba="0.5500000119 0.6200000048 0.6700000167 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.1 0 -0.07" rpy="0 0 0" />
+      <geometry>
+        <box size="0.22 0.05 0.03" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0 0 -0.035" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.025" length="0.07" />
+      </geometry>
+      <material name="geom_77">
+        <color rgba="0.2199999988 0.2800000012 0.3100000024 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 -0.035" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.025" length="0.07" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="torso_lift" type="prismatic">
+    <parent link="robot_base" />
+    <child link="sensor_lift_link" />
+    <origin xyz="0.3 0 0.448" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="0.0" upper="1.25" effort="150" velocity="12" />
+    <dynamics damping="50.0" />
+  </joint>
+  <link name="head_pan_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.35" />
+      <inertia ixx="0.0002608666666666667" iyy="0.0002608666666666667" izz="0.00033879999999999994" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.044" length="0.056" />
+      </geometry>
+      <material name="geom_78">
+        <color rgba="0.1899999976 0.25 0.2899999917 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.044" length="0.056" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="head_pan" type="revolute">
+    <parent link="sensor_lift_link" />
+    <child link="head_pan_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.96705972839" upper="2.96705972839" effort="150" velocity="12" />
+    <dynamics damping="1.0" />
+  </joint>
+  <link name="head_tilt_link">
+    <inertial>
+      <origin xyz="-0.002666666667 0 0.001032258065" rpy="1.570796327 0.09374813339 0" />
+      <mass value="0.9299999999999999" />
+      <inertia ixx="0.0052552605906056645" iyy="0.004671568441652399" izz="0.003177515698924731" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="-0.008 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.12 0.21 0.16" />
+      </geometry>
+      <material name="geom_79">
+        <color rgba="0.9300000072 0.9399999976 0.9300000072 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.008 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.12 0.21 0.16" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.054 0 0.012" rpy="0 0 0" />
+      <geometry>
+        <box size="0.012 0.194 0.088" />
+      </geometry>
+      <material name="geom_80">
+        <color rgba="0.0549999997 0.08500000089 0.1049999967 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.054 0 0.012" rpy="0 0 0" />
+      <geometry>
+        <box size="0.012 0.194 0.088" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="head_tilt" type="revolute">
+    <parent link="head_pan_link" />
+    <child link="head_tilt_link" />
+    <origin xyz="0.035 0 0.04" rpy="0 0 0" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-1.0471975512" upper="1.2217304764" effort="150" velocity="12" />
+    <dynamics damping="1.0" />
+  </joint>
+  <link name="zed2i_link">
+    <inertial>
+      <origin xyz="0.001004366812 0 0" rpy="1.570796327 -1.570796327 0" />
+      <mass value="0.229" />
+      <inertia ixx="0.0006360634789665211" iyy="0.0006141305350000001" izz="5.5994478966521094e-05" ixy="0" ixz="0" iyz="0" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0431 0.1753 0.0303" />
+      </geometry>
+      <material name="geom_81">
+        <color rgba="0.1000000015 0.1299999952 0.1599999964 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0431 0.1753 0.0303" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.023 0.06 0" rpy="-0 1.570796327 0" />
+      <geometry>
+        <cylinder radius="0.0105" length="0.002" />
+      </geometry>
+      <material name="geom_82">
+        <color rgba="0.03500000015 0.1899999976 0.2599999905 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.023 0.06 0" rpy="-0 1.570796327 0" />
+      <geometry>
+        <cylinder radius="0.0105" length="0.002" />
+      </geometry>
+    </collision>
+    <visual>
+      <origin xyz="0.023 -0.06 0" rpy="-0 1.570796327 0" />
+      <geometry>
+        <cylinder radius="0.0105" length="0.002" />
+      </geometry>
+      <material name="geom_83">
+        <color rgba="0.03500000015 0.1899999976 0.2599999905 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.023 -0.06 0" rpy="-0 1.570796327 0" />
+      <geometry>
+        <cylinder radius="0.0105" length="0.002" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="zed2i_link_fixed" type="fixed">
+    <parent link="head_tilt_link" />
+    <child link="zed2i_link" />
+    <origin xyz="0.068 0 0.012" rpy="0 0 0" />
+  </joint>
+  <link name="zed_left_optical_frame" />
+  <joint name="zed_left_optical_frame_fixed" type="fixed">
+    <parent link="head_tilt_link" />
+    <child link="zed_left_optical_frame" />
+    <origin xyz=".092 0.06 .012" rpy="-1.57079632679 0 -1.57079632679" />
+  </joint>
+  <link name="zed_right_optical_frame" />
+  <joint name="zed_right_optical_frame_fixed" type="fixed">
+    <parent link="head_tilt_link" />
+    <child link="zed_right_optical_frame" />
+    <origin xyz=".092 -0.06 .012" rpy="-1.57079632679 0 -1.57079632679" />
+  </joint>
+</robot>

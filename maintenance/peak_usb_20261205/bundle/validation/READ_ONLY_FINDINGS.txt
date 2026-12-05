@@ -1,0 +1,56 @@
+peak_usb runtime mitigation feasibility — 2026-12-05
+
+STATUS: Offline/read-only audit only. No candidate livepatch was built or loaded.
+No module load/unload, sysfs write, CAN interface/device operation, service change,
+robot action, sudo command or /etc edit was performed.
+
+The user is away from the powered robot and requested software preparation only.
+A module/kernel activation must remain deferred to a separate maintenance step.
+
+Installed platform evidence
+- Ubuntu 6.8.0-149-generic.
+- CONFIG_LIVEPATCH=y, CONFIG_HAVE_RELIABLE_STACKTRACE=y, CONFIG_FTRACE=y,
+  CONFIG_FUNCTION_TRACER=y and CONFIG_DYNAMIC_FTRACE_WITH_REGS=y.
+- SecureBoot disabled; lockdown selection is [none].
+- /sys/kernel/livepatch is present with no current patch entries.
+- Installed peak_usb srcversion is63D6FC7BB14A7436209EBE5.
+- pcan_dump_mem is a global125-byte function with an __fentry__ relocation.
+- Upstream v6.8 signature is:
+    void pcan_dump_mem(const char *prompt, const void *p, int l)
+
+Why replacing only pcan_dump_mem is insufficient
+The compiler inlined its body into peak_usb_read_bulk_callback. Installed-module
+disassembly has direct print_hex_dump relocations in BOTH functions:
+  peak_usb_read_bulk_callback:0x152f
+  pcan_dump_mem:0x16aa
+See installed_dump_calls.json. The callback also directly invokes _printk for
+the dump header. Thus a supported livepatch of the exported dump helper alone
+would leave the full receive-buffer dump path active, which is the dominant
+observed output volume. A generic printk/syslog filter would be broader than
+the requested driver fix and would not resolve the decoder condition.
+
+Recommendation
+Prepare the narrowly scoped source-level fix against the exact Ubuntu source,
+build/review a replacement peak_usb module, retain a verified rollback artifact,
+and activate only during maintenance with the real execution context settled.
+The source fix should retain error handling and representative diagnostics,
+remove duplicate dumps, use actual received lengths, and rate-limit output.
+
+Kernel livepatch is supported in principle on this host but is not chosen here.
+Completing this fix via livepatch would also replace the USB receive callback,
+which handles URB decoding/re-submission and CAN delivery. That broadens runtime
+risk beyond a pure log function while the robot is unattended. No speculative
+binary patching, kprobe-return override or undocumented interception is proposed.
+
+Technical references (downloaded read-only into reference/)
+https://docs.kernel.org/livepatch/livepatch.html
+  Supported ftrace-based function replacement uses a task consistency transition;
+  transition completion is not guaranteed to be immediate. Forcing it is not an
+  acceptable unattended robot maintenance procedure.
+https://docs.kernel.org/livepatch/module-elf-format.html
+  Documents module metadata and relocation constraints.
+https://raw.githubusercontent.com/torvalds/linux/v6.8/drivers/net/can/usb/peak_usb/pcan_usb_core.c
+  Reference source only; not proof of exact Ubuntu source equivalence.
+
+reference/manifest.json records URLs and hashes. The downloaded upstream sample
+is documentation, not an activation script and was not compiled or executed.

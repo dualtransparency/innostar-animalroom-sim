@@ -1,0 +1,24 @@
+[Unit]
+Description=ZED 2i sensor acquisition and stationary gyro bias observation
+After=systemd-udev-trigger.service svtrobo-wheel-odometry.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@WORKSPACE@
+Environment=HOME=@HOME@
+Environment=PYTHONNOUSERSITE=1
+RuntimeDirectory=svtrobo-telemetry
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/python3 @WORKSPACE@/scripts/zed_imu_telemetry.py --calibrate-stationary-s 20
+KillSignal=SIGINT
+TimeoutStopSec=5
+Restart=on-failure
+RestartSec=3
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

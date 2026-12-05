@@ -1,0 +1,4 @@
+# Only this robot's XCAN gimbal adapter, USB 1-4.1 interface 1.0/channel 0.
+# Remove it from the kernel canN namespace on add; never rename the other adapters.
+# KERNELS and ATTRS refer to the same USB device ancestor, not its interface.
+ACTION=="add", SUBSYSTEM=="net", ATTR{type}=="280", ATTR{dev_id}=="0x0", DEVPATH=="/devices/pci0000:00/0000:00:14.0/usb1/1-4/1-4.1/1-4.1:1.0/net/*", KERNELS=="1-4.1", ATTRS{idVendor}=="0c72", ATTRS{idProduct}=="000c", NAME="can_gimbal"

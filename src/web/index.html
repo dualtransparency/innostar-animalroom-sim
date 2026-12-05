@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>SVT · 机器人状态看板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <img class="scene-img" src="images/image.png" alt="" />
+    <div class="scene-shade"></div>
+    <div class="robot-glow"></div>
+  </div>
+
+  <div class="shell">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-mark">SVT</span>
+        <div>
+          <h1>机器人状态看板</h1>
+          <p>ROBOT STATUS MONITOR</p>
+        </div>
+      </div>
+      <time id="clock" class="clock">--</time>
+    </header>
+
+    <aside class="col-left">
+      <section class="card ident">
+        <div class="ident-row">
+          <div>
+            <div class="ident-id">SVT-001</div>
+            <div class="ident-sub">四驱人形机器人</div>
+          </div>
+          <div id="onlineBadge" class="badge-offline">
+            <i></i><span id="onlineText">离线</span>
+          </div>
+        </div>
+        <div class="ident-ws">
+          <input id="wsUrl" type="text" value="ws://127.0.0.1:9090"
+            placeholder="例如 ws://192.168.3.126:9090" spellcheck="false" />
+        </div>
+      </section>
+
+      <section class="card overall" id="overallCard">
+        <span class="overall-kicker">整体状态</span>
+        <div id="overallBadge" class="overall-badge wait">等待数据</div>
+      </section>
+
+      <section id="faultCard" class="card fault-card ok">
+        <div id="faultMain" class="fault-ok-line">
+          <i></i> 系统正常
+        </div>
+        <div id="faultList" class="fault-list" hidden></div>
+      </section>
+    </aside>
+
+    <aside class="col-right">
+      <p class="slogan" aria-hidden="true">
+        ROBOT FOR A<br />BETTER TOMORROW
+        <span>让机器人走进真实世界</span>
+      </p>
+
+      <section class="card cmd-card">
+        <h2>遥控速度</h2>
+        <div class="cmd-scale-row">
+          <span>速度档</span>
+          <strong id="speedScale">—</strong>
+        </div>
+        <div class="scale-bar"><i id="speedScaleBar"></i></div>
+        <div class="cmd-xyz">
+          <div><span>Vx</span><b id="cmdVx">—</b><em>m/s</em></div>
+          <div><span>Vy</span><b id="cmdVy">—</b><em>m/s</em></div>
+          <div><span>Wz</span><b id="cmdWz">—</b><em>rad/s</em></div>
+        </div>
+      </section>
+
+      <section class="card nodes-card">
+        <h2>运行节点 <small id="nodeCount">0</small></h2>
+        <ul id="nodeList" class="node-list">
+          <li class="node-empty">未连接</li>
+        </ul>
+      </section>
+    </aside>
+
+    <div class="bottom-left">
+      <section class="card wheels-card">
+        <h2>四轮 / 轮毂</h2>
+        <div class="wheels" id="wheels"></div>
+      </section>
+
+      <section class="card steer-card">
+        <h2>四轮 / 转向</h2>
+        <div class="wheels" id="steers"></div>
+      </section>
+    </div>
+
+    <section class="card bus-card">
+      <h2>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M11 21h2v-2h3a2 2 0 0 0 2-2v-3h-2v3h-3V9h5V7h-5V3h-2v4H6v2h5v8H8v-3H6v3a2 2 0 0 0 2 2h3v2z"/></svg>
+        母线 / 驱动
+      </h2>
+      <div class="bus-grid">
+        <div>
+          <span>前母线电压</span>
+          <strong id="vFront">—</strong><em>V</em>
+        </div>
+        <div>
+          <span>后母线电压</span>
+          <strong id="vRear">—</strong><em>V</em>
+        </div>
+        <div>
+          <span>前驱动温度</span>
+          <strong id="tdFront">—</strong><em>°C</em>
+        </div>
+        <div>
+          <span>后驱动温度</span>
+          <strong id="tdRear">—</strong><em>°C</em>
+        </div>
+      </div>
+      <div class="bus-fault">
+        <div id="fcFrontWrap">
+          <span>前故障码</span>
+          <b id="fcFront">0</b>
+          <em id="fcFrontSt">—</em>
+        </div>
+        <div id="fcRearWrap">
+          <span>后故障码</span>
+          <b id="fcRear">0</b>
+          <em id="fcRearSt">—</em>
+        </div>
+      </div>
+      <div class="bus-meta"><span id="hzStatus">—</span> Hz · 更新 <span id="lastUpdate">—</span></div>
+    </section>
+  </div>
+
+  <script src="js/rosbridge.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

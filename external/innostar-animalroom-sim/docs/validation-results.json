@@ -1,0 +1,44 @@
+{
+  "python": "3.12.4",
+  "mujoco": "3.14.0",
+  "platform": "Linux-6.8.0-136-generic-x86_64-with-glibc2.35",
+  "scope": "Fresh portable worktree, current source; not a target real-robot certification",
+  "full_runs": {
+    "monkey": {
+      "status": "completed",
+      "targets_requested": 164,
+      "targets_visited": 164,
+      "dwell_seconds_per_compartment": 10.0,
+      "simulation_time_s": 3214.5999999378087,
+      "wall_time_s": 751.6530185006559,
+      "localization_rmse_m": 0.03136550152195619,
+      "unexpected_contact_pairs": [],
+      "robot_self_contact_pairs": [],
+      "solver_warning_count": 0,
+      "scene_sha256": "b08203636738419d1fbbe7bac2f1769288e7a1fe80d62722b0f2c6dd001ac271",
+      "model_sha256": "175b2b32bf4384d5bbbd6ab035b04d46faaf086c0b36a98751240192600b42db",
+      "distance_from_sampled_truth_trace_m": 146.27073691847613,
+      "all_doors_closed": true,
+      "unique_target_coverage": "complete",
+      "first_compartment": "W323-R-D-1"
+    },
+    "dog": {
+      "status": "completed",
+      "targets_requested": 80,
+      "targets_visited": 80,
+      "dwell_seconds_per_compartment": 10.0,
+      "simulation_time_s": 1635.6999999751447,
+      "wall_time_s": 258.0405970271677,
+      "localization_rmse_m": 0.02498045999147291,
+      "unexpected_contact_pairs": [],
+      "robot_self_contact_pairs": [],
+      "solver_warning_count": 0,
+      "scene_sha256": "a9a68f2b66db3fc123a94267001a75b8a47ae80f2bc65e9c97942b6adb757bd6",
+      "model_sha256": "0bcde322f31e9d76021f4a2a5cd2d025d0acb5ac16e8bc65d8c07182daf09589",
+      "distance_from_sampled_truth_trace_m": 86.29921936782515,
+      "all_doors_closed": true,
+      "unique_target_coverage": "complete",
+      "first_compartment": "1307-L-D-1"
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "passed": true,
+  "mujoco_version": "3.16.0",
+  "links": 68,
+  "moving_joints": 45,
+  "independent_joints": 35,
+  "mimic_joints": 10,
+  "fk_comparisons": {
+    "mobile_robot_original.urdf": {
+      "random_poses": 13,
+      "compared_links": 68,
+      "maximum_position_error_m": 4.440892098500626e-16,
+      "maximum_rotation_matrix_error": 1.1102230246251565e-15
+    },
+    "mobile_robot_original.xml": {
+      "random_poses": 13,
+      "compared_links": 68,
+      "maximum_position_error_m": 6.811218256075335e-14,
+      "maximum_rotation_matrix_error": 1.0063096189671938e-12
+    },
+    "scene.xml": {
+      "random_poses": 13,
+      "compared_links": 68,
+      "maximum_position_error_m": 6.827871601444713e-14,
+      "maximum_rotation_matrix_error": 1.0063894162470888e-12
+    }
+  },
+  "rejection_tests": [
+    {
+      "case": "duplicate names",
+      "message": "Duplicate joint names in sample"
+    },
+    {
+      "case": "NaN value",
+      "message": "Non-finite / non-numeric input for lift_joint"
+    },
+    {
+      "case": "unknown joint",
+      "message": "Unmapped input joint not_a_robot_joint; add explicit mapping or ignore_source_names entry"
+    },
+    {
+      "case": "unverified hardware calibration",
+      "message": "Uncalibrated joint lift_joint; calibrate mapping or explicitly use --allow-uncalibrated for preview"
+    },
+    {
+      "case": "base pose on fixed-base model",
+      "message": "base_pose requires scene_floating.xml"
+    }
+  ],
+  "portable_after_relocation": true,
+  "flange_thickness_m": 0.01,
+  "lift_camera_decoupling": true,
+  "separate_arm_branches": true,
+  "name_order_independent": true,
+  "removed_face": true,
+  "four_top_deck_sensors": true,
+  "sensor_frames_horizontal_outward": true,
+  "limits": "Tests validate internal model/conversion consistency, not real robot calibration, collision clearance or dynamics."
+}

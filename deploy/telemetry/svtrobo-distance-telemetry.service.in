@@ -1,0 +1,24 @@
+[Unit]
+Description=Read-only four-direction SEN0492 distance acquisition
+After=systemd-udev-trigger.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+SupplementaryGroups=dialout
+WorkingDirectory=@WORKSPACE@
+Environment=HOME=@HOME@
+RuntimeDirectory=svtrobo-telemetry
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+ExecStart=/bin/bash --noprofile --norc @WORKSPACE@/scripts/start_sensor_telemetry.sh distance
+KillSignal=SIGINT
+TimeoutStopSec=5
+Restart=on-failure
+RestartSec=5
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+{
+  "pcan_usb_core.c": {
+    "url": "https://raw.githubusercontent.com/torvalds/linux/v6.8/drivers/net/can/usb/peak_usb/pcan_usb_core.c",
+    "sha256": "70aeb03518b63ac550db6d1ee38cef6613d8d2335b4ac76ca02742fe61eee0fc"
+  },
+  "pcan_usb_core.h": {
+    "url": "https://raw.githubusercontent.com/torvalds/linux/v6.8/drivers/net/can/usb/peak_usb/pcan_usb_core.h",
+    "sha256": "4b58b809388d5c5f1d9342854d108b3c84a06799e9d634cf153fb6f93c17cbfd"
+  },
+  "livepatch-sample.c": {
+    "url": "https://raw.githubusercontent.com/torvalds/linux/v6.8/samples/livepatch/livepatch-sample.c",
+    "sha256": "38530316241208598a589bcc25a8b711e55d337823cba9f32620432e3eb3f338"
+  }
+}

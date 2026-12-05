@@ -1,0 +1,9 @@
+[Unit]
+Description=Verified upper-body CAN interfaces for read-only telemetry
+After=systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 @WORKSPACE@/scripts/configure_upper_body_can.py
+RemainAfterExit=yes
+TimeoutStartSec=45

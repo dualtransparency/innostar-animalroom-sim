@@ -1,0 +1,48 @@
+{
+  "revision": "v2",
+  "cover_changes": [
+    {
+      "part": "Part__Feature1182",
+      "valid": true,
+      "solids": 1,
+      "original_volume_mm3": 240598.9187015701,
+      "updated_volume_mm3": 255158.80048286272,
+      "modification": "Original shell with four probe sight channels, side barrel collars and closed obsolete MID-360 hole"
+    },
+    {
+      "part": "Part__Feature1183",
+      "valid": true,
+      "solids": 1,
+      "original_volume_mm3": 240100.2395489489,
+      "updated_volume_mm3": 254660.12218910456,
+      "modification": "Original shell with four probe sight channels, side barrel collars and closed obsolete MID-360 hole"
+    }
+  ],
+  "clearance_checks": [
+    {
+      "name": "front",
+      "outward_aperture_obstruction_mm3": 0.0,
+      "sensor_shell_overlap_mm3": 0.0,
+      "clip_shell_overlap_mm3": 0.0
+    },
+    {
+      "name": "rear",
+      "outward_aperture_obstruction_mm3": 0.0,
+      "sensor_shell_overlap_mm3": 0.0,
+      "clip_shell_overlap_mm3": 0.0
+    },
+    {
+      "name": "left",
+      "outward_aperture_obstruction_mm3": 0.0,
+      "sensor_shell_overlap_mm3": 0.0,
+      "clip_shell_overlap_mm3": 0.0
+    },
+    {
+      "name": "right",
+      "outward_aperture_obstruction_mm3": 0.0,
+      "sensor_shell_overlap_mm3": 0.0,
+      "clip_shell_overlap_mm3": 0.0
+    }
+  ],
+  "note": "Aperture clearance tested along horizontal sensing direction. Actual device FOV and sensor-specific physics not specified."
+}

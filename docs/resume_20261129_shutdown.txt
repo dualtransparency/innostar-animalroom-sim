@@ -1,0 +1,25 @@
+2026-11-29 关机接续记录（当天最后状态，优先于较早记录）
+
+用户决定今天结束，要求保存进度，明天继续。没有安排自动关机，由用户从 Ubuntu 正常关机；不要开始新运动测试。
+
+今天已完成：
+1. Tiny-1C 更换相机后，Linux 图像、温度、序列录制/导出均成功；接入 MuJoCo。
+2. ZED 官方工厂标定 + CPU 双目深度；单目校正 RGB 与深度并排，热像在下方。CPU 深度约 5 fps，热像约 25 fps。
+3. Dengo Robot Studio 全套英文视觉重设计、字体/标识/图标/插画、工作台与全屏；已部署且实际屏幕检查通过。
+详见 docs/resume_20261129_dengo.txt、docs/resume_20261129_thermal.txt 和 docs/peripheral_telemetry.md 最后更新。旧文档早期的“图像切换/无整机/无自启动”等历史描述不代表当前版本。
+
+关机前实际检查与收尾：
+- 新鲜 upper_body.json 收到全部 14 个关节，status_nibble 全 0（失能）；快照已保存。
+- 底盘控制服务仍 failed、social inactive，未发现运动控制进程。控制状态 JSON 均是约四小时前的历史 aborted/stop_confirmed，不将其冒充实时停稳证据；底盘实时反馈缺失也已记录。
+- 已停止用户 viewer，以及 9 项图像/测距/关节/升降/里程/IMU 采集服务，未启动任何运动。
+- ZED UVC 在停止时以 frame acquisition failed 退出，MainPID=0；其他采集均已退出。保留日志，明天先检查冷启动能否重新出帧，再定位是否为停止信号下的取帧退出处理。不能据此直接判定相机硬件故障。
+- 原开机自启动配置保持不变，未 disable、未更改 CAN 或电机参数，未清除 base failed 记录。
+- snapshot/log/source archive 见 log/shutdown_20261129/。
+
+明天建议顺序：
+1. 验证一次实际冷启动：Dengo 窗口、Tiny-1C、ZED RGB/深度/IMU 自动启动且帧持续更新。已配置自启动，但新版尚未经过真正重启实测。
+2. 若用户继续运动测试，先重新核对 USB/CAN 身份、F710 D 模式和实时回中输入，再恢复此前断连的底盘和组合控制。不得仅依据昨天遗留的状态文件放行。
+3. 传感器标定：CPU 深度用已知距离实测；热像温度精度与安装外参；IMU 安装方向/航向验证。深度未接入避障，valid_fraction 仅为有效像素比例。
+4. 云台继续暂停：用户确认 JC28，yaw ID 3、pitch ID 1；通信正常，普通位置/PVT 未成功转动，后续再用厂家 MotorTool 对照。不要擅自启动云台。
+
+UI 操作：F11 进入/退出全屏，Open Studio 回工作台；真实截图在 log/dengo_redesign/。内部 svtrobo 包/服务/IPC 名为兼容保留，对外显示 Dengo。

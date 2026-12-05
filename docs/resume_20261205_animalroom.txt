@@ -1,0 +1,114 @@
+Dengo / animal-room integration — resume record, 2026-12-05
+
+LATEST PERFORMANCE UPDATE
+Read docs/performance_optimization_20261205.txt. Cached model binaries, compiler
+memory reclamation, one active renderer, cheaper render passes, timeline and
+checkpoint optimizations, async Data reads and Qt caches are implemented.
+Default Facility view is now a close 3D orbit with an occlusion-aware reset;
+Room overview remains available. Full dog→monkey native three-cage runs pass,
+six RGB/depth pairs saved, about71s including cold monkey cache creation.
+The initial memory-failure probe led to an additional fix, then the native run
+completed without a new OOM. Current evidence: log/performance_20261205/.
+peak_usb kernel dump flood remains an external CPU/I/O bottleneck; no driver,
+CAN interface or robot service was changed. See performance_can_logging_20261205.txt.
+No real robot motion was commanded. Continue respecting the no-motion request.
+
+LATEST UPDATE (later development, same date)
+Multi-cage patrols, save/load, paused checkpoint recovery, simulated circle
+obstacle detours, unified Data tab, bounded geometry checks, offline SE(2)
+registration/transfer review and an agent-facing CLI are now implemented.
+Read docs/animalroom_patrol_workflow_20261205.txt for the current workflow.
+Current tests/artifacts are under log/animalroom_phase2_20261205/.
+Final phase-2 validation: 77 animal-room tests, 39 Studio logic tests,
+17 viewer tests and both dashboard fixtures pass. Actual offscreen MuJoCo ran
+three cages in each facility and saved six RGB/depth capture pairs; dog included
+a successful injected-obstacle detour. Full native run took about 85s wall time.
+Geometry screening still reports conservative AABB overlaps in both scenes;
+those reports are retained for review, not claimed as collision/dynamics passes.
+The updated dog Facility desktop was reopened with --simulation-only after
+testing. See desktop_launch.json and desktop_final.png in the phase-2 log folder.
+Sidebar minimum-height propagation and collapsed advanced tools prevent touch
+controls overlapping; expanded queue/advanced scrolling tested at 1024x600.
+The user authorized opening the pure simulation UI; it was opened, and later
+closed through its normal close handler for offline native rendering tests.
+No motion services or physical commands were used. Robot no-motion constraint
+continues. This supersedes earlier notes about the desktop not being restarted.
+
+MANDATORY CURRENT USER CONSTRAINT
+The user is away from the robot. It remains connected to power. Do not move it,
+enable motors, operate CAN/ROS controllers, issue real execution requests, or
+start/restart motion services. The integration below was developed and verified
+entirely offline; the live desktop and robot services were not restarted.
+Continue with offline work until the user changes this instruction.
+
+USER OBJECTIVE
+Merge https://github.com/dualtransparency/innostar-animalroom-sim with the current
+Dengo robot model, control features and existing Qt/MuJoCo UI. Ultimately the
+same semantic missions should support simulation and registered physical rooms.
+Keep the current Dengo UI rather than adopting the upstream viewer.
+
+COMPLETED OFFLINE MILESTONE
+- Pinned clone: external/innostar-animalroom-sim at
+  10c19679c8c9ff21efa1e45ae65de66c75efb38b; upstream sources unchanged.
+- Existing Dengo window has a fourth Facility workspace, monkey/beagle selector,
+  room/cage choices, fixed-map route visualization, Preview, Run simulation,
+  Pause/Resume, Stop and Reset. Existing Studio workspace remains available.
+- Environment-only assets compose with the current whole Dengo robot; robot
+  joints are namespaced and do not overwrite doors/animals. Reduced visual rods
+  retain semantic/collision proxies. Actual reduced scene sizes: dog 8961 geoms,
+  monkey 16017. Pose updates batch one mj_forward per rendered frame.
+- One-cage static A* inspection missions start from the simulated execution pose.
+  Preview does not move that execution origin. Synthetic doors, 4WS presteer and
+  signed wheel roll, a right-arm/four-finger visual cue and 10s observation work.
+- Camera selector offers orbit/robot/automatic views. Completed local runs save
+  plans/checkpoints/results plus synthetic RGB and float32 metric depth. Results
+  explicitly identify simulation and an uncalibrated camera; no health claims.
+- --simulation-only and non-Studio --scenario do not construct MotionPlanClient.
+  Facility task actions never use physical prepare/execute/stop/heartbeat calls.
+- A display/render failure pauses the local mission clock and latches the error;
+  the simulation cannot silently finish while its view is broken. Explicit
+  Resume retries; Stop/Reset remain local. An injected-error UI regression checks
+  this behavior and the absence of physical calls.
+
+FILES / USAGE
+Read docs/animalroom_simulation_quickstart.txt for exact UI workflow and commands.
+Design assessment: docs/animalroom_integration_plan_20261205.txt.
+New modules: scripts/animalroom_scene.py, animalroom_mission.py,
+animalroom_panel.py, animalroom_workspace.py.
+Existing entry/UI edits: scripts/digital_twin_viewer.py, twin_dashboard.py.
+Do not replace the local Python 3.10/MuJoCo 3.16 environment with upstream's lock.
+
+VALIDATION EVIDENCE
+log/animalroom_development_20261205/final_component_tests.log:
+  34 tests pass (13 scene, 14 mission, 7 panel/map).
+final_facility_ui.log: actual dashboard with fake renderer/client, zero physical
+  command calls; scene switch, planning, pause/resume, result, reset, Studio return.
+studio_logic_tests.log: 39 Studio tests and 17 viewer tests pass.
+studio_ui_regression.log: existing route, preview, stop, fullscreen regressions.
+offline_full_scene_result.json: actual Qt + MuJoCo offscreen dog/monkey runs;
+  completed inspections, camera captures and no physical client construction.
+dog_workspace.png / monkey_workspace.png: rendered integrated UI screenshots.
+All tests use isolated temporary telemetry/control paths or fake clients, never
+real execution IPC. Native rendering uses offscreen Qt and EGL, no visible UI.
+
+NOT YET COMPLETED / NEXT PHASE
+- This is kinematic visual simulation, not contact/dynamics validation. Static
+  base proxy route checks do not validate a swept arm, reachable viewpoint,
+  real obstacles, animal welfare or physical inspection completion.
+- Multi-cage scheduling and save/load/recovery are now implemented. Real-room
+  semantic executor adaptation remains incomplete; offline proposal export is
+  available and never dispatches. Geometry checks remain sampled/conservative.
+- Upstream room drawings were modified for simulation; they are not a surveyed
+  physical map. Establish measured room geometry, initial map-to-odometry anchor
+  and continuous localization before enabling facility routes on the real robot.
+- Incoming robot has a 1.25m independent camera lift; real Dengo lift is ~0.26m
+  and moves arms/camera together. Do not reuse upstream lift commands or assume
+  gimbal availability. Physical JC28 gimbal operation was not established.
+- Current fixed CAD camera is ~1.748m high with an assumed 70deg vertical FOV.
+  Upper-tier candidate view selection is approximate; lower cages can be rejected.
+  Calibrate extrinsics/FOV and verify occlusions before physical inspections.
+- Future real execution should translate semantic tasks through existing Dengo
+  executor; do not stream simulated qpos directly to actuators. Preserve measured
+  sensor provenance separately from synthetic RGB/depth and task progress.
+
+No live startup or real robot operation is part of this handoff.

@@ -1,0 +1,8 @@
+{
+  "revision": "v2",
+  "moving_joints_unchanged": 45,
+  "existing_mapping_unchanged": true,
+  "camera_and_o6_mount_transforms_unchanged": true,
+  "added_fixed_sensor_links": 8,
+  "face_removed": true
+}

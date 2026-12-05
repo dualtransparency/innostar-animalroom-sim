@@ -1,0 +1,28 @@
+[Unit]
+Description=Tiny-1C thermal image and temperature telemetry
+After=systemd-udev-trigger.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+SupplementaryGroups=video
+WorkingDirectory=@WORKSPACE@
+Environment=HOME=@HOME@
+Environment=XDG_RUNTIME_DIR=/run/svtrobo-telemetry
+Environment=PYTHONNOUSERSITE=1
+Environment=OPENBLAS_NUM_THREADS=1
+Environment=OMP_NUM_THREADS=1
+RuntimeDirectory=svtrobo-telemetry
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+ExecStart=/usr/bin/python3 @WORKSPACE@/scripts/tiny1c_telemetry.py
+KillSignal=SIGINT
+TimeoutStopSec=10
+Restart=on-failure
+RestartSec=5
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

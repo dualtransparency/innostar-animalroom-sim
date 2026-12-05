@@ -1,0 +1,62 @@
+[
+  {
+    "joint": "rh_thumb_ip",
+    "source": "rh_thumb_cmc_pitch",
+    "multiplier": 1.86,
+    "offset": 0.0
+  },
+  {
+    "joint": "rh_index_dip",
+    "source": "rh_index_mcp_pitch",
+    "multiplier": 0.89,
+    "offset": 0.0
+  },
+  {
+    "joint": "rh_middle_dip",
+    "source": "rh_middle_mcp_pitch",
+    "multiplier": 0.89,
+    "offset": 0.0
+  },
+  {
+    "joint": "rh_ring_dip",
+    "source": "rh_ring_mcp_pitch",
+    "multiplier": 0.89,
+    "offset": 0.0
+  },
+  {
+    "joint": "rh_pinky_dip",
+    "source": "rh_pinky_mcp_pitch",
+    "multiplier": 0.89,
+    "offset": 0.0
+  },
+  {
+    "joint": "lh_thumb_ip",
+    "source": "lh_thumb_cmc_pitch",
+    "multiplier": 2.29,
+    "offset": 0.0
+  },
+  {
+    "joint": "lh_index_dip",
+    "source": "lh_index_mcp_pitch",
+    "multiplier": 0.89,
+    "offset": 0.0
+  },
+  {
+    "joint": "lh_middle_dip",
+    "source": "lh_middle_mcp_pitch",
+    "multiplier": 0.89,
+    "offset": 0.0
+  },
+  {
+    "joint": "lh_ring_dip",
+    "source": "lh_ring_mcp_pitch",
+    "multiplier": 0.89,
+    "offset": 0.0
+  },
+  {
+    "joint": "lh_pinky_dip",
+    "source": "lh_pinky_mcp_pitch",
+    "multiplier": 0.89,
+    "offset": 0.0
+  }
+]

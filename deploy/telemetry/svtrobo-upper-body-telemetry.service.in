@@ -1,0 +1,29 @@
+[Unit]
+Description=Read-only dual-arm and O6 feedback (no motor driver)
+After=systemd-udev-trigger.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+WorkingDirectory=@WORKSPACE@
+Environment=HOME=@HOME@
+Environment=ROS_DOMAIN_ID=0
+Environment=ROS_LOCALHOST_ONLY=1
+Environment=PYTHONNOUSERSITE=1
+RuntimeDirectory=svtrobo-telemetry
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+# Recheck/reconfigure only DOWN verified arm interfaces after USB re-enumeration.
+# This sends no CAN frames and refuses a running interface with wrong timing/BUS-OFF.
+ExecStartPre=+/usr/bin/python3 @WORKSPACE@/scripts/configure_upper_body_can.py
+ExecStart=/bin/bash --noprofile --norc @WORKSPACE@/scripts/start_upper_body_telemetry.sh
+KillSignal=SIGINT
+TimeoutStopSec=5
+Restart=on-failure
+RestartSec=3
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

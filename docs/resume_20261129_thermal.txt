@@ -1,0 +1,54 @@
+2026-11-29 Tiny-1C 接入续接记录
+
+当前目标已完成：用户暂停云台任务，加入Tiny-1C，取得图像序列和温度并整合MuJoCo。
+用户更换另一台Tiny-1C后，原采集流程不改即可出图。本机软件链路已实测支持；旧相机或其组件具体问题未定，停止旧相机诊断。不操作机器人运动。云台仍暂停。
+
+当前实物验证结果：
+- 新相机本次bus1/device31；旧相机复查device24。VID/PID均0bda:5840、通用SN200901010001；地址重插会变，SN不能区分实物。
+- log/tiny1c_20261129/replacement/validation_summary.json：848帧、33.880460241秒、24.9996604fps、源序列丢帧0。
+- sequence_01/manifest.json：complete=true。原始双层帧196608字节，上层256x192图像，下层256x192 uint16_le温度。
+- 623帧温度有效，初始225帧处于9秒预热期。整帧重复00 80的启动占位帧已识别为不可用，不能解释成238.85°C。
+- 温度换算raw/64-273.15；记录最后一帧min14.41/max30.66/center18.16°C。calibration_verified=false，尚未独立验证温度精度。
+- export_1fps/：stride25导出34帧PNG、raw NPY、摄氏NPY、index.csv和source.json；预热摄氏数组为NaN。
+- svtrobo-thermal-telemetry.service已安装active+enabled，自2026-11-29 20:55:43本地时间运行；默认不持续录盘，实时/run/svtrobo-telemetry/thermal.json。
+- MuJoCo概览“热红外 / Tiny-1C”及F11全屏视觉源切换已加载并目视确认实时热图。截图replacement/dashboard_overview.png、dashboard_fullscreen.png。
+- replacement/final_live_health.json：最终快照帧龄约0.087秒、约25fps、源序列缺口0，热图与温度NPY哈希核对正确。
+
+已经实现和构建：
+- scripts/tiny1c_sdk_capture.c：唯一0bda5840，libiruvc2.0.1，callback收图，可选40字节framed头，callback mono/wall时间和seq；no USB reset；退出复绑同一设备Video接口已实测成功。
+- scripts/tiny1c_telemetry.py：双层raw解码，10Hz图/温数据，temperature.available与calibration_verified区分，9秒预热，源时戳防陈旧帧变新鲜；record-dir raw+JSONL+manifest；含启动占位帧测试在内22 tests通过。
+- scripts/tiny1c_export_sequence.py：录制目录离线导出PNG/rawNPY/摄氏NPY/CSV；温度不可用时摄氏为NaN，原始数据保留。
+- 可选CMake tiny1c_capture已安装到install/svtrobo_swerve/lib/svtrobo_swerve/，私有SDK相对RPATH。最终colcon日志log/tiny1c_20261129/replacement/build.log构建成功无告警。
+- MuJoCo概览热像卡+全屏RGB/热像选择；过期清空；中心坏点不遮掉有效min/max。用户viewer服务已重启加载，无真机执行会话。
+- 服务模板deploy/telemetry/svtrobo-thermal-telemetry.service.in，生成deploy/generated/svtrobo-thermal-telemetry.service；已安装到/etc/systemd/system并启用。
+- external/tiny1c_sdk/SOURCE.md固定来源/hash/license和边界。详细SOP docs/tiny1c_integration.md。
+
+旧相机诊断历史（不是当前新相机状态）：
+- 0bda:5840 Generic USB Camera，序列200901010001（通用），1-4.1，480M。video2/3；256x192与256x384 YUYV25fps。
+- V4L2两种格式均超时0帧；SDK普通、preview_start显式开图也0帧。
+- recheck/packets.log进一步确认12秒96030个非空ISO包、1152360字节，每包12字节UVC头，无像素payload/EOF/FID翻转。不是USB总线没有流量。
+- SDK设备info所有新旧字段result0但内容全零，不是有效固件/SN。
+- 原Windowslibiruvc.dll与Linux均vendor IN C1/request44、OUT41/request45、I2C78。Windows Connect→Start没有发现遗漏开图步骤。
+- 当时collector端到端integration_01为0帧、complete=false；这是旧相机记录，当前新相机实时数据已可用。
+- --info-during-stream对照仍全零；Windows DLL内部init/open亦未发现额外GPIO/power初始化。Linux调用链会传递负错误，claim警告不能直接推断vendor读取失败。具体旧机故障不作定论。
+
+无需继续等待旧问题回复：用户已确认旧设备此前Linux普通webcam可出图，并已换新相机验证成功。后续只在需要时做独立温标精度和安装空间外参校准，不要求先补旧设备故障才能使用新相机。
+
+复现/录制（禁止和运行中的service双开采集，不动运动服务）：
+cd ~/svtrobo_4ws
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+sudo systemctl stop svtrobo-thermal-telemetry.service
+python3 scripts/tiny1c_telemetry.py --duration 35 --record-dir log/tiny1c_sequence_02
+sudo systemctl start svtrobo-thermal-telemetry.service
+录制目录必须为空；采集失败也要恢复该service。离线导出不需要停服务：
+python3 scripts/tiny1c_export_sequence.py log/tiny1c_sequence_02 log/tiny1c_sequence_02_export --stride 25
+上述新目录只作示例，存在数据时换名。不要直接并行启动helper、--info或webcam应用。
+
+其他设备：ZED/IMU/测距末次在线。最终base.service仍failed、social仍inactive，沿用此前USB断连退出状态；本轮未恢复运动服务，不能把热像在线解读为整机控制全部在线。can2/3 DOWN和F710 X模式是本轮较早历史快照，若下一步恢复底盘必须重新核对设备与手柄输入。机械臂读者末次在线，无运动指令。
+云台：真实型号用户确认JC28；yaw3pitch1通信好、校准1、参数匹配JC2804，但使能后普通位置/PVT均不转，待以后MotorTool小角度实测对照。当前云台USB已拔下。
+
+21:18 后续更新：用户要求RGB与热像不切换，改为F11全屏视觉卡上下同时显示，上方双目RGB左右眼并排，下方Tiny-1C热像与温度，两源分别显示FPS/在线状态。修改scripts/twin_display_mode.py及现有Qt测试；双路同时可见、上下排列、独立断流清空和无stop信号测试通过。确认两种运动状态均aborted/stop_confirmed且无request后，仅重启user svtrobo-twin-viewer.service，未操作运动。实机截图replacement/dashboard_stacked_live.png确认RGB约15fps、热像约25fps，布局完整。docs/tiny1c_integration.md已补充辐射测温来源、量化/NETD/精度区分和本机未现场校准的边界。温度是模组处理后的测温编码，非AI从颜色估温；本机图像由温度生成伪彩。不要将旧“视觉源切换”描述作为当前UI。
+
+21:44 后续更新（当前最终UI）：用户只需单目RGB，旁边希望显示深度。现已改为上方“校正左眼RGB + CPU双目深度”，下方热像；原右眼后台仍用于深度计算，不展示。没有CUDA/SDK，使用官方SN37220230工厂标定 + OpenCV双向SGBM，仅读现有zed.json/JPEG，不访问video/HID/CAN。新scripts/zed_depth_telemetry.py，模板deploy/telemetry/svtrobo-zed-depth.service.in及generated单元已安装、enabled+active；Nice10，CPUQuota50%，默认5Hz、scale0.5（336x188，64视差）。全分辨率曾360ms过慢，半分辨率约45–60ms；正确重算P矩阵fB16.2807477，不简单套全分辨率系数。输出/run/svtrobo-telemetry/zed_depth.json +成对校正RGB/深度JPEG+float32米制NPY，无效NaN，固定Turbo 0.3–8m近蓝远红。源帧时间保留，新鲜≤0.5s，原采集器seq重置后按源stamp前进自动恢复。
+验证：producer13项+状态/GUI92项及Qt集成通过。log/zed_depth_20261129/live_validation.json：8秒80次poll全部新鲜可用，41源输出，约5fps，样本shape188x336，valid_fraction约37–40%。这不是准确率，物理距离误差未校准，未接入避障/运动。rectification_feature_check.json极线误差校正后median0.307px/p90 0.920px。当前实机截图log/zed_depth_20261129/dashboard_rgb_depth_live.png。viewer已重启加载、现场确认三画面同时可见；ZED RGB/IMU/thermal原采集正常，运动服务未启动。工厂来源与哈希external/zed_depth_research/SOURCE.md，详细说明docs/peripheral_telemetry.md末尾。后续不再把双目RGB左右并排当当前UI。

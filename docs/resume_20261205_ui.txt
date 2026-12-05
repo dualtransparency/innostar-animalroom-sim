@@ -1,0 +1,77 @@
+Dengo / Innostar UI update — 2026-12-05
+
+USER CONSTRAINT: Robot is powered and user is away. No physical movement,
+no actuator enables, no CAN changes, no robot-service restart. These constraints
+were preserved. Stock peak_usb driver remains untouched; pending driver package
+was not activated.
+
+VISIBLE CHANGES
+- Main heading: Innostar Animal Care. Marketing slogans removed from dashboard,
+  translated labels, Facility panel and fullscreen display; functional labels used.
+- Central 3D image fills its black panel with aspect-preserving center crop.
+- Final user preference: cream header/rail/Robot pose toolbars; black 3D backing
+  and dark sensor/map cards. Blue/blue-gray replaces all green UI accents.
+  Facility sage/teal surface colors also become neutral blue-gray after model
+  load (RGBA only, source assets/cache/geometry/physics unchanged).
+  Dropdowns are readable. Palette alone did not fix
+  QComboMenuDelegate's dark text; replace only that built-in delegate and refresh
+  popup row layout. Custom delegates are preserved.
+- Facility rail Plan/Observe/Actions routes to planning, data, simulation actions.
+  Legacy Studio tabs hidden/disabled in Facility, restored in Studio. Clicking
+  the already-selected rail item keeps its selected state.
+- Facility fullscreen preserves current simulation, task and paused/running state.
+  Explicit simulated source; measured temperature/IMU/ranges never fabricated.
+- Latest user request: bottom has five equal cards in order:
+  mono RGB / thermal+temperature / central map / stereo depth / four-way range.
+  Map supports pan, pointer-anchored zoom, route fit, expanded map dialog.
+  Position, heading and travel remain in map caption/detail. Expanded map closes
+  on fullscreen entry and returns the same widget, retaining view state.
+- Four sensor cards show measured sources even in Facility; map is explicitly SIM.
+  Cached data is aged using current monotonic time, image/channel timestamps checked
+  individually. Thermal values come from device telemetry, never image colors.
+- Facility strip and Observe share one async worker, <=2 reads/s, cached image
+  decoding. Display freshness refresh every 0.2s. Hidden fullscreen consumers cause
+  no additional reads. Studio uses its existing telemetry loop (no duplicate worker).
+
+FILES
+scripts/twin_dashboard.py, dengo_ui_text.py, dengo_theme.py, twin_display_mode.py,
+animalroom_panel.py, animalroom_workspace.py, animalroom_workspace_tools.py,
+new animalroom_actions.py and twin_modality_strip.py; animalroom_scene.py
+for display-only facility surface colors.
+
+VALIDATION
+- 39 dashboard unit cases and 3 UI text cases passed.
+- Popup real glyph rendering / source separation tests: 4 passed.
+- Viewport cover / Studio route-map interaction tests: 3 passed.
+- Facility map navigation tests: 5 passed (plus existing 14 map/panel tests).
+- New modality strip independent tests: 5 passed; stale/partial channels,
+  thermal-without-temperature, immutable inputs and scaled-image reuse.
+- touch_dashboard_ui_check.py, facility_dashboard_ui_check.py,
+  facility_performance_ui_check.py passed with fake clients and isolated paths.
+- Actual native MuJoCo + Qt/EGL check passed, no physical client constructed.
+  Workspace, popup, compact layout, map expansion, fullscreen and task state
+  preservation checked. Evidence: log/ui_refinement_20261205/native_ui_result.json
+  and *_native.png, workspace_1280.png. No physical robot test performed.
+- Syntax and LF verified for changed UI modules. Latest native screenshot refresh
+  includes the final light toolbar / blue-gray preferences.
+
+DESKTOP
+Latest UI PID: see log/ui_refinement_20261205/desktop.pid; verify command line
+before any later action. Prior simulation-only PIDs1966116 and2186618 closed normally.
+Command: scripts/start_digital_twin.sh --simulation-only --scenario dog --windowed
+Report/log: log/ui_refinement_20261205/desktop_report.json and desktop.log.
+Only the old verified --simulation-only GUI was normally closed. Robot services
+were not started/stopped/restarted. Current UI has no physical execution client.
+
+DATA AVAILABILITY AT FINAL READ
+Distance stream is fresh (some channels unavailable). ZED RGB/depth currently lack
+fresh valid frames. Tiny-1C telemetry reports expected USB 0bda:5840 not found.
+Cards correctly show unavailable/stale instead of historical or synthetic images.
+No camera/device recovery, USB reset or service changes were attempted in this UI
+update. Do not infer a newly introduced UI bug from these source-level conditions.
+
+LAUNCH ON THIS LINUX HOST (Python UI; colcon rebuild is not needed for these files)
+cd ~/svtrobo_4ws
+bash scripts/start_digital_twin.sh --simulation-only --scenario dog --windowed
+Launcher lock prevents duplicate heavy viewers. Close existing UI normally before
+reopening to load later Python changes. Do not restart robot hardware to update UI.

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "version": "stable-2026-12-05",
+  "validation_scope": "Offline source snapshot and simulation; no robot motion or control service restart",
+  "release_checkout_tests": {
+    "facility_execution": 77,
+    "release_dependencies": 6,
+    "animalroom_git_layout": 7,
+    "failed": 0
+  },
+  "syntax_checks": {
+    "python_files": 316,
+    "executed": false
+  },
+  "manifest_audit": {
+    "source_files_verified": 971,
+    "known_private_credentials_found": 0,
+    "unexpected_or_missing_staged_files": 0,
+    "crlf_python_shell_files": 0,
+    "files_at_or_above_100_mib": 0
+  },
+  "dependency_check": {
+    "core_files_ready": true,
+    "robot_mesh_files": 110,
+    "animalroom_commit": "10c19679c8c9ff21efa1e45ae65de66c75efb38b",
+    "tiny1c_binary_in_repository": false,
+    "tiny1c_pinned_restore_available": true
+  },
+  "previous_same_workflow_native_validation": {
+    "passed": true,
+    "static_geometry_samples": 189,
+    "collision_candidates": 0,
+    "physical_execution_performed": false
+  },
+  "physical_lab_workflow": "Pending attended validation and loading updated backend/controller protocol"
+}

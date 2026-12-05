@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Dengo touchscreen orientation
+Comment=Restore the physical display and touch orientation after hotplug
+Exec=/usr/bin/python3 /home/openarm/svtrobo_4ws/scripts/watch_touchscreen_orientation.py --rotation inverted
+Terminal=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3

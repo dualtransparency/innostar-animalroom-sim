@@ -1,0 +1,126 @@
+Dengo Facility workspace — offline milestone (2026-12-05)
+
+UPDATE: multi-cage patrols, recovery, runtime simulated obstacles, the unified
+Data tab, geometry screening and offline map registration/export are added.
+Read docs/animalroom_patrol_workflow_20261205.txt for the current workflow.
+The original single-cage workflow below remains available. The "one cage" and
+"subsequent work" notes describe the earlier milestone, not the new patrol API.
+
+This is an integration into the existing Dengo Qt/MuJoCo window, not the other
+repository's viewer. Both monkey and beagle facilities are available with the
+current Dengo model and its OpenArm/O6 visual joint names.
+
+The user is away and the physical robot remains powered. Development and tests
+did not start/restart robot services, enable motors, publish motion commands or
+write to the real execution IPC. Use the explicit simulation-only entry below.
+
+START (robot host, no colcon build required for these Python UI files)
+
+cd ~/svtrobo_4ws
+bash scripts/start_digital_twin.sh --simulation-only --scenario dog --windowed
+
+Use --scenario monkey for the monkey facility. The normal desktop launcher has
+a single-window lock; if another viewer is already open, this launcher exits
+without starting a duplicate. Do not restart motion services to open a scene.
+--simulation-only prevents constructing the physical MotionPlanClient, including
+after returning to Studio. A non-Studio --scenario also forces that isolation.
+
+WORKFLOW
+
+1. Open Facility from the left rail. Choose Beagle facility or Monkey facility.
+   Loading is asynchronous. The current robot model is retained; visual-only cage
+   rods are reduced for performance while semantic collision proxies remain.
+   Robot, door and animal poses are batched into one forward-kinematics update
+   per displayed frame, keeping the large scene separate from the task clock.
+2. Select a room and upper-tier cage. Upper targets are the initial fixed-camera
+   candidates. Lower targets outside the estimated camera view report an explicit
+   planning error; the program does not silently invent lift/gimbal capability.
+3. Click Plan route. The map shows a map-fixed path and target; wheel zoom/right
+   drag pan, +/- and Locate/Fit change only the displayed map view.
+4. Preview replays the plan locally without creating an inspection result.
+5. Run simulation performs the same planned stages and saves a simulated result.
+   Pause/Resume and Stop operate on that local run only. Stop is not a robot stop
+   command in this workspace. No physical execution button is enabled here.
+6. Auto view shows the robot externally during navigation and its estimated
+   camera while observing. Orbit view and Robot camera can be selected manually.
+7. Select the next cage and Plan route again from the simulated execution pose.
+   Preview does not change that execution pose. Reset deliberately returns the
+   simulated robot and doors to the scenario's original state.
+8. Select Studio or Live mirror to return to the existing workspace. The real
+   sensor fullscreen presentation remains a Studio feature; it is intentionally
+   unavailable in Facility so simulated state is not mixed with measured cards.
+
+If rendering fails during a simulation, its clock pauses and the error is shown.
+It does not continue silently in the background. Resume explicitly retries;
+Stop/Reset remain local simulation actions.
+
+SIMULATED STAGES
+
+Synthetic doors open where the path crosses a portal; four wheel modules align;
+the robot turns/translates along the static path; it faces the cage, settles,
+performs a right-elbow/four-finger visual gesture, and observes for 10 simulated
+seconds. Steering and signed wheel roll use the CAD 4WS module geometry. No
+forces, contacts, friction, actuator effort or physical dynamics are validated.
+Door behavior is synthetic and does not operate a real door controller.
+
+RESULTS
+
+log/facility_missions/<time>_<scenario>/
+  plan.json
+  sim-<id>/mission.json
+  sim-<id>/checkpoint.json
+  sim-<id>/result.json
+  sim-<id>/simulated_rgb.png          (completed Run simulation, not Preview)
+  sim-<id>/simulated_depth_m.npy      (float32, ideal MuJoCo geometry in metres)
+
+The JSON records map revision/hash, target/cage IDs, model-derived geometry,
+progress, observation assumptions and source=simulation. A completed dwell is
+not a verified physical inspection or animal-health assessment. The camera mount
+comes from CAD and uses an uncalibrated FOV. Captures are synthetic, not ZED or
+Tiny-1C data. This milestone does not generate simulated thermal images.
+
+CURRENT BOUNDARIES / NEXT DEVELOPMENT
+
+- Single-cage and queued multi-cage patrols are supported, including JSON
+  save/load, checkpoint recovery, skip and per-cage capture results.
+- Static A* paths plus explicit simulated obstacle insertion/replanning and
+  synthetic door transactions; no real dynamic-obstacle localization.
+- Estimated fixed-camera observation; no physical lift or gimbal operation.
+- Arm/hand gestures remain kinematic cues. Bounded conservative geometry
+  screening is available; continuous collision, arbitrary arm planning and
+  dynamics are not certified.
+- Real map registration, continuous localization, surveyed room dimensions and
+  measured perception must be integrated before mapping these missions to the
+  physical executor. Current local routes and real execution are unchanged.
+
+FILES
+
+scripts/animalroom_scene.py      scene composition and named pose ownership
+scripts/animalroom_mission.py    static planning, replay, results/checkpoints
+scripts/animalroom_panel.py      Facility controls and fixed-map view
+scripts/animalroom_workspace.py  async UI orchestration and synthetic capture
+scripts/twin_dashboard.py       existing Dengo window integration
+scripts/digital_twin_viewer.py  simulation-only/scenario command-line entry
+
+Pinned upstream clone: external/innostar-animalroom-sim
+Revision: 10c19679c8c9ff21efa1e45ae65de66c75efb38b
+Do not install its Python 3.12/MuJoCo 3.14 lock into this robot environment.
+
+VERIFICATION
+
+Component tests cover scene ownership, door/animal preservation, target/view
+checks, path validation, deterministic pause/resume, 4WS presteer and roll,
+result provenance, UI signals and map transforms. The mocked actual-dashboard
+check verifies zero physical heartbeat/prepare/execute/stop calls in Facility.
+Existing Studio UI and viewer regressions also pass.
+
+An actual offscreen Qt + MuJoCo run completed one dog and one monkey inspection,
+including scene switching and synthetic RGB/depth saving. See:
+log/animalroom_development_20261205/offline_full_scene_result.json
+log/animalroom_development_20261205/dog_workspace.png
+log/animalroom_development_20261205/monkey_workspace.png
+These are real software-rendered simulation captures, not a live physical run.
+
+Offline reproduction checks (temporary files, no robot interfaces):
+QT_QPA_PLATFORM=offscreen .venv-whole-robot/bin/python -m unittest discover -s src/svtrobo_swerve/test -p 'test_animalroom*.py'
+QT_QPA_PLATFORM=offscreen .venv-whole-robot/bin/python src/svtrobo_swerve/test/facility_dashboard_ui_check.py

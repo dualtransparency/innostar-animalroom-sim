@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- 俯视轮胎：橡胶 + 轮辋 + 辐条 + 方向箭头 -->
+  <defs>
+    <radialGradient id="rubberGrad" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#3a4555"/>
+      <stop offset="55%" stop-color="#1a222c"/>
+      <stop offset="100%" stop-color="#0b1016"/>
+    </radialGradient>
+    <radialGradient id="rimGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#8adfff"/>
+      <stop offset="45%" stop-color="#2a6f8a"/>
+      <stop offset="100%" stop-color="#143040"/>
+    </radialGradient>
+    <linearGradient id="arrowGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5eead4"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 外圈橡胶 -->
+  <circle cx="60" cy="60" r="54" fill="url(#rubberGrad)" stroke="#5a6a7a" stroke-width="1.2"/>
+  <!-- 胎纹缺口 -->
+  <g stroke="#0a0e14" stroke-width="3.5" stroke-linecap="round" opacity="0.85">
+    <path d="M60 8v7"/><path d="M60 105v7"/>
+    <path d="M8 60h7"/><path d="M105 60h7"/>
+    <path d="M22 22l5 5"/><path d="M93 93l5 5"/>
+    <path d="M98 22l-5 5"/><path d="M27 93l-5 5"/>
+    <path d="M12 40l6 2.5"/><path d="M102 77.5l6 2.5"/>
+    <path d="M40 12l2.5 6"/><path d="M77.5 102l2.5 6"/>
+  </g>
+
+  <!-- 轮辋 -->
+  <circle cx="60" cy="60" r="34" fill="url(#rimGrad)" stroke="#9ae8ff" stroke-width="1.4" opacity="0.95"/>
+  <circle cx="60" cy="60" r="28" fill="none" stroke="rgba(180,240,255,0.25)" stroke-width="1"/>
+
+  <!-- 可旋转：辐条 + 箭头 -->
+  <g class="hub-rot" transform="rotate(0 60 60)">
+    <g stroke="#c8f4ff" stroke-width="2.4" stroke-linecap="round" opacity="0.9">
+      <line x1="60" y1="60" x2="60" y2="34"/>
+      <line x1="60" y1="60" x2="82.5" y2="73"/>
+      <line x1="60" y1="60" x2="37.5" y2="73"/>
+      <line x1="60" y1="60" x2="82.5" y2="47" opacity="0.45"/>
+      <line x1="60" y1="60" x2="37.5" y2="47" opacity="0.45"/>
+    </g>
+    <polygon points="60,30 54,42 66,42" fill="url(#arrowGrad)" stroke="#0b2030" stroke-width="0.8"/>
+    <circle cx="60" cy="60" r="7" fill="#1a3040" stroke="#7cf0ff" stroke-width="1.6"/>
+    <circle cx="60" cy="60" r="2.8" fill="#7cf0ff"/>
+  </g>
+</svg>

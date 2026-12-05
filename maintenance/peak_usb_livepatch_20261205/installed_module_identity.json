@@ -1,0 +1,7 @@
+{
+  "kernel": "6.8.0-149-generic",
+  "module": "/lib/modules/6.8.0-149-generic/kernel/drivers/net/can/usb/peak_usb/peak_usb.ko",
+  "sha256": "371c900be2c85ffb1fea23f3d371d59a759de99dcdb80fd764fcfa850721a66e",
+  "srcversion": "63D6FC7BB14A7436209EBE5",
+  "module_loaded_or_changed": false
+}

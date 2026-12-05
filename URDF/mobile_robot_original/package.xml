@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>mobile_robot_original</name>
+  <version>0.2.0</version>
+  <description>Original CAD mobile robot with mast-top ZED 2i and dual LinkerHand O6. Uncalibrated kinematic reference.</description>
+  <maintainer email="maintainer@example.invalid">Local robot model maintainer</maintainer>
+  <license>LicenseRef-User-Supplied-CAD</license>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

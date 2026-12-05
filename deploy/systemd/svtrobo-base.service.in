@@ -1,0 +1,29 @@
+[Unit]
+Description=SVT 4WS chassis and F710 manual control
+Requires=svtrobo-can.service
+After=svtrobo-can.service
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+SupplementaryGroups=dialout input
+WorkingDirectory=@WORKSPACE@
+Environment=HOME=@HOME@
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=ROS_DOMAIN_ID=0
+Environment=ROS_LOCALHOST_ONLY=1
+Environment=PYTHONNOUSERSITE=1
+RuntimeDirectory=svtrobo-control
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+ExecStart=/bin/bash --noprofile --norc @WORKSPACE@/scripts/start_base.sh
+ExecStopPost=/usr/bin/python3 @WORKSPACE@/src/svtrobo_swerve/scripts/hub_stop.py
+KillSignal=SIGINT
+KillMode=control-group
+TimeoutStopSec=15
+Restart=no
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

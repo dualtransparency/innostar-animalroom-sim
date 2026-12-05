@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "make",
+    "-C",
+    "/lib/modules/6.8.0-149-generic/build",
+    "M=/home/openarm/svtrobo_4ws/maintenance/peak_usb_20261205/build/patched",
+    "CC=/home/openarm/svtrobo_4ws/maintenance/peak_usb_20261205/toolchain/usr/bin/x86_64-linux-gnu-gcc-12",
+    "CONFIG_CAN_PEAK_USB=m",
+    "-j2",
+    "modules"
+  ],
+  "environment_overrides": {},
+  "GCC_EXEC_PREFIX_required": false,
+  "CROSS_COMPILE_required": false,
+  "compiler_version": "x86_64-linux-gnu-gcc-12 (Ubuntu 12.3.0-1ubuntu1~22.04.3) 12.3.0",
+  "kernel_release": "6.8.0-149-generic",
+  "candidate_sha256": "871298e73ab8a764a1d5926e9bb5aba255229f3d01b754134b77c18e1f1c4fba",
+  "patch_sha256": "169b595e38b4468a1155b2c03ecd09874d5e5e072585f81a979a15cd3fcd3f01",
+  "stock_baseline_srcversion": "63D6FC7BB14A7436209EBE5",
+  "candidate_srcversion": "F74F6EA19A9D2E2F3784EE9",
+  "module_installed_or_loaded": false
+}

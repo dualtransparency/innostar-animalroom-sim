@@ -1,0 +1,2 @@
+# Logitech F710 D mode. Stable name for the gamepad, independent of js index.
+SUBSYSTEM=="input", KERNEL=="js[0-9]*", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c219", GROUP="input", MODE="0660", SYMLINK+="input/svtrobo-f710"

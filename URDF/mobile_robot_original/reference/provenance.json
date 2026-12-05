@@ -1,0 +1,8 @@
+{
+  "robot_source": "mobilerobot.stp",
+  "robot_sha256": "1abaa0f6e4f011935f124c514af3dcc63e911367ca44d4b7c698059d8cc2f344",
+  "hand_source": "https://github.com/linker-bot/linkerhand-urdf",
+  "hand_commit": "075cc7d42cc1e756bdcbece0fc069a0779fc5237",
+  "mujoco_docs": "https://mujoco.readthedocs.io/en/stable/modeling.html#urdf-extensions",
+  "runtime_naming_evidence": "Local Openarm/vla_data_collector config: openarm_left_joint1..7 and openarm_right_joint1..7; no hardware communication performed"
+}

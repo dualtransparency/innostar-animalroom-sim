@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "harness": "pydantic-ai-slim",
+  "harness_version": "2.54.0",
+  "fast_model": "qwen/qwen3.5-9b",
+  "strong_model": "qwen/qwen3.8-27b",
+  "model_role": "fast",
+  "timeout_s": 20,
+  "allow_fallback": true,
+  "cooldown_s": 30,
+  "credential_file": "~/.config/dengo/openrouter.env",
+  "physical_execution": false,
+  "max_requests": 3,
+  "max_tool_calls": 4,
+  "max_input_tokens": 12000,
+  "max_output_tokens": 1800,
+  "request_timeout_s": 9,
+  "tool_timeout_s": 3,
+  "max_prompt_chars": 16000,
+  "max_tool_result_bytes": 10000,
+  "max_escalations_per_hour": 12
+}

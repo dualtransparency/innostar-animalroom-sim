@@ -1,0 +1,45 @@
+通用计划首版实现契约（2026-11-01，开发中）
+
+仅语义双肘/四指、有限平移和原地转向；不接受模型qpos、电流、力矩或脚本。
+所有硬件输出仍由既有F710底盘publisher和受监督的原生臂手worker发出。
+
+proposal:
+ {schema_version:1,kind:'motion_proposal',source:{type,id,title},motion:{...}}
+ motion.type='semantic_steps': steps沿用twin_motion_plan v1的8个字段。
+ motion.type='waypoints': points_xy_m为局部odom的绝对XY，heading_policy='face_next_segment',
+ speed_m_s, reference_odom_identity, reference_pose_xyyaw。
+ source.type为preset/route/waypoints/gpt，id/title仅有界文本，非文件路径。
+
+compiled program:
+ {schema_version:1,kind:'compiled_motion_program',compiler_version:'1',
+  source,intent_zh,reference,segments,limits,needs_arms,needs_hands,nominal_duration_s,plan_hash}
+ reference至少含boot_id/odometry_identity/odometry_config/base_pose_xyyaw/
+ native_arm_positions/hands_raw/model_joint_positions/mapping_sha256/captured_monotonic_s。
+ segments每项含index,base_type('translate'|'rotate'|'hold'),
+ start_pose_xyyaw,target_pose_xyyaw,dx_m,dy_m,yaw_rad,duration_s,
+ arm_cue,elbow_delta_deg,hand_cue,finger_raw_delta。
+ dx/dy是该段起始计划body坐标中的平移；yaw单独分段，不混合平移转向。
+ 每个有臂手语义的段以sin²(pi*t/duration)出程再回原生基线；预转舵与停车等待时保持基线。
+ 原生左右屈肘都是can0:4/can1:4正增量，最大25°；O6通道2..5原始负增量<=32，拇指固定。
+ 程序sample_segment返回arm_delta_rad/arm_velocity_rad_s/hand_delta_raw/done，键兼容旧profile.sample。
+ arm worker单计划内保持14关节使能，跨计划沿用可验证清理；手结束/取消冻结新鲜位置。
+ plan_hash对除plan_hash外整个规范JSON计算SHA256，禁止NaN、未知字段与非有限数。
+
+新IPC前缀/run/svtrobo-control/svtrobo-motion-plan-{request,heartbeat,input,state}.json。
+ kind分别gui_motion_plan_v1/gui_motion_plan_heartbeat_v1/gui_motion_plan_input_v1/gui_motion_plan_v1。
+ 与已验证gui trial通道分开。session_id为后台启动nonce，ticket_id为每次准备nonce。
+ GUI request支持prepare(proposal)、execute(ticket_id,plan_hash,preview_checked=true)、stop(target_request_id)。
+ 基础字段schema_version1/boot_id/session_id/ui_owner_id/request_id/monotonic_s与trial一致。
+ F710只认execute/stop，不把prepare当运动授权；真实manual_armed保持False。
+ state.prepared包含ticket_id/plan_hash/program/eligible/blockers/expires_monotonic_s/prepare_request_id/ui_owner_id。
+ 执行时state/input/worker lease均绑定session_id/request_id/ticket_id/plan_hash。
+ 明确stopproof/ACK后回idle，下一prepare生成新ticket；同ticket不可重复，禁止自动排队。
+ 原始程序、编译结果、轨迹反馈、停机证据独立保存。
+
+limits首版：各轮命令<=0.05m/s（整数2..4RPM），实测<=0.06m/s；平移单段<=0.30m；
+ 总平移<=3m、起点半径<=0.5m；转角分段<=90°（180°拆两段），有限段数与总时限。
+ 纯转命令wz按当前控制半径反算轮速，不改全局chassis_radius，硬上限|wz|<=0.6rad/s。
+ 这些wz指令不等同真实车体角速度；进度采用绑定轮odom yaw估计，保留地面验证未完成标志。
+ 每段按实际轮组几何计算轮行程/期限，不能沿用固定20cm的0.30m轮行程上限。
+ 准备/预览不使能、不转舵；execute后才能做真实四舵准备、使能和动作。
+ 结束与取消必须分别确认底盘停车、臂清理、手冻结，再发终态ACK。

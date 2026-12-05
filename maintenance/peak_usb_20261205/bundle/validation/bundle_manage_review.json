@@ -1,0 +1,9 @@
+{
+  "script_sha256": "70dbf1e79302111e26cfc7e7576041c85ab38c11a0f1d20d9d7806fabdce77b5",
+  "tests_passed": 10,
+  "real_host_stage_or_rollback_executed": false,
+  "all_test_roots_redirected": true,
+  "host_tools_mocked": true,
+  "stock_host_file_read_only": true,
+  "runtime_hardware_commands": false
+}

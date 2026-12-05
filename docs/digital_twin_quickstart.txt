@@ -1,0 +1,173 @@
+整机数字孪生使用说明（2026-11-01）
+
+当前可用的是“真机数据只读镜像 + 本地运动学规划预览”。整机包含底盘、升降、双臂和双手，
+不再分别打开孤立的手/臂模型。界面和规划脚本没有真机命令输出；预览通过不代表真机执行验收。
+既有开机底盘、F710 的 A/B 与摇杆/十字键行为没有修改，也没有增设遥控解锁步骤。
+
+1. 打开整机界面
+
+默认打开单窗口 Qt 工作台：整机模型、现场里程地图、双目图像、各模态数据和规划入口在同一窗口。
+在机器人本机图形桌面终端运行，推荐使用启动脚本：
+
+cd ~/svtrobo_4ws
+bash scripts/start_digital_twin.sh
+
+原有 scripts/digital_twin_viewer.py 入口仍可用，默认调用 scripts/twin_dashboard.py 的单窗口界面。
+启动脚本使用 .venv-whole-robot，并隔离外部 PYTHONPATH 与用户 Python 包，限制数值计算线程数。
+项目环境已有 MuJoCo 3.16.0，新增 PySide6-Essentials 6.8.3 与 shiboken6 6.8.3；
+系统依赖 libxcb-cursor0 已安装。不要随意改成系统 python3，也不需要重新安装整个 Qt 套件。
+默认模型：URDF/mobile_robot_original/mujoco/scene_floating.xml。
+映射配置：simulation/config/whole_robot_mapping.json。
+只读数据目录：/run/svtrobo-telemetry/。
+这些 Python 脚本直接运行，不需要重复编译或另启底盘节点。CAD 模型内存较大，查看器只开一个实例；
+已有窗口直接使用“动作库 / 加载规划 JSON”，运行下面的 GUI 命令前先关闭旧窗口。
+
+“现场只读”更新有效的真机关节候选姿态和局部里程位姿。
+“仿真预览”使用冻结的起始快照；动作只改变屏幕中的模型，现场数据卡片和相机继续显示真实数据。
+“暂停”暂停虚拟动作，再按“继续”恢复；“回到实况”结束预览，重新显示现场姿态。
+模型支持鼠标拖动旋转、右键平移、滚轮缩放、“重置视角”和“跟随视角”。
+关闭窗口只退出查看器，不改变已有遥控服务的状态。
+
+若需回退原先分开的 Tk / MuJoCo 窗口，关闭当前窗口后运行：
+
+cd ~/svtrobo_4ws
+bash scripts/start_digital_twin.sh --legacy-ui
+
+2. 如何理解数据
+
+“概览”中的双臂、灵巧手、底盘与升降、双目视觉与 IMU、四向测距卡片可展开或收起。
+展开“高级数据与来源”可查看原始模态、关节来源、新鲜度、缺失原因、映射和范围冲突；
+保留原始值，不把未知量猜成米或关节角。
+双目缩略图来自真机 RGB，可点击查看；和 MuJoCo 渲染分开展示，不随仿真动作变化。
+当前为未校正双目图像，没有深度重建。
+
+来源                 当前用途                         尚未完成的物理标定
+upper_body           14 个臂关节 + 双 O6 共 12 通道    臂的正负号/CAD 零点、手的原始量到角度
+wheel_odometry       四轮转舵角/轮速、局部车身里程     几何冲突；地面距离/转角复测
+wheel_imu_odometry   轮速与 IMU 融合数据供比较          不是独立世界定位真值
+zed_imu              原始 IMU、温度、偏置/航向质量      IMU/车体外参；长时漂移
+zed                  左右 RGB 与帧时间/引用             双目内外参、深度、世界定位
+distance             四路测距原始值与设备状态          地址与物理方向逐一确认
+lift                 /aimotor/position_state 原始圈数  每电机圈对应米数、绝对高度参考
+
+底座目前采用纯轮里程的局部 odom 位姿；x 前、y 左、yaw 逆时针为正。
+这不是世界坐标定位，也不自动在轮里程/IMU 之间切换来源。不同传感器并非严格同一硬件时刻采样。
+过期、换 boot/session 或失效的来源会被标注；保留在画面里的旧姿态不等于还在收到实时反馈。
+
+底部“局部里程与轨迹”的 X、Y、航向和累计路程来自现场 wheel_odometry，
+其中累计路程是该来源当前会话的 path_m，不是仿真路程，也不是画面中保留折线的长度。
+现场轨迹与仿真轨迹分开着色；仿真位姿另列，预览不会重置或覆盖现场里程。
+在地图上滚动鼠标滚轮可以缩放，“适合视图”恢复自动范围；两轴保持相同的米/像素比例。
+来源切换、重启和采样缺口会断开轨迹，不跨缺口补出“实际走过”的线；历史缺口保留质量提示。
+当前检查中四向测距为 2/4 有效：这表示两个通道暂未提供有效距离，不能当作四向均正常。
+有效数量随实际数据更新；地址与物理方向尚需逐一核对，不能把这些读数当作已验证的避障系统。
+
+升降原始值的单位是电机圈数，驱动由编码器计数除以 131072 后发布 Float64，精度到 0.01 圈。
+lift.json 的 ROS 接收时间可检查新鲜度；消息没有硬件时间戳/序号，硬件新鲜度仍为未知。
+height_m 与 metres_per_motor_turn 均为 null，lift_joint 不映射；不要把 53.03 圈看成 53.03 米。
+只读订阅器 svtrobo-twin-lift.service 已安装并启用自启动；不要同时再启动第二份订阅器。
+
+默认画面包含未标定的候选映射，physical_calibration_complete=false。
+如只想显示已标定项，可加 --calibrated-only；当前多数关节会保持明确标注的 CAD 参考姿态。
+四轮的绝对自转相位缺少比例/参考，不从轮速伪造位置；已知轮速仍作为速度值显示。
+左右拇指范围/耦合关系有已记录的模型冲突，界面报告而不偷偷缩放。
+
+3. 动作库、自主预览与 GPT-6 Astra
+
+“动作库”已有 14 种全身语义预设：邀请同行、向左/右让行、停步示意、后退保持距离、
+左/右前方引导、向左/右转向观察、双手问候、右手招呼、左/右侧绕行引导、左右确认。
+点击动作卡片可开始本地预览，也可在下拉框选择后点击“开始预览”。
+这些动作复用相同的受限 JSON 校验；底盘增量保留，臂和四指在每一步结束时返回冻结参考姿态。
+手指候选角度只使用现有显式比例；未知通道或关节参考不补成“实测零值”。
+
+“自主预览”提供 4 种路线模板：小范围闭合巡游、左侧礼让巡游、右侧礼让巡游、前进与返回。
+选择模板、循环次数（1–3）与预览速度后，点击“生成模板路点”，再点击“开始导航预览”。
+也可点击“在地图添加路点”，在底部局部地图逐一点选目标，再开始导航预览；“清空”删除路点。
+路线从启动预览时冻结的现场姿态开始；现场底座未知时，明确使用未观测的 CAD 参考原点。
+这只是在虚拟平面按航点转向和移动，保持起始关节姿态，没有感知避障、接触或动力学验证。
+预览速度 0.02–0.25 m/s、转速不超过 0.5 rad/s，最多 32 个航点，累计路线不超过 3 m，
+任一点距起点不超过 1 m，最多运行 120 秒仿真时间；达到终点或时限后停止，不无限循环。
+这里的 3 m 是纯虚拟路线限制，不扩大任何既有真机移动授权。暂停、继续、回到实况同上。
+
+当前链路：只读快照 -> 受限语义 JSON -> 字段/范围校验 -> MuJoCo 运动学预览 -> 保存审计。
+模型只返回受限参数，不返回可执行代码。硬件执行入口尚未接入，hardware_execution_eligible 始终 false。
+预览仅设置 qpos 并计算 mj_forward；当前模型无 actuator，不运行接触动力学，不能证明碰撞/力矩安全。
+
+本次真实 Astra 请求已产生候选，文件为：
+log/calibration_twin_20261101_193039/gpt6_astra_plan.json
+内容：5 秒、前移 20 cm、双臂屈肘示意 18°、双手四指原始量变化 -20，步末臂/指复位。
+这是模型生成的本地预览计划，未在真机执行。6 秒离线运行已完成计划、无模型范围越界；仍只是运动学验证。
+
+在现有窗口“动作库”中点击“加载规划 JSON”选此文件即可；或关闭旧窗口后用下列命令打开，不再请求模型：
+
+cd ~/svtrobo_4ws
+bash scripts/start_digital_twin.sh \
+  --plan log/calibration_twin_20261101_193039/gpt6_astra_plan.json
+
+仅本地校验并保存带上下文的报告，不连接模型：
+
+cd ~/svtrobo_4ws
+.venv-whole-robot/bin/python scripts/codex_twin_planner.py \
+  --validate log/calibration_twin_20261101_193039/manual_example_plan.json \
+  --output log/twin_local_validated_plan.json
+
+明确请求模型时，脚本复用本机现有 Codex 登录；以下会调用模型但仍不会操作机器人：
+
+cd ~/svtrobo_4ws
+.venv-whole-robot/bin/python scripts/codex_twin_planner.py \
+  --request-model \
+  --intent '仅预览：缓慢向左让行20厘米，左臂和左手示意请先行。' \
+  --output log/twin_new_astra_plan.json \
+  --audit-dir log/twin_new_astra_audit
+
+每个计划 1–4 步；每步 3–12 秒、平移向量长度不超过 0.30 m、转角不超过 15°；
+总平移路径不超过 1 m。屈肘示意 0–25°、四指原始量变化 -32..0。
+每步底盘增量按该步开始时的车身方向解释，不是直接下发的 Twist 或关节控制值。
+这些限制仅界定预览输入，不是已验证的真机执行限幅。
+
+4. 无图形桌面时的只读检查
+
+cd ~/svtrobo_4ws
+bash scripts/start_digital_twin.sh \
+  --headless --duration-s 3 --report log/twin_readonly_check.json
+
+cd ~/svtrobo_4ws
+bash scripts/start_digital_twin.sh \
+  --headless --duration-s 8 \
+  --plan log/calibration_twin_20261101_193039/gpt6_astra_plan.json \
+  --report log/twin_astra_preview_check.json
+
+5. 继续工作的顺序
+
+转舵零位已按夹具位置写入并由板端编译/重载；零位后尚未做真机直行复测。
+用户已反馈整机画面与真机姿态“整体大致一致”；这是静态目视比较，还不是精确零点/动态映射验收。
+先补零位后有界直行实测，再统一控制/里程计/模型几何并验证转角，逐关节核对映射与升降高度。
+模型和实测一致后，才能另行设计受控真机执行器、反馈中止条件、动作仲裁与执行审计。
+当前阶段可用只读观察和本地预览继续迭代，不应把 JSON 预览接到已有控制话题就视为完成闭环。
+
+后续接入区域 CAD / Blender、确定实地起始位置和朝向、对齐 map 与 odom，参见：
+docs/environment_alignment.txt。
+区域模型与已知起点用于坐标配准，不能独自消除里程漂移，也不等于已经具备环境定位和避障。
+
+本次变更与证据索引：docs/resume_20261101.txt。
+
+统一动作/路线执行（2026-11-01 更新）
+打开整机工作台后，动作库15项、路线4种或地图航点均进入右上角“当前计划”。
+1. 选择动作；路线需先“生成”以冻结当前里程计起点。也可加载既有 GPT/语义 JSON 候选。
+2. 点“预览并校验”，后台只读取遥测并编译，窗口播放同一份编译计划。
+3. 看完后点“执行当前计划”。每次点击只执行一次；不需要按A。结束后可再次准备下一项。
+4. “停止当前执行”、手柄B、窗口关闭/心跳丢失均撤销输出。摇杆/A属于人工接管，会先中止GUI动作；不会自动续跑。
+手柄仍需D模式、MODE灭、已唤醒且回中，作为独立停止/接管接口。若之前A已开启日常手动控制，先B退出。
+执行前机器人移动、映射/配置变化或反馈无效会使旧预览失效，重新点预览；程序不静默替换起点。
+蓝线是编译计划，绿色是轮速里程反馈。双臂、手指用执行器的实测数据同步，丢数据时标无效，不拿目标充当实测。
+本版本路径在起点0.5m范围内，单段平移<=30cm，轮缘速度<=0.05m/s；肘部相对幅度<=25°。肩、腕、拇指维持捕获姿态。
+路线按“转向后前行”执行；自由MuJoCo关节拖动和纯模型演示不构成真机命令。预览是FK/数值检查，尚无完整环境碰撞或动力学验证。
+GPT候选JSON可导入同一链路；本轮没有新增在线GPT自动反复执行。真实闭环目前依据车轮里程计，尚不是CAD全局定位或完整避障导航。
+常驻服务：svtrobo-social.service --execute --resident-arms --motion-plans；启动只ready，必须新点击或原手柄流程才动作。
+本轮新通用链路的物理试验见 docs/resume_20261101.txt 后续记录；不要把离线通过当作所有路线已真机验证。
+
+桌面自启动（2026-11-01 关机前已部署）
+GDM自动登录openarm后，XDG条目svtrobo-twin.desktop调用start_twin_desktop.sh并启动持久用户服务svtrobo-twin-viewer.service。默认不加载/执行测试计划。普通systemctl --user start幂等，launcher另用flock避免重复窗口。桌面退出停止GUI；程序不需要root或linger。
+查看：systemctl --user status svtrobo-twin-viewer.service
+在桌面手动打开：bash ~/svtrobo_4ws/scripts/start_twin_desktop.sh
+模板：deploy/user-systemd/svtrobo-twin-viewer.service.in、deploy/desktop/svtrobo-twin.desktop.in。替换@WORKSPACE@后分别安装到~/.config/systemd/user/svtrobo-twin-viewer.service和~/.config/autostart/svtrobo-twin.desktop；执行systemctl --user daemon-reload即可。

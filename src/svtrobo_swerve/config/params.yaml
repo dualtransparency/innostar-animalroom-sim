@@ -1,0 +1,30 @@
+# /** 让 svtrobo_swerve_node / steering_position_node 共用标定零位
+/**:
+  ros__parameters:
+    debug_log_path: svtrobo_swerve_debug.log
+    robot:
+      chassis_radius: 0.0875
+      wheel_perimeter: 0.647
+      max_wheel_rpm: 100.0
+      fl_motor_start_angle: 6.126019
+      fr_motor_start_angle: 8.266787
+      rl_motor_start_angle: 3.668145
+      rr_motor_start_angle: 12.023888
+    control:
+      max_steer_rate: 6.0
+      filter_alpha: 0.8
+      steer_csp_speed: 20.0
+      twist_filter_alpha: 0.35
+      rpm_slew_per_s: 400.0
+      # 斜移防倒车：接近掉头才反轮；≥90° 航向跳变仍允许短路径；换向时舵未对准先停轮
+      enable_flip: true
+      flip_prefer_rad: 2.9
+      flip_stick_rad: 0.45
+      wz_deadzone: 0.05
+      # 原始指令连续空闲这么久才回舵零，避免与遥控抢舵
+      home_delay_s: 0.4
+    wheel:
+      fl_direction: 1
+      fr_direction: -1
+      rl_direction: -1
+      rr_direction: -1

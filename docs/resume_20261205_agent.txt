@@ -1,0 +1,84 @@
+Dengo / Innostar cloud harness handoff — 2026-12-05
+
+User authorized OpenRouter integration and provided a key; excludes Claude/GPT/Gemini.
+Robot remains unattended, powered: NO physical motion, enable, CAN or service changes.
+
+Delivered:
+- PydanticAI Slim 2.54.0 in isolated .venv-agent (host Python 3.10).
+- Qwen3.5-9B default; Qwen3.8-27B direct stronger review after exhausted local
+  recovery / local route failure. Both use extended reasoning disabled.
+- Ministral3B comparison only: one-shot fast but full tool loop less reliable.
+- Exact local goal parsing -> matching recent memory -> bounded cloud semantic
+  choice -> existing local route compilation -> explicit load -> existing preview.
+- Four local semantic tools, typed output, preserved target order/remaining goals,
+  source-labelled multimodal summaries, optional small simulation JPEG.
+- Persistent bounded task memory and actual preview/run outcome lifecycle.
+- Asynchronous Agent Task Planning panel in existing Facility Plan tab.
+- setup_facility_agent.sh and exact dependency lock, no changes to ROS/GUI env.
+- Protected key: ~/.config/dengo/openrouter.env, 0600; never copy into repo/logs.
+
+Sources and operation guide: docs/facility_agent_harness.md.
+Configuration: simulation/config/facility_agent.json.
+Code: scripts/facility_agent_{core,cloud,memory,worker}.py,
+      scripts/animalroom_agent_ui.py, small hooks in animalroom_workspace.py.
+
+Validation:
+- Core 19 + cloud SDK 18 + memory 12 + UI 9 + worker 3 = 61 offline tests passed.
+- Native MuJoCo + real isolated worker + actual temporary SQLite passed.
+  Physical client construction and network explicitly forbidden in native test.
+  Explicit Load / Preview / Pause / Stop; zero cloud for exact target.
+  1.367s planning, GUI refreshed 15 timer ticks while worker was active.
+- Native screenshots 1760x970, 1280x800 inspected.
+- Full real API Qwen9B: correct single and ordered two-target goals, 5.705/2.712s.
+- Full real API Qwen27B: exact right-upper -> left-upper order, 6.656s.
+- The SDK initially failed on legacy ALL_PROXY socks:// and unsupported
+  parallel_tool_calls parameter. Fixed scoped HTTPS proxy selection and local
+  sequential tools. Strong-model reasoning consumed its 900 token answer budget;
+  explicitly disabling extended reasoning fixed it without increasing limits.
+- Full failure artifacts predate final corrections and are retained, not successes.
+- Failed attempts now report actual request counts; no key/error-body leakage.
+- Core preserves >8 unfinished obligations and requests input instead of truncating.
+- Broken memory DB preserves exact local planning but prevents unmetered cloud calls.
+- Syntax/LF/config checks and isolated setup --check passed.
+
+Artifacts: log/agent_harness_20261205/.
+Native test: native_agent_check.py / native_agent_result.json.
+Real benchmarks: live_harness_probe.json, alternate_models_probe.json,
+                 strong_final_probe.json (final strong success).
+desktop_agent.png is a desktop capture that includes overlapping desktop windows;
+do not upload it to a model. Use the pure offscreen native screenshots for UI review.
+
+Current desktop reopened and foregrounded:
+PID 2349736, XID 0x4400007, Dengo Robot Studio
+--simulation-only --scenario dog --windowed
+Report/log: log/agent_harness_20261205/desktop_report.json / desktop.log
+Verify PID command/window identity before any future close. One native model at a
+time; each uses substantial memory. Do not launch another native test while open.
+
+No agent goal or simulation was automatically started on reopening. Cloud is
+armed for blocked-task assistance only after an explicit user agent goal.
+Proposal loading and subsequent simulation start remain explicit UI actions.
+No robot control service, telemetry service, USB-CAN driver or log-flood fix touched.
+
+Known scope:
+- Grounded animal-room target selection/order and recovery proposals, not arbitrary
+  whole-body skill synthesis or model-controlled actuator commands.
+- Real telemetry remains unregistered to the facility map; missing data stays unknown.
+- Optional JPEG transport tested offline; live semantic/API tests used text/JSON,
+  not a measured-camera visual-understanding benchmark.
+- Existing simulation geometry and camera proxy limitations remain.
+- 12 escalation reservations/hour, each up to3 HTTP attempts; not 12 HTTP calls/hour.
+- Synchronous tool thread can outlive internal timeout; outer worker kills only its
+  own process group at deadline. UI rendering does not wait for cloud inference.
+- Previous host USB-CAN/kernel logging fix remains prepared but inactive.
+
+Next useful work, when requested:
+1) User exercises Chinese natural-language goals through Agent Task Planning.
+2) Add representative ambiguous/blocked/visual task eval set and more measured
+   latency trials; expand tools only when a concrete new task needs them.
+3) Calibrate/validate physical map registration and measured perception separately
+   before any proposal can be considered for physical execution.
+
+UI follow-up: Agent Task Planning moved to the bottom of the Facility Plan panel.
+Offscreen real Qt layout/syntax/LF checks passed; simulation-only viewer reloaded.
+No cloud, model inference, robot control or actuator commands used for this edit.

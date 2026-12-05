@@ -1,0 +1,23 @@
+[Unit]
+Description=SVT bounded social actions, idle until F710 A and a new D-pad edge
+Requires=svtrobo-base.service svtrobo-upper-body-telemetry.service
+After=svtrobo-base.service svtrobo-upper-body-telemetry.service
+BindsTo=svtrobo-base.service
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+SupplementaryGroups=dialout input
+WorkingDirectory=@WORKSPACE@
+Environment=HOME=@HOME@
+Environment=PYTHONNOUSERSITE=1
+ExecStart=/usr/bin/python3 @WORKSPACE@/scripts/social_motion_coordinator.py --execute --resident-arms --motion-plans
+KillSignal=SIGINT
+KillMode=mixed
+TimeoutStopSec=20
+Restart=no
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

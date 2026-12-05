@@ -1,0 +1,40 @@
+manage-next-boot.sh isolated review — 2026-12-05
+
+Ten behavior tests pass. See bundle_manage_result.txt and test_bundle_manage.py.
+
+Isolation
+- Production script was copied into a fresh TemporaryDirectory for every case.
+- Every /lib/modules, /boot and /sys reference was replaced with that temporary
+  root, then checked for leftover real-root references before execution.
+- Only the copied EUID check was substituted; the production script is unchanged.
+- uname/modinfo/depmod/lsinitramfs/update-initramfs/mokutil were mocked in PATH.
+- sudo/insmod/rmmod/modprobe/reboot/shutdown/ip/systemctl were forbidden mocks.
+- The installed stock module was read only to copy fixture bytes. No command
+  staged, loaded, removed or changed any module on this host. No sudo was used.
+- Stock fixture bytes and simulated loaded srcversion remain unchanged in every
+  case. Host-affecting mocked command histories were checked against an allowlist.
+
+Passed behaviors
+1. check performs no depmod or target creation.
+2. Candidate checksum mismatch rejects stage before mutation.
+3. Unrelated target override is preserved and refused.
+4. Symlink target override is preserved and refused.
+5. Stage then rollback selects the expected temporary candidate/stock paths and
+   updates the temporary initrd correctly.
+6. Failed stage depmod restores stock selection.
+7. Failed stage initramfs rebuild restores stock selection and initrd selection.
+8. Failed rollback depmod restores the previously staged override.
+9. Failed rollback initramfs rebuild restores that override and initrd selection.
+10. Secure Boot enabled refuses unsigned staging before mutation.
+
+Source review
+Kernel pin, bundle checksums, stock identity and candidate ABI are verified before
+stage/rollback. Only a hash-matching owned override is replaced/deleted; the stock
+module is never overwritten. Staging uses a temporary file and rename, refreshes
+depmod, verifies selected path, and rebuilds initrd only when it contains peak_usb.
+No runtime driver load/unload, CAN operation, robot service command or reboot is
+present. Failure recovery is explicitly best-effort and exits unsuccessfully;
+persistent filesystem/tool failures still require manual review before reboot.
+
+These tests validate management logic in isolation, not module runtime behavior.
+No activation is authorized by the tests or this report.

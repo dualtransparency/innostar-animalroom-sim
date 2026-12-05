@@ -1,0 +1,10 @@
+{
+  "UPSTREAM_COMMIT": "cfd55f64f4113d085bf6ccf5268c6267aac65cc3538068d57b0ab54ad7bc0705",
+  "UPSTREAM_LICENSE": "e6edf3318f3c809919a1669b2fca7506439f9d041f837dc439c0ebc1e1d6af3f",
+  "UPSTREAM_README_CN.md": "c85095c3023dfe7579d45bc0c35e42cea9d3f7fd922461f5add2bdd640b33c3e",
+  "all_config.h": "ba4f4e5e5ea6ff608e50c9240d822572edf11bcfe09194068d23c6ce8909f381",
+  "libiruvc.h": "33a90d127f6a6ca91ca6fe5b19037c5b8fee3079830ea43ea7aed59006bd07a3",
+  "libiruvc.so": "0d787f248e606d83dc428376c76b4f17fe3dafe4178ebeb3a7e9c4e970f9fbc9",
+  "libs_version.txt": "080c0ef1f7e3aac607d77db70f85a9f796534fa4877996377b7818e237075db7",
+  "thermal_cam_cmd.h": "dfef6471f8a4c3465234d37c26aa61cabae521d6e8621c05d924bf645dfd4c3d"
+}

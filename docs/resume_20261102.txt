@@ -1,0 +1,87 @@
+2026-11-02 启动后方向键组合动作 / GUI 预览修复
+
+现象和证据
+- base、social、upper采集及MuJoCo持久用户服务均开机正常启动，旧自启动仍禁用；不是预设被删除。
+- 15:30–15:31四次方向键执行被 Outside resident captured pose region 中止。当前右J5约-0.646rad，与昨天用户确认自然下垂、GUI实测通过的姿态一致。
+- 昨天仅generic程序支持该捕获姿态，resident和旧--direction仍保留旧|J5|<.35检查，导致转舵后臂手启动失败。
+- 另一次左方向在预转舵出现后右轮1.5RPM，触发1RPM阈值，观测轮周滚动约2.3mm；没有放宽这项保护。
+- GUI按钮不可用直接原因：A已armed，但prepare和execute共用idle准入。无计划请求发出、不是模型加载错误。
+- 初始日志与摘要：log/startup_action_fix_20261102/。
+
+已部署修复（16:49，未由agent触发动作）
+1. social_resident_arm.py、social_limb_worker.py、social_program_timeline.py统一baseline_region_valid与CAPTURE_POSE_WINDOWS。原右J5范围或精确[-.80,-.50]rad，间隙和其他关节限值保持；capture_evidence保留，J5目标保持实测捕获值，不改零位不规划J5运动。
+2. twin_motion_client.py、motion_plan_service.py分离只读preview准入。A开且回中、零输出、无其他active/pending/resident可预览；实际execute仍要求B退出manual，并保持票据/哈希/新点击等原约束。界面明确提示操作方式。
+3. prepare与heartbeat读取后再取单调时钟，避免新帧被误判来自未来；真实future/stale仍拒绝。
+验证：resident12 + worker/timeline43 = 55项；client/server33 + Gate/执行/UI46 =79项；另时钟定点3项（与前有重叠）。全部纯离线，未使用真实运行IPC/锁/设备做假测试。新脚本LF/语法检查通过。
+实际只读检查：四方向旧profile仍存在，当前14关节姿态通过捕获，肘目标在原生限位内；greet_right/invite_follow无准备blocker。
+
+用户已按B并松开。已重启svtrobo-social.service和用户svtrobo-twin-viewer.service加载Python；底盘/F710驱动未重启、无ROS编译需求。
+部署后A=false、neutral=true、所有命令0、无pending、GUI can_prepare=true且心跳新鲜、无fault。base/social均保留enabled，自启动配置未改。
+用户随后反馈“目前看起来测试下来都没有问题”，确认本轮方向键和GUI修复试用正常；没有追加新的独立距离/角度实测数据。
+
+触屏倒装调整（本轮未触发机器人运动）
+- X11 :0，DP-1为唯一显示器，1920x1080，已临时旋转inverted。
+- wch.cn TouchScreen USB 27c0:0859有direct touch和absolute mouse两接口；两者CTM已设[-1,0,1;0,-1,1;0,0,1]，libinput Calibration Matrix保持identity，远程XTEST不改。
+- 原显示和触摸配置备份log/display_rotation_20261102/。
+- scripts/set_touchscreen_orientation.sh inverted可重应用；normal同时恢复显示及触摸；在已登录桌面终端运行。通过bash语法/LF检查和实机重复应用（仅显示与触摸配置）。
+- deploy/desktop/svtrobo-touchscreen.desktop.in已准备，尚未安装自动启动：等待用户目视确认实体屏正向、ToDesk正向、触摸准确。此时不能声称ToDesk视觉验证通过或重启自动生效。
+
+19:50 全屏展示模式部署
+- 用户确认倒置触屏画面和触摸已正常；已安装~/.config/autostart/svtrobo-touchscreen.desktop，登录后调用scripts/set_touchscreen_orientation.sh inverted，动态匹配两接口。ToDesk已由用户确认正常。
+- scripts/twin_display_mode.py：深色触屏展示页，中央完整整机，左上双目相机/右上里程轨迹/左下四轮转向+测距+IMU/右下任务。无执行按钮，唯一触摸操作退出展示。
+- scripts/twin_display_state.py：纯展示适配器，来源时间与boot校验；无效/过期不显示为0；不把所选计划/历史当实时执行；IMU仅相对航向，不冒称机身roll/pitch。里程为轮式局部估计，保持断段；测距方向待确认。
+- twin_dashboard.py通过stack切页，F11进入/退出，Esc/触屏按钮退出；全屏始终实况，隐藏仿真不确认已展示，pending预览退出后重新显示校验。保留现有MotionPlanClient心跳，不因切页prepare/execute/stop。
+- ~/.config/svtrobo/twin-display.ini保存最近模式，首次部署设true；用户可退出后保存false。启动CLI --display-mode/--windowed可覆盖本次显示选择。控制界面入口为顶栏“全屏展示 F11”。
+- 本轮仅在两路输入idle/回中/零输出时重启用户svtrobo-twin-viewer.service，其他机器人服务未操作；没有下发运动。首次实机全屏截图live_screen.png；随后修正Qt全局浅色背景覆盖（WA_StyledBackground），离屏同全局样式验证深色#09131e。用户随后已切回控制窗口，未强制切回全屏。
+- 验证：适配器12 + dashboard11 + viewer17 =40项；Qt模拟整合验证全屏/退出、偏好恢复、控制heartbeat、pending预览重载/实际显示才mark；无prepare/execute/stop及真实IPC写。最终GUI服务active、日志无报错；14臂关节、相机15fps、里程/IMU/轮组可见，测距缺失如实展示。
+- 复现和截图：log/fullscreen_display_20261102/，mock_integration_check.py / mock_integration_result.json。仅Python和桌面配置，无ROS包编译需求。
+
+20:34 路线/巡游/测距保护更新（未由agent启动运动）
+用户需求：巡游结束后能继续新路线；当前起点地图路点、保存/重载；取消3m；路线中真实臂手；可选升降；5次<20cm避障并防循环。
+根因与修复：旧GUI读取上限64KiB，而23段巡游后state94085B、last_execution93290B。motion_plan_service仅向实时IPC发布有界result/history摘要（实际旧history压到841B），完整日志仍原目录；twin_motion_client计划专用读上限512KiB且读错可见。另旧route_reference_snapshot保留旧起点、sub2°末端yaw差均已修复。
+已部署代码：
+- motion_program.py compiler_version=2；移除总3m、起点.5/1m半径限制。保留256路点/256编译小段/3600s/192KiB/有限坐标等资源约束；每小段<=.30m/90°，旧速度/反馈/制动约束不放宽。F710 MAX_SEGMENTS256、TOTAL_TIMEOUT7200，其余准备/心跳超时不变。
+- waypoints upper_body_cue='none'|'gentle_wave'。默认UI gentle_wave：平移段左右交替肘25°、四指-32并回位；转向段上身保持；同一program预览与执行，拇指和未验证轴不新增动作。
+- twin_dashboard.py / twin_route_library.py：从当前位置新建；已有路线从当前点重新锚定；地图缩放/拖动/当前点/撤销；命名保存与加载(~/.local/share/svtrobo/routes，实际以代码DEFAULT配置为准)。模板只存robot_start相对米坐标/速度/cue，不存ticket或执行权限；加载按当前起点/朝向重放形状，非世界地图固定坐标。
+- 载入已停稳中断路线：same boot+odom identity+新鲜位姿+stop_confirmed才提取remaining_targets_xyyaw，保留原局部目标，不自动执行，必须再次预览。
+四向实物校准：用户逐方向挡板，独立记录 front→0x52(约11s)、right→0x51(约17s)、rear→0x53(约15s)、left→0x54(约15s)。前右旧标签互换已修正。simulation/config/distance_mapping.json，证据log/route_upgrade_20261102/mapping_evidence.json及两份观察JSONL。distance_mapping.py严格一一映射和证据验证，distance_telemetry.py启动读取，不写传感器寄存器。已重启read-only采集，输出direction_mapping_verified=true。
+近障保护实际范围：route/waypoints准备与运行要求四路新鲜有效；每路5个独立source时间戳连续<.20m锁定停车，重复读同帧不累计；任何缺测/过期/odom身份或采样异常中止。运行中保存interrupted_route.json，完成独立停车证明后写stop_confirmed。不会自动重复原路线。
+自动绕行尚未接真机：route_obstacle_guard.py已离线模拟退让.10m/侧移.20m候选、.30m释放滞回、2次/60s/1m上限、重复区域记忆，但4条射线无法验证完整扫掠路径，allow_detours=False。不声称全局最优或已实现真机自动脱困续跑。最新现场front/right/left为signal_fail、rear约1.977m有效；挡板时四路都能正确回应。缺测不是无障碍，当前保护巡游会被阻止执行，可继续模型预览/编辑和原日常手柄。
+升降：用户先说总行程约26cm，后来手柄由53.03降到38.03圈，并明确“刚降到最低位，已按B全部松开”。有效最低位基准是38.03圈/0m，不是53.03。simulation/config/lift_height_calibration.json + log/.../lift_reference.json保存；travel_limit_m=.26，暂定软裕量.01，physical_verified=false，只有1点。lift_height_model.py两点有符号m/turn换算/boot参考/软限位/<=2cm候选计算通过测试；没有第二实测高度点则拒绝换算/动作。自动升降未接执行器；不曾由agent移动或撞机械限位。跨整机重启参考需重新核对，尚未验证编码器跨重启绝对语义。
+验证与部署：185项相关离线单测通过（首次批量命令一个模块名写错test_motion_program，后以test_motion_program_compiler补跑成功；其余137+补48=185）；Qt mock路线新建/保存/重新锚定/中断恢复均不prepare/execute/stop。板端colcon build --packages-select svtrobo_swerve成功2m38s，原C++ strict-aliasing警告仍在，未改C++。安装f710_motion_plan.py与源码一致，params源/安装一致。
+用户确认B后停止viewer/social/base，重启distance采集，启动base/social/viewer。一次sudo tty缓存跨调用不可用只停止GUI、后用同PTY认证完成，未绕过任何审批。最终各服务active，base/social/distance仍enabled；仅一个F710/底盘/升降进程；输入ready/neutral=true、manualA=false、active/awaiting=false、sent_twist全0、backendcan_prepare=true、fault=false、空闲state655B。新功能本轮没有真机动作测试。
+证据：log/route_upgrade_20261102/；log/route_ui_20261102/含UI mock与截图。下步先排查当前测距signal_fail背景/朝向，确认四路有效；再由用户显式点击小路线预览/执行检查臂手联动。自动脱困需补覆盖区域的障碍感知或独立验证通道，升降补两个已知高度读数，不试探机械最高位。
+
+20:55 测距暂失1秒容错已加载（取代上文“任何缺测立即中止”的规则）
+用户提出短暂信号不良按异常值处理、持续1秒才判故障。实施范围为route/waypoints巡游保护，不改变日常手柄或旧语义preset。
+- 无效/过期测距不参与距离判断，不沿用旧值或假设无障碍。检测到暂失立即发布零速度，进入range_wait，保留原路线与目标；臂手时间线暂停。仅停止命令不是实物停止证明，运行中stationary仍为false。
+- 各通道独立从缺测检测时计时；必须在1秒内取得连续两个独立新鲜有效样本才清除该通道等待。重复帧、偶发一个有效帧不清计时；任一通道达1秒未确认恢复则range_feedback_timeout中止并存剩余路点，停车证明后才允许手动载入/重新预览。
+- 连续5个独立样本<20cm仍近障锁存；缺测不解除已有近障锁存。里程失效/身份变化等原保护仍立即中止。SegmentController paused只归零输出和斜坡，不改目标、锚点、真实段截止时间；多次暂失不能无限延长执行。
+- 段间暂失补修：已由stationary()独立确认停稳的预段检查显式传stationary=True，保留存活臂手worker的准备态租约。运动中默认false；新增第二段准备期暂失后同一对worker继续完成测试。
+- UI控制页与全屏状态页显示“测距暂失，停车等待恢复”，超时原因中文化。
+证据与诊断：此前2195个独立周期/路无read_error/timeout/CRC或hardware_fail，挡板近距测试四路均恢复有效。官方SEN0492文档0x35状态2=SignalFail，黑色物体测距可能不稳；因此当前证据更支持光学回波/环境问题，未测电压，不能排除供电波动。官方资料 https://wiki.dfrobot.com/sen0492/docs/21034 和 https://wiki.dfrobot.com.cn/sku_sen0492_laser_ranging_sensor_rs485_4m 。未读写测量模式或时间预算寄存器。
+加载前另2.4秒只读观察：front13帧均signal_fail；right有效3/失败10；rear有效13；left有效3/失败10。持续缺测并非这项1秒滤波能消除；当前仍不可宣称保护巡游已经可实测。证据range_status_before_transient_deploy.json。
+验证：关联73项通过后，审查修复增加1项，共覆盖74个相关离线测试；最终执行器15+运行保护4=19项补跑通过（与73项重叠，不累加）。transient_policy_tests.log、transient_integration_tests.log。源文件语法/LF通过。本轮未做故障注入真机运动测试。
+部署：核对实时A=false、回中、无active/awaiting、无resident owner后，仅重启svtrobo-social.service与用户svtrobo-twin-viewer.service。无需重编译这些外部Python脚本，底盘驱动PID533022保持不变；新social587739、GUI587938。20:55服务均active、后端idle/can_prepare=true/fault=false、输入新鲜约10ms、sent_twist全零，轮式里程vx/vy/wz全零；未由agent下发运动。
+after_transient_policy_deploy.json保存源码SHA256和部署状态。自动绕行仍allow_detours=False；自动升降仍未启用，38.03圈最低位参考与缺少第二高度点的状态不变。
+
+22:12 自定义路线“后端校验未通过 / 碰撞与动力学未验证”排查
+用户怀疑选择“移动中臂手交互”导致失败。实际读取prepared：plan_hash=569d94fbc5d05a48d7dd5593bb8c43c51ae25a1c01309144b289384b4d31736b，自定义5路点编译26段，eligible=false，仅一个blocker：range_feedback，巡游测距反馈未就绪 range_feedback_transient；通道right,left。没有臂手/碰撞/动力学blocker。
+随后同一proposal只读A/B编译：gentle_wave与none都26段，两者joint_and_hardware_blockers=[]；range_guard均front/right/left缺测。不开臂手也不能解决本次测距准入失败。未向执行接口提交比较结果。
+“碰撞与动力学未验证”来自twin_dashboard的通用能力文案：目前是有限值、映射、关节约束及FK轨迹预览，未运行完整碰撞/动力学验证，不能误称已通过；它不是本次执行阻断。模型仍可以预览，持续缺测阻止真机启动。运行中1秒暂失容错不意味着可以用启动前无效的测距开始巡游。
+证据目录log/route_blocker_ui_20261102/，含原state/request/distance、cue_comparison.json、saved_route_verification.json。用户当前路线与~/.local/share/svtrobo/routes/443e73492b153cce01523162.json（名称“自定义路线”）完全匹配；GUI重载后可从库载入，不需要恢复旧执行票据。20项MotionPlanClient回归通过（client_regression.log）。
+22:20 UI修复已加载：twin_dashboard.py的纯plan_readiness_display把模型预览、真机执行条件、具体阻断分开；准备态测距缺失只表述无效/过期、方向中文化，全部阻断用可滚动文本保留。运行/等待恢复/停止/故障/断连/本地预览失败分别显示；碰撞与动力学能力限制移到独立中性说明，未谎称通过验证，未更改任何执行准入、票据/心跳或运动逻辑。
+19项dashboard测试与离屏Qt Spy验证通过；mock_ui_check.py、mock_ui_result.json、blocker_ui_mock.png（黑色模型画布为假renderer，不是真机窗口故障）。Spy无prepare/execute/stop，只验证正常渲染后的mark和heartbeats。源码LF/语法正常。
+重新核对fresh idle、A关闭、回中、无resident owner、零输出后，仅重启用户svtrobo-twin-viewer.service，新PID663726；base533022/social587739未重启。部署后后台idle/can_prepare=true/fault=false、实际vx/vy/wz=0；没有启动任何真机运动。记录after_ui_reload.json。持续测距信号问题仍未排除，不能把本次文案修复说成真机执行阻断已解除；下一步从库载入“自定义路线”可预览，执行需恢复测距并重新校验。
+
+22:34 按用户新要求启用“缺测跳过，有效数据继续近障判断”
+用户明确更正：不是停用测距采集；缺测不应阻断整条模式，有数据时启用。因此本节策略取代上文当前部署的required/1秒缺测中止要求。
+- simulation/config/route_range_policy.json固定missing_range_policy="skip_invalid"；scripts/route_range_policy.py读取/校验，缺文件默认required，坏文件或未知值报错，不静默宽松。设置持久化，重启后读取；原required逻辑仍可选，当前不使用。
+- RouteObstacleGuard新增显式missing_range_policy参数，默认required；skip_invalid只忽略无效/过期/缺失/错误身份的测距样本，绝不把它们变成有效距离。新鲜有效通道立即独立参与5次<.20m近障计数，不需要等其他通道恢复；同帧不重复计数，缺测打断该通道连续计数。已有近障停车不因之后缺测解除。odom/身份/时钟错误仍立即中止。skip_invalid禁止与allow_detours同时开启。
+- 准备与执行使用同一策略；MotionPlanServer启动时固定range_policy，prepared/state/result均保留。driver_configuration的SHA256纳入策略，配置变化后旧执行票据不沿用；策略改变需空闲重载并重新预览。程序/轮速/关节/心跳/B等其它控制规则未放宽。
+- UI当前计划与路线说明动态显示“忽略无效样本，有效读数参与近障停车”；传感器原始质量保持缺测显示。status保留valid_channels、invalid_channels、degraded、space_verified_clear=false。不是完整避障，自动绕行和自动升降仍未启用。
+验证：27 guard +7 runtime/config +18 protocol +22 dashboard=74项，另18项真实执行链mock=92项离线测试通过。执行链直接用waypoints编译及prepared策略构造guard：三路或全部测距缺失时原0.2m目标和臂手完成；剩余有效通道第五次近障仍零输出/中止/独立停稳checkpoint；无效或陈旧里程仍中止。未以手动替换guard绕过实际接线。日志log/range_optional_20261102/policy_tests.log、log/route_upgrade_20261102/skip_invalid_execution_tests.log，UI离屏证据log/range_policy_ui_20261102/。源码LF/语法正常。
+真机只读复核：原26段自定义路线needs_arms/hands=true，joint_and_hardware_blockers=[]；当前rear有效、front/right/left signal_fail，skip_invalid结果continue/range_feedback_skipped，degraded=true。该结果未提交执行，详见log/range_optional_20261102/current_route_read_only_check.json。
+部署：确认fresh idle/A关闭/回中/无resident owner/零输出后，仅重启social和GUI，new PIDs social691673、GUI692109。base533022、distance531471保持原进程，采集online/约37ms新鲜；后台idle/can_prepare=true/fault=false/range_policy=skip_invalid；所有指令和轮式vx/vy/wz为0。未由agent发起运动，用户下一步从路线库载入“自定义路线”→预览并校验→明确点击执行。部署证据log/range_optional_20261102/deployed_state.json。
+
+关机最终交接见 docs/resume_20261102_shutdown.txt；新速度/暂停代码尚未部署，已设置路线后台维护drop-in保护，明天先修3项审查问题。

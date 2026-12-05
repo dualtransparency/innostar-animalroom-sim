@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "units": "metres, radians",
+  "frame_convention": "x forward, y left, z up; base_link retains original CAD ground datum",
+  "camera": {
+    "parent": "mast_link",
+    "mount_anchor_xyz": [-0.03150052, 0.0, 1.64580239],
+    "plate_offset_xyz": [0.0, 0.0, 0.0362],
+    "plate_rpy": [0.0, 0.0, 0.0],
+    "plate_size_xyz": [0.080, 0.100, 0.006],
+    "ball_base_xy": [0.0, 0.0],
+    "ball_pivot_height": 0.024,
+    "ball_pivot_to_camera_mount": 0.021,
+    "ball_rpy": [0.0, 0.0, 0.0],
+    "note": "Mounting envelope inferred from photo, adjustable. Plate bottom clears original rear cover. Stand-off and attachment holes require measurement; this is not a fabrication drawing."
+  },
+  "wrist": {
+    "flange_thickness": 0.010,
+    "flange_diameter": 0.064,
+    "right_mount_xyz": [0.0694994805, -0.1975499995, 0.8858605457],
+    "left_mount_xyz": [0.0694994805, 0.1975499995, 0.8858605457],
+    "right_hand_design_rpy_deg": [0.0, 180.0, 0.0],
+    "left_hand_design_rpy_deg": [0.0, 180.0, 180.0],
+    "note": "10 mm flange thickness specified by user. Diameter and mounting clocking are integration assumptions; no drilling pattern is certified."
+  },
+  "preview_limits": {
+    "arm_lower": -3.141592653589793,
+    "arm_upper": 3.141592653589793,
+    "lift_lower": -0.60,
+    "lift_upper": 0.0,
+    "note": "Preview ranges only, not measured hardware limits. CAD assembly pose is q=0."
+  },
+  "restore_missing_right_link2_by_mirroring_left": true,
+  "note": "Original STEP lacks right J2-to-J3 structural pieces; optional symmetric visual reconstruction is recorded in the part manifest. Original files remain unchanged."
+}

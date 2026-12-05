@@ -1,0 +1,82 @@
+/**:
+  ros__parameters:
+    # 设备路径：根据实际情况修改（例如 /dev/input/js1）
+    device_path: "/dev/input/js0"
+
+    # 手柄死区与发布频率（过大时左摇杆推不满会变成“收不到 linear.x/y”）
+    deadzone: 0.15
+    # 死区外线性拉伸，避免刚过死区就接近满速
+    deadzone.remap: true
+    # 摇杆低通（0=关）；启用斜坡时建议保持 0，避免与缓启动冲突
+    axis.smoothing_alpha: 0.0
+    # 归一化斜坡：在 [-1,1] 空间缓变，再乘 max_* 与 speed_scale
+    # 数值越小越柔；0.5 ≈ 约 2 秒从 0 到满杆，0.8 ≈ 约 1.25 秒刹停
+    ramp.norm_accel: 0.5
+    ramp.norm_decel: 0.8
+    # 角速度（右摇杆/angular.z）单独斜坡；刹停建议明显更快，减少松杆拖尾
+    ramp.norm_angular_accel: 0.8
+    ramp.norm_angular_decel: 4.0
+    publish_rate: 25.0
+    # 启动后节流打印原始轴值；确认左右摇杆映射正常后可改 false
+    debug.log_axes: true
+    # 首次按 A 之前不发布任何控制话题，防止抢占其他控制节点
+    safety.gate_until_first_a: true
+    # 是否必须一直按住 A 才走车（与 gate 二选一即可；一般 false）
+    safety.require_deadman: false
+    # B 短按急停并锁存，再按一次 A（上升沿）解除
+    safety.estop_latch: true
+    # 兼容旧配置保留；js 仅产生变化事件，设备断开由读取错误判断。
+    # 接收器仍插着时的无线失联需单独实测，不能把 ROS 心跳当作无线心跳。
+    safety.input_timeout_sec: 1.0
+    # 手动调试可保持 0；systemd 自启建议 2~5，启动后仅发全 0，等设备就绪
+    startup.zero_cmd_sec: 0.0
+    # true=摇杆回中也按频率一直发；false=不操作时几乎不发（松杆会发一条全 0 停车）
+    cmd_vel.publish_always: true
+
+    # 最大线速度 / 角速度（单位按你的底盘侧约定）
+    velocity.max_linear: 1.0
+    velocity.max_angular: 1.0
+    # 斜向平移也服从同一线速度上限，避免满杆斜走达到 sqrt(2) 倍速度。
+    velocity.limit_linear_norm: true
+    # 右手柄角速度缩放，>1 时转向更大
+    velocity.angular_scale: 5.0
+
+    # 左手柄左右：发送的 linear.y 取反（true=发送时对 vy 取反）
+    invert.left_x: true
+    # 右手柄左右：发送的 angular.z 取反（true=发送时对角速度取反）
+    invert.right_x: true
+    # 右手柄有输入时禁用左手柄左右（误映射扳机时常误杀平移，调试时建议先 false）
+    disable_left_x_when_right_active: false
+
+    # LT / RT 调整底盘速度缩放：
+    # - speed_scale.max: 默认上限
+    # - speed_scale.hard_max: 绝对上限（可超过 max，但不会超过 hard_max）
+    speed_scale.min: 0.25
+    speed_scale.max: 1.0
+    speed_scale.hard_max: 1.5
+    # 启动时的缩放；若大于 max，会自动夹紧到 max（与 hard_max 取较小者）
+    speed_scale.initial: 0.25
+    speed_scale.step: 0.05
+    # f710/ps2 共用：当前速度缩放反馈（std_msgs/Float32）
+    speed_scale_topic: "/teleop_speed_scale"
+
+    # 升降速度
+    lift.speed: 500
+
+    # 轴索引映射（以 jstest 为准；不同设备/驱动编号可能不同）
+    # D 模式常见：左 0/1，右 2/3；X 模式常见：左 0/1，右 3/4，扳机 2/5
+    # 若转向正常但前进/平移始终为 0：看日志 axes[...]，把前后/左右真正变化的轴号填到下面
+    axis.left_x: 0     # 左摇杆 左右 → linear.y
+    axis.left_y: 1     # 左摇杆 前后 → linear.x
+    axis.right_x: 2    # 右摇杆 左右 → angular.z（X 模式常改为 3）
+    axis.lt: 4         # 如需使用轴方式的 LT，可在此调整
+    axis.rt: 5         # 如需使用轴方式的 RT，可在此调整
+
+    # 按钮索引映射（根据 jstest /dev/input/js* 输出）
+    # 1 是 A，2 是 B
+    button.a: 1
+    button.b: 2
+    button.lb: 4
+    button.rb: 5
+    button.lt: 6       # LT
+    button.rt: 7       # RT

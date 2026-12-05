@@ -1,0 +1,39 @@
+{
+  "geometry_valid": true,
+  "self_intersections": 0,
+  "cut_area_mm2": 104700.0,
+  "bounding_box_mm": [
+    0,
+    0,
+    600.0,
+    200.0
+  ],
+  "export_checks": [
+    {
+      "file": "CUT_600x200_slot51_pitch350.dxf",
+      "units": "mm",
+      "closed_cut_contours": 1,
+      "vertices": 12,
+      "audit_errors": 0
+    },
+    {
+      "file": "OPTIONAL_CUT_AND_MARK_600x200_slot51_pitch350.dxf",
+      "units": "mm",
+      "closed_cut_contours": 1,
+      "vertices": 12,
+      "audit_errors": 0
+    },
+    {
+      "file": "CUT_600x200_slot51_pitch350.svg",
+      "units": "mm",
+      "closed_cut_contours": 1
+    },
+    {
+      "file": "OPTIONAL_CUT_AND_MARK_600x200_slot51_pitch350.svg",
+      "units": "mm",
+      "closed_cut_contours": 1
+    }
+  ],
+  "physical_fit_verified": false,
+  "robot_control_changed": false
+}

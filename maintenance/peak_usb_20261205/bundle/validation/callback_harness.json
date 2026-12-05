@@ -1,0 +1,166 @@
+{
+  "passed": true,
+  "source_extracted": true,
+  "hardware_access": false,
+  "limiter_mocked": true,
+  "results": {
+    "baseline": [
+      {
+        "case": 0,
+        "decoded": 1000,
+        "filled": 1000,
+        "anchored": 1000,
+        "submitted": 1000,
+        "unanchored": 0,
+        "detached": 0,
+        "dumps": 1000,
+        "dump_bytes": 2048000
+      },
+      {
+        "case": 1,
+        "decoded": 1,
+        "filled": 1,
+        "anchored": 1,
+        "submitted": 1,
+        "unanchored": 0,
+        "detached": 0,
+        "dumps": 0,
+        "dump_bytes": 0
+      },
+      {
+        "case": 2,
+        "decoded": 0,
+        "filled": 0,
+        "anchored": 0,
+        "submitted": 0,
+        "unanchored": 0,
+        "detached": 0,
+        "dumps": 0,
+        "dump_bytes": 0
+      },
+      {
+        "case": 3,
+        "decoded": 0,
+        "filled": 0,
+        "anchored": 0,
+        "submitted": 0,
+        "unanchored": 0,
+        "detached": 0,
+        "dumps": 0,
+        "dump_bytes": 0
+      },
+      {
+        "case": 4,
+        "decoded": 0,
+        "filled": 1,
+        "anchored": 1,
+        "submitted": 1,
+        "unanchored": 0,
+        "detached": 0,
+        "dumps": 0,
+        "dump_bytes": 0
+      },
+      {
+        "case": 5,
+        "decoded": 0,
+        "filled": 1,
+        "anchored": 1,
+        "submitted": 1,
+        "unanchored": 0,
+        "detached": 0,
+        "dumps": 0,
+        "dump_bytes": 0
+      },
+      {
+        "case": 6,
+        "decoded": 1,
+        "filled": 1,
+        "anchored": 1,
+        "submitted": 1,
+        "unanchored": 1,
+        "detached": 1,
+        "dumps": 1,
+        "dump_bytes": 2048
+      }
+    ],
+    "patched": [
+      {
+        "case": 0,
+        "decoded": 1000,
+        "filled": 1000,
+        "anchored": 1000,
+        "submitted": 1000,
+        "unanchored": 0,
+        "detached": 0,
+        "dumps": 2,
+        "dump_bytes": 72
+      },
+      {
+        "case": 1,
+        "decoded": 1,
+        "filled": 1,
+        "anchored": 1,
+        "submitted": 1,
+        "unanchored": 0,
+        "detached": 0,
+        "dumps": 0,
+        "dump_bytes": 0
+      },
+      {
+        "case": 2,
+        "decoded": 0,
+        "filled": 0,
+        "anchored": 0,
+        "submitted": 0,
+        "unanchored": 0,
+        "detached": 0,
+        "dumps": 0,
+        "dump_bytes": 0
+      },
+      {
+        "case": 3,
+        "decoded": 0,
+        "filled": 0,
+        "anchored": 0,
+        "submitted": 0,
+        "unanchored": 0,
+        "detached": 0,
+        "dumps": 0,
+        "dump_bytes": 0
+      },
+      {
+        "case": 4,
+        "decoded": 0,
+        "filled": 1,
+        "anchored": 1,
+        "submitted": 1,
+        "unanchored": 0,
+        "detached": 0,
+        "dumps": 0,
+        "dump_bytes": 0
+      },
+      {
+        "case": 5,
+        "decoded": 0,
+        "filled": 1,
+        "anchored": 1,
+        "submitted": 1,
+        "unanchored": 0,
+        "detached": 0,
+        "dumps": 0,
+        "dump_bytes": 0
+      },
+      {
+        "case": 6,
+        "decoded": 1,
+        "filled": 1,
+        "anchored": 1,
+        "submitted": 1,
+        "unanchored": 1,
+        "detached": 1,
+        "dumps": 1,
+        "dump_bytes": 36
+      }
+    ]
+  }
+}

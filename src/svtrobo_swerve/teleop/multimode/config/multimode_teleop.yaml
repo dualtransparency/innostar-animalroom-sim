@@ -1,0 +1,56 @@
+/**:
+  ros__parameters:
+    # 多模智控手柄（Wheeltec）— USB / 2.4G；下标从 0 起（jstest）
+    device_path: "/dev/input/js0"
+
+    deadzone: 0.15
+    deadzone.remap: true
+    axis.smoothing_alpha: 0.0
+    ramp.norm_accel: 0.5
+    ramp.norm_decel: 0.8
+    ramp.norm_angular_accel: 0.8
+    ramp.norm_angular_decel: 4.0
+    publish_rate: 25.0
+    debug.log_axes: true
+    safety.gate_until_first_a: true
+    safety.require_deadman: false
+    safety.estop_latch: true
+    safety.input_timeout_sec: 1.0
+    startup.zero_cmd_sec: 0.0
+    cmd_vel.publish_always: false
+
+    velocity.max_linear: 1.0
+    velocity.max_angular: 1.0
+    velocity.angular_scale: 5.0
+
+    # 前后取反；平移/转向左右也对换
+    invert.left_x: true
+    invert.left_y: true
+    invert.right_x: true
+    disable_left_x_when_right_active: false
+
+    speed_scale.min: 0.25
+    speed_scale.max: 1.0
+    speed_scale.hard_max: 1.5
+    speed_scale.initial: 0.25
+    speed_scale.step: 0.05
+    speed_scale_topic: "/teleop_speed_scale"
+    # 加减速度用模拟轴（Axes2 / Axes5），按下超过阈值算一次步进
+    speed_scale.use_axes: true
+    # 扳机松开多为 -1、按下到 +1；>0 视为按下（不对再调）
+    axis.trigger_threshold: 0.0
+
+    lift.speed: 500
+
+    axis.left_x: 0     # 平移 → linear.y
+    axis.left_y: 1     # 前后 → linear.x（配合 invert.left_y）
+    axis.right_x: 3    # 右摇杆转向（Axes2 已作 LT；若转向不对用 jstest 改）
+    axis.lt: 2         # 减速
+    axis.rt: 5         # 加速
+
+    button.a: 0        # 解锁使能
+    button.b: 1        # 急停（未改则保持；不对再调）
+    button.lb: 4       # 下降
+    button.rb: 5       # 上升
+    button.lt: 6       # 仅当 speed_scale.use_axes:=false 时用
+    button.rt: 7

@@ -1,0 +1,21 @@
+/**:
+  ros__parameters:
+    # 按实际插口修改；勿与升降等其它设备共用同一口
+    serial_port: "/dev/ttyACM0"
+    baudrate: 1000000
+    timeout: 0.02
+    # rustypot 单位 rad/s；0 → 寄存器 0 ≈ 最快。演示手势常用 7（会感觉在“追”）
+    default_speed: 0.0
+    bus_feedback: false
+    feedback_rate: 1.0
+    auto_enable: true
+    startup_home: true
+    stats_period: 1.0
+    # 0 = 不人为限速（写完立刻写最新帧）；总线不稳再改成 50~80
+    cmd_flush_rate: 0.0
+    feedback_pause_after_cmd: 2.0
+    stream_fast_path: true
+    cmd_deadband_deg: 0.15
+
+    middle_pos_right: [-1.0, 5.0, -1.0, 6.0, 0.0, 9.0, -3.0, 4.0]
+    middle_pos_left: [-5.0, 5.0, -6.0, 0.0, -10.0, 15.0, -6.0, 5.0]

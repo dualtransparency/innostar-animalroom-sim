@@ -1,0 +1,109 @@
+路线局部避障恢复 — 2026-11-03
+
+目的与现场现象
+本次用户反馈：巡游距障碍约30cm后计划停止，没有主动退离。
+此前运行的是任务暂停/原目标释放逻辑；动态制动可早于20cm×5次触发。
+日志 20261103_200317_841d09cd 的最终中止还叠加了上身恢复失败：
+Speed:can1:1 后失能检查 can0:4 力矩尚未稳定，错误地立即中止。
+已改为初始6秒窗口内等待卸载稳定，仍保留全部故障、温度、速度与
+连续0.5秒稳定标准；恢复后的硬故障检查未放松。增加有界原始反馈证据。
+
+实测尺寸
+用户本轮确认：前后/左右约58.5cm，误差后不超过59cm；车轮和下垂双臂、
+双手均不突出。规划使用0.60×0.60m固定朝向矩形。
+这不是上身任意伸展姿态的实测包络，不代表完整碰撞模型已校准。
+
+实际接入范围
+MuJoCo界面中的route/waypoints路线：重新预览后，reference中加入
+local_recovery_policy和local_recovery_footprint_m，并进入plan_hash。
+新策略不会被追加入已授权的旧票据。普通手柄摇杆/D-pad固定动作及单独
+动作preset没有自动获得此恢复分支。每次仍由用户点击执行路线启动。
+配置：simulation/config/local_recovery.json。
+
+流程
+预测制动/近距暂停 -> 独立四轮停稳 -> 新鲜传感器候选 -> Codex建议或
+确定性本地选择 -> 再读实时数据重新验证候选 -> 零速转舵 -> 单个短距离
+闭环 -> 停车重采样 -> 继续绕行或接回原世界目标。
+保持原父计划ticket/hash/index及其未完成目标，子步独立SegmentController。
+子步方向、几何、顺序、速度与累计预算由F710门控另行固定。
+健康臂手维持原姿态，冻结segment_elapsed_s；回到路线后继续原时间线。
+真正的上身故障仍使用既有停稳核验与仅底盘降级流程。
+
+局部规划规则
+- 优先退离约15cm，再侧移约15cm；不执行旋转候选。
+- 新移动方向必须有有效、新鲜测距，距离至少约55cm（含尺寸相关余量）。
+- 横移后需原阻挡方向连续3个独立源样本释放，再低速向目标方向探测。
+- 必须出现实际目标净进展，且接回直线不穿过已记忆障碍点的车体膨胀区。
+- 记忆的点按固定朝向矩形半长/半宽+25mm检查候选与接回线段。
+  点坐标仍使用传感器位于车身面的近似，25mm不是校准精度承诺。
+- 旧障碍点仅在同向、朝向差≤1°、横偏≤2cm的射线上，连续3个严格新增
+  源样本都看到旧点后至少10cm时撤销；记录撤销审计。换射线不能清除。
+- 缺测不是空旷；无合法方向、重复失败或预算耗尽时保留任务并显示原因。
+  不自动把未完成任务记成成功；B、GUI停止、接管、断连仍能取消。
+
+本轮限额
+每步≤20cm，恢复速度≤0.05m/s，累计恢复路径≤1m，最多8步，活动预算90秒。
+正常路线原有速度上限不变。执行端为推理/转舵/停稳预留时间，不必用完预算。
+过窄通道、大障碍、原目标本身不可达或需要更大绕行时可能没有可执行候选。
+四条单点射线不覆盖角部、完整车身扫掠区、低矮物或伸出的上肢；因此始终
+标记bounded_sparse_range_reactive / space_verified_clear=false。
+后续需要经校准的环境地图或深度/激光覆盖，才适合升级完整空间导航。
+
+Codex接口
+复用既有登录、gpt-6-astra、只读沙箱，禁用shell/MCP/插件/浏览/多agent等工具。
+仅选择本地有限候选ID或hold，不生成任意速度、坐标或控制命令。
+调用在后台线程，等待期间控制线程继续心跳、反馈检查和零输出。
+8秒上限，响应过期/格式非法/工具事件均拒绝；未接受的响应回到本地合法候选。
+显式model_hold会继续观察再评估，不能被当作可执行动作。
+合成数据在线冒烟测试本次8.04秒超时，未验证成功返回在线模型建议。
+已通过的实际选择/运动仿真使用本地候选；不能将其描述为在线模型已实测成功。
+官方接口参考：https://developers.openai.com/codex/noninteractive/
+
+主要文件
+scripts/route_local_recovery.py           纯规划器/记忆/几何与预算
+scripts/route_recovery_runtime.py          真实反馈执行分支
+scripts/route_recovery_config.py           安装尺寸/模式进入授权参考
+scripts/codex_recovery_selector.py         受限候选选择接口
+scripts/motion_plan_service.py             路线与上身恢复接入
+src/svtrobo_swerve/teleop/f710/f710_motion_plan.py  sole-publisher门控
+scripts/twin_dashboard.py / twin_display_state.py 当前恢复状态与选择依据
+
+验收证据
+log/local_recovery_20261103/static_detour_simulation.json
+log/local_recovery_20261103/static_detour_simulation.png
+该离线仿真用真实编译器/SegmentController/臂手时间线及逐帧F710门控，
+底层反馈与worker为fake，socket和真实硬件调用禁止。
+静态点障碍场景：5个恢复小步，接回原目标(0.6,0.6)m；最终约
+(0.59769,0.59856)m，误差约2.7mm。仿真时长约58.94秒，不是实物精度。
+还覆盖臂手续接、取消、死路、缺测后方不后退、持续墙面有界保持、策略篡改、
+方向篡改、停稳续租、过期/伪造模型候选以及上身恢复故障。
+
+部署状态
+2026-11-03 20:43 用户按B退出解锁后已加载新版本。
+base PID 771473，social PID 771477；GUI也已重启加载最新状态说明。
+加载后只读核对：F710 ready=true、manual_armed=false、neutral=true，
+sent_twist=[0,0,0]，四轮RPM=0，后台idle/can_prepare=true/stop_confirmed=true，
+无fault_latched。当前实测数据的只读编译无阻断，未提交或执行该测试计划。
+已通过355项不重复离线测试，svtrobo_swerve板端编译成功。
+没有自动发起真机路线，下一步由用户在MuJoCo重新预览并点击执行。
+
+板端复验（离线测试不操作机器人）
+cd ~/svtrobo_4ws
+source /opt/ros/humble/setup.bash
+colcon build --packages-select svtrobo_swerve
+source install/setup.bash
+python3 -m pytest -q src/svtrobo_swerve/test/test_local_recovery_policy.py \
+  src/svtrobo_swerve/test/test_route_local_recovery.py \
+  src/svtrobo_swerve/test/test_f710_local_recovery.py \
+  src/svtrobo_swerve/test/test_route_recovery_runtime_safety.py \
+  src/svtrobo_swerve/test/test_local_recovery_execution.py
+
+加载顺序（须先B退出、实时中位、零输出、任务与臂手控制空闲）
+sudo systemctl stop svtrobo-social.service
+sudo systemctl restart svtrobo-base.service
+sudo systemctl start svtrobo-social.service
+systemctl --user restart svtrobo-twin-viewer.service
+以上仅重新加载待命；实际运动必须另外在GUI预览后由用户点击执行。
+
+更新 21:11：圆圈真机测试后的修复
+旧转舵分支过早要求静止造成NOT_STATIONARY_582，已改为准备时允许原有有界被动滚动，对齐后再确认静止。缺测时重复后退已限制为每次incident累计实际20cm；明确短暂缺测的侧移允许一次经过新反馈核验的同侧重试。后台Codex入口使用系统PATH及~/.local/bin查找，每个incident最多一次模型调用。新增126项相关回归通过，服务已加载且保持待命；没有自动重放路线。此后故障日志包含具体阶段、traceback和四轮快照。

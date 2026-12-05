@@ -1,96 +1,138 @@
-# InnoStar 动物房自主巡检仿真
+# Dengo · Innostar Animal Care
 
-当前稳定快照：猴房 + 小型比格犬房，共用轮式双臂机器人、升降平台、两轴云台、RGB／深度／合成红外、自动门、空间语义图和单窗口巡检界面。仅包含当前使用的工程，不收录旧模型、旧录像、备份或本机虚拟环境。
+Robot control, multimodal observation, MuJoCo simulation and task planning for a dual-arm mobile robot. The application keeps the existing Dengo desktop UI for both animal-room simulation and measured robot state.
 
-| 场景 | 房间 | 双层笼单元 | 独立笼位／模拟动物 |
-| --- | --- | ---: | ---: |
-| 猴房 | W321 每侧 11 个；W322、W323 每侧 15 个 | 82 | 164 |
-| 犬房 | 1307、1308、1309、1310，每房两侧各 5 个 | 40 | 80 |
+This is the **2026-12-05 stable software snapshot**. Existing robot functions have accumulated on-host testing; the new laboratory execution strategy has passed offline and simulation validation. Its new physical mission workflow still requires attended testing and deployment of the corresponding controller updates. A successful simulation is not a claim of verified physical dynamics or absolute localization.
 
-房间按已确认的新规格延长，属于设计方案，不应视为原 CAD 的现场实测尺寸。每个独立笼位默认观察 **10 秒仿真时间**。
+Repository: <https://github.com/dualtransparency/innostar-animalroom-sim> · stable branch: `stable/dengo-integrated-2026-12-05` · tag: `dengo-integrated-2026-12-05`.
 
-## 另一台 Linux 快速运行
+## Original simulation and integrated robot
 
-推荐 Ubuntu 24.04 x86_64、Python 3.12、有 OpenGL 支持的桌面。无需已有 Blender、MuJoCo、ROS 或在线 API；MuJoCo 安装在本项目 `.venv`，不覆盖另一台机器已有机器人环境。
+This repository preserves the original animal-room commit and files (`sim/`, `assets/`, `robot/`, `config/`, `tests/`) and adds the robot project without replacing their history. The integrated UI is the existing Dengo desktop. The independent original simulation remains available via `bash scripts/launch.sh monkey` or `dog`, using its own Python 3.12 environment. See [the original scene guide](docs/animalroom_original_README.md) and [the migration record](docs/repository_integration_20261205.md).
 
-```bash
-# 先以有权限的 GitHub 账号登录；仓库是私有的
-gh auth login
-gh repo clone dualtransparency/innostar-animalroom-sim
-cd innostar-animalroom-sim
-sudo apt-get update
-sudo apt-get install -y python3.12-venv python3-tk libgl1 libegl1 libglfw3 libosmesa6 fonts-dejavu-core make
-PYTHON_BIN=python3.12 bash scripts/setup_linux.sh
-bash scripts/launch.sh monkey
-```
+## Included capabilities
 
-另开终端运行犬房：
+- Four-wheel steering chassis control, F710 joystick control, saved routes and odometry feedback.
+- Dual-arm and O6 hand control, qualified gesture primitives and coordinated navigation tasks; lift interfaces and calibration records.
+- ZED RGB, CPU stereo depth, relative IMU data, Tiny-1C thermal images/temperature and four-direction distance telemetry, with explicit freshness and provenance.
+- A whole-robot MuJoCo model, integrated sensor cards, route map, fullscreen observation display and task controls.
+- Dog and monkey animal-room scenes from a pinned upstream repository, route planning, inspection workflows, simulation obstacles and saved missions.
+- A configurable laboratory environment, manual map-to-odometry starting alignment, shared simulation/execution task steps, bounded local recovery and measured completion tracking.
+- A local-first PydanticAI harness using OpenRouter for selected semantic planning requests, structured context, bounded tools and scoped memory. Cloud models do not issue direct motor commands.
 
-```bash
-cd innostar-animalroom-sim
-bash scripts/launch.sh dog
-```
+Some ROS package, service and telemetry identifiers retain `svtrobo` for compatibility with the installed robot stack. The application is branded Dengo / Innostar Animal Care.
 
-Ubuntu 22.04 自带 Python 3.10，不能直接用这套锁定依赖。请用已有的 Python 3.12，或先建立独立 Conda 环境 `conda create -n innostar-python python=3.12`、`conda activate innostar-python`，再执行 `PYTHON_BIN=python bash scripts/setup_linux.sh`。详细排错见 [Linux 安装](docs/LINUX.md)。
+## Target platform
 
-## 巡检与界面
+- Linux robot host, Ubuntu 22.04 or compatible; ROS 2 Humble.
+- Python 3.10 and separate virtual environments for the GUI and agent.
+- A working desktop/OpenGL environment for the MuJoCo GUI.
+- The optional bundled-SDK thermal backend targets Linux x86-64.
 
-```bash
-# 指定房间优先，并从该门外开始；仍巡检全部房间
-bash scripts/launch.sh monkey --first-room W322 --start-door D-W322
-# 仅一个犬房，正对机器人视角
-bash scripts/launch.sh dog --first-room 1308 --start-door D-1308 --scope room --viewer-camera front
-# 从启动即录制完整主窗口
-bash scripts/launch.sh monkey --record-ui
-```
+Do not install the GUI or agent dependencies into the ROS system Python. Do not build this project in a Windows/Cursor workspace. Robot-specific CAN topology, encoder zeroes, sensor addresses, camera calibration and lift limits must be reviewed before using this snapshot on another robot.
 
-- Space／P：暂停；R：以界面所选房间和门重新开始；G：跟随／全局／正面视角。
-- M：自动／手动切换；手动模式按住 W/S 前后、A/D 转弯；松开即停止。
-- 手动模式使用升降、pan、tilt 滑条；J 选择机械臂关节，`-`／`=` 调整关节。
-- F9：开始／结束窗口录像；N：夜间；B：RGB 标注开关；F：场景图聚焦。场景图支持拖动、滚轮缩放和自动聚焦。
-- 右栏 RGB、深度、合成红外、Scene Graph；当前任务、房间、笼位和下一节点均保留。
+## Clone the saved version
 
-运行结果只写入被 Git 忽略的 `artifacts/`。原生 MuJoCo Viewer 直接打开 XML 只能物理播放，**不会启动巡检任务**；请用上述 Python 入口。
-
-## 工程划分
-
-| 目录／文件 | 用途 |
-| --- | --- |
-| `sim/` | 共用巡检、定位、导航、门状态机、云台、动物运动、传感器和界面 |
-| `assets/` | 猴房最新 MJCF、语义 JSON、笼位纹理 |
-| `assets/dogroom/` | 犬房对应资源 |
-| `assets/**/environment.xml` | 去除现有机器人的环境，供其他机器人集成 |
-| `robot/` | 当前机器人 MJCF、URDF、网格、参数和可重建脚本 |
-| `config/` | 场景尺寸、巡检参数、原始输入校验信息 |
-| `scripts/` | 安装、启动、场景／Blender 重建和发布工具 |
-| `examples/compose_robot.py` | 外部机器人 MJCF 组合示例 |
-| `tests/` | 资源、导航、门、观测、界面和集成回归测试 |
-
-## Blender 与原始建模输入
-
-为了保持 Git 仓库轻量，**当前两份原生 Blender 工程**及原始 CAD／犬房尺寸图放在同一个私有仓库的 [Release](https://github.com/dualtransparency/innostar-animalroom-sim/releases/latest)，不是旧版本：
+Use a new directory. Do not clone over, reset or replace a workspace that currently controls a robot. The following conventional destination assumes `~/svtrobo_4ws` does not already exist:
 
 ```bash
-gh release download --pattern 'blender-current.zip' --pattern 'source-inputs.zip' --pattern 'SHA256SUMS.txt' --dir release-assets
-# SHA256SUMS 包含所有附件；只下载部分时可逐个核对对应行
-unzip release-assets/blender-current.zip -d .
-blender blender/monkey.blend
-blender blender/dog.blend
-# 只有需要查看原 CAD 时才解压，运行仿真不需要它
-unzip release-assets/source-inputs.zip -d .
+git clone --branch stable/dengo-integrated-2026-12-05 \
+  https://github.com/dualtransparency/innostar-animalroom-sim.git ~/svtrobo_4ws
+cd ~/svtrobo_4ws
+python3 scripts/restore_release_dependencies.py --check
 ```
 
-Blender 4.2+ 可从 `scene.json` 重新生成模型：安装构建依赖 `.venv/bin/python -E -m pip install -r requirements-build.txt -c constraints.txt` 后使用 `make blender-monkey` 或 `make blender-dog`。重建会生成新的衍生模型，不会覆盖 Release 中保存的手工编辑原件。所有 Blender 文件是空间资产；动物连续运动由 MuJoCo 中的程序生成，不是 Blender 时间轴动画。
+The repository is public at https://github.com/dualtransparency/innostar-animalroom-sim. Anyone can read or clone it; the owner and authorized collaborators can push changes. The animal-room source is included at `external/innostar-animalroom-sim` with a verified provenance manifest, pinned to `dualtransparency/innostar-animalroom-sim` commit `10c19679c8c9ff21efa1e45ae65de66c75efb38b`. Do not update it to a moving branch without reviewing adapter compatibility.
 
-## 验证与机器人集成
+The exploded whole-robot models are versioned as ordinary files. The model/source resource set is roughly a few hundred megabytes; no individual release file needs Git LFS. Duplicate CAD archives, generated models, recordings, caches and local virtual environments are excluded.
+
+## Prepare the isolated GUI
+
+With ROS and the host's desktop/OpenGL dependencies already installed:
 
 ```bash
-make doctor
-make test
-make smoke
-.venv/bin/python -E examples/compose_robot.py --scenario dog --robot /path/to/your_robot.xml
+cd ~/svtrobo_4ws
+python3 -m venv .venv-whole-robot
+.venv-whole-robot/bin/python -m pip install \
+  -r simulation/requirements-whole-robot.txt
 ```
 
-[机器人集成说明](docs/INTEGRATION.md) 区分环境导入、关节／传感器映射及真实 ROS／硬件连接。当前控制器是本地 Python 的确定性模块，不依赖 GPT、线上服务或 API 密钥。**任意机器人不能只换 URDF 就获得完整自主巡检能力**；需要适配其底盘、关节、相机和控制接口。尚未得到目标机器人的型号／ROS 版本，因此本仓库验证的是模型组合接口，不是假称已完成真机集成。
+For optional agent planning, install the separately pinned environment:
 
-技术边界和模块介绍见 [架构说明](docs/ARCHITECTURE.md)，迁移验证结果见 [发布验证](docs/VALIDATION.md)。另附 [当前云台概念渲染](docs/GIMBAL_CONCEPT.md)（Release 附件，不是可制造 CAD）。红外是合成表面辐射代理，不是真实体温；深度是理想几何深度，不是 ZED SDK；bbox／骨架为仿真真值投影，不是已训练识别网络。
+```bash
+bash scripts/setup_facility_agent.sh
+bash scripts/setup_facility_agent.sh --check
+```
+
+The default cloud credential file is `~/.config/dengo/openrouter.env`. Create it locally, keep it readable only by its owner (`0600`), and configure `OPENROUTER_API_KEY` there. Credentials and local agent memory are not part of this repository. See [the agent harness guide](docs/facility_agent_harness.md) for policy and model configuration.
+
+## Open simulation only
+
+Close any existing MuJoCo window first; loading two large models simultaneously can exhaust the robot host's memory.
+
+```bash
+cd ~/svtrobo_4ws
+bash scripts/start_digital_twin.sh \
+  --simulation-only --scenario lab --windowed
+```
+
+This command opens the UI without constructing a physical execution client. It does not restart robot services or run a motion plan. The `dog` and `monkey` scenarios use the bundled, hash-verified animal-room snapshot; no recursive submodule clone is needed.
+
+In Plan, use **Execution environment & starting alignment** to inspect the laboratory dimensions, shelf side and doorway reference. Build a workflow, rehearse its strategy, then use **Preview** or **Run simulation**. The default lab workflow visits upper/lower shelf checkpoints at two positions and returns, covering approximately 9 m in 27 operations within the configured 3 × 8 m template.
+
+The template dimensions are assumptions until measured. A physical starting alignment uses the robot base centre and body forward direction, not an individual wheel angle. It establishes a rigid initial correspondence; wheel odometry can still drift. **Real animal room** remains preparation-only in this snapshot.
+
+## Build packages on the Linux robot host
+
+Building does not deploy systemd units or start a controller. Review the deployment and calibration documentation before any attended physical test.
+
+```bash
+cd ~/svtrobo_4ws
+source /opt/ros/humble/setup.bash
+colcon build --packages-select svtrobo_swerve
+source install/setup.bash
+
+# Software review: open only the isolated simulation interface.
+bash scripts/start_digital_twin.sh \
+  --simulation-only --scenario lab --windowed
+```
+
+The Tiny-1C helper is optional. The release retains its source, headers and provenance but omits the local vendor SDK binary. To retrieve the exact pinned Linux SDK dependency after reviewing its provenance and applicable terms:
+
+```bash
+cd ~/svtrobo_4ws
+python3 scripts/restore_release_dependencies.py --fetch-tiny1c-sdk
+python3 scripts/restore_release_dependencies.py --check
+```
+
+The restore script verifies the pinned file hash. This does not establish an independent vendor-binary redistribution license. If the SDK or libusb development dependency is unavailable, CMake skips the optional thermal capture target without blocking the chassis build.
+
+The exported legacy LinkerHand `setting.yaml` has an empty `PASSWORD` field. It does not contain the host's sudo password. The legacy SDK's CAN setup is separate from the current host's CAN naming and startup configuration; do not use it to automatically reconfigure the running robot.
+
+## Validation and documentation
+
+The saved laboratory preview completed, including simulated pedestrian pause/resume. The loaded MuJoCo model passed a 189-pose static geometry screening with no collision candidates. New task runner, adapter, UI and related regression tests passed using fake physical feedback. No physical movement or control-service reload was performed for that laboratory software update.
+
+Run the main offline checks without a second native MuJoCo model:
+
+```bash
+cd ~/svtrobo_4ws
+QT_QPA_PLATFORM=offscreen OPENBLAS_NUM_THREADS=1 \
+  .venv-whole-robot/bin/python -m unittest discover \
+  -s src/svtrobo_swerve/test -p 'test_facility_execution*.py'
+/usr/bin/python3 -m unittest discover \
+  -s src/svtrobo_swerve/test -p 'test_motion_environment.py'
+```
+
+- [Stable snapshot notes](docs/stable_release_20261205.md)
+- [Laboratory execution and starting alignment SOP](docs/laboratory_execution_sop.md)
+- [Digital twin quickstart](docs/digital_twin_quickstart.txt)
+- [Agent harness architecture](docs/facility_agent_harness.md)
+- [CAN interface mapping](docs/can_interface_mapping.md)
+- [Chassis startup](docs/base_autostart.md)
+- [Peripheral telemetry](docs/peripheral_telemetry.md)
+- [Tiny-1C integration](docs/tiny1c_integration.md)
+- [Laboratory development handoff](docs/resume_20261205_laboratory.txt)
+- [Original supplier chassis README](docs/vendor_chassis_README.md)
+
+Third-party notices, font licenses, SDK provenance and model-source records remain with their corresponding assets. Raw logs, local recordings, API credentials, machine-generated deployment files and inactive driver build products are not published as source.

@@ -1,0 +1,41 @@
+2026-11-29 Dengo 界面重设计完成记录
+
+关机后续：当天最后状态以 docs/resume_20261129_shutdown.txt 为准；本文件下文的 active 状态为停止采集前的记录。
+
+用户要求：机器人对外名称改为 Dengo；先提取 dengo.com 设计语言，再全面重设计 MuJoCo 控制台和全屏展示；允许英文，加入图片和图标。
+
+已完成并在真实桌面加载：
+- 应用、窗口、菜单与自启动入口名称统一为 Dengo Robot Studio。
+- 参考官网的奶油色 #FEF7E9 / #FFFEF4、墨色文字、红色 #CA0000、Work Sans、手写标识、留白和自然元素。
+- 工作台更新 Plan / Observe / Actions 导航、执行工具栏、路线卡片、关节数据、模型和里程图；全屏更新四角数据卡及中心机器人主视觉。
+- 单目校正 RGB 与深度并排，下方热像及温度；三路各自显示状态，保持原始科学配色和宽高比。
+- 加入本地字体、SVG 应用图标、线性功能图标、原创植物线稿。字体离线可用。
+- 内置界面文案英文；用户自建路线名称原样保留，未重命名用户数据。
+- 无计划时显示 No task selected / Choose a plan in Studio；选择/预览不再被全屏卡片误写成执行授权。
+
+关键文件：
+scripts/dengo_theme.py：共享主题、字体、标识和图标；MuJoCo 背景与地板仅改渲染颜色。
+scripts/dengo_ui_text.py：展示层英文映射，保留协议字段、计划 ID 与用户标题。
+scripts/twin_dashboard.py：控制工作台。
+scripts/twin_display_mode.py / twin_display_state.py：全屏及只读展示状态。
+scripts/digital_twin_viewer.py：载入共享场景主题和 Dengo 窗口名。
+assets/dengo/：标识、原创插画、静态字体、许可证、来源与 SHA256。
+deploy/desktop/svtrobo-twin.desktop.in / deploy/user-systemd/svtrobo-twin-viewer.service.in：对外名称与图标。
+
+部署：已更新 ~/.config/autostart/svtrobo-twin.desktop、用户 viewer unit，以及 ~/.local/share/applications/dengo-robot-studio.desktop；已 daemon-reload 并重启 viewer。最终停留在新版 F11 全屏。F11 或 Open Studio 返回工作台。没有新增重复自启动。
+底层 svtrobo 包名、服务名、IPC 路径、路由库路径保留兼容，控制逻辑和物理模型参数未改。
+
+验证：工作台原有逻辑 39 项、英文展示 3 项、全屏/热像展示 25 项、viewer 17 项测试通过；Qt 离线触屏交互和 1024x600 布局检查通过。真实 1920x1080 桌面核对工作台、动作库、观察页及全屏；未触发任何运动、Preview 或 Execute。
+真实截图：log/dengo_redesign/workbench_live.png、actions_live.png、observe_live.png、fullscreen_live.png。
+设计提取与来源：log/dengo_redesign/reference/design_audit.md、design_tokens.json、home_screenshot.png；assets/dengo/SOURCES.md。
+
+最后状态（22:20 附近）：viewer、ZED CPU depth、thermal 服务 active。14 个臂关节有反馈、使能数 0；RGB/深度约 5 fps、热像约 25 fps。base.service 仍是之前 USB 断连留下的 failed，social.service inactive，当前无里程反馈、执行接口未连接。这不是本次 UI 操作新产生的故障；本轮未恢复底盘/机械臂/手柄，不要把界面在线解释成运动服务在线。两份运动状态此前均 aborted / request_id null / stop_confirmed true。
+
+接续：若用户下一步要求恢复运动，先重新核对 CAN、USB 与 F710 实时输入；勿沿用旧快照直接启动。云台暂缓、Tiny-1C 与 ZED 深度的详情见 docs/resume_20261129_thermal.txt 和 docs/peripheral_telemetry.md。
+
+后续板端部署（当前主机已加载，不必重复）：
+cd ~/svtrobo_4ws
+source /opt/ros/humble/setup.bash
+colcon build --packages-select svtrobo_swerve
+source install/setup.bash
+systemctl --user restart svtrobo-twin-viewer.service

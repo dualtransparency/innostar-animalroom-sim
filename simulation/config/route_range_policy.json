@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "kind": "route_range_policy",
+  "missing_range_policy": "skip_invalid",
+  "recorded_on": "2026-11-02",
+  "note": "用户要求测距继续采集：缺失、无效、过期样本跳过，不因此阻断路线；有效新样本保留连续5次小于20cm停车。该策略不提供完整环境避障。"
+}

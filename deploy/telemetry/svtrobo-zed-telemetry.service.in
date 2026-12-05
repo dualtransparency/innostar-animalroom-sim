@@ -1,0 +1,24 @@
+[Unit]
+Description=ZED 2i raw stereo image acquisition through UVC
+After=systemd-udev-trigger.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=@USER@
+Group=@GROUP@
+SupplementaryGroups=video
+WorkingDirectory=@WORKSPACE@
+Environment=HOME=@HOME@
+RuntimeDirectory=svtrobo-telemetry
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+ExecStart=/bin/bash --noprofile --norc @WORKSPACE@/scripts/start_sensor_telemetry.sh zed_uvc
+KillSignal=SIGINT
+TimeoutStopSec=5
+Restart=on-failure
+RestartSec=5
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

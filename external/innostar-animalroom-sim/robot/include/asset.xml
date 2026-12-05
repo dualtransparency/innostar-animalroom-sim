@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco>
+  <asset>
+    <material name="black" rgba=".93 .94 .93 1" />
+    <mesh file="../vendor/aloha/assets/vx300s_1_base.stl" scale="0.001 0.001 0.001" />
+    <mesh file="../vendor/aloha/assets/vx300s_2_shoulder.stl" scale="0.001 0.001 0.001" />
+    <mesh file="../vendor/aloha/assets/vx300s_3_upper_arm.stl" scale="0.001 0.001 0.001" />
+    <mesh file="../vendor/aloha/assets/vx300s_4_upper_forearm.stl" scale="0.001 0.001 0.001" />
+    <mesh file="../vendor/aloha/assets/vx300s_5_lower_forearm.stl" scale="0.001 0.001 0.001" />
+    <mesh file="../vendor/aloha/assets/vx300s_6_wrist.stl" scale="0.001 0.001 0.001" />
+    <mesh file="../vendor/aloha/assets/vx300s_7_gripper_prop.stl" />
+    <mesh file="../vendor/aloha/assets/vx300s_7_gripper_bar.stl" />
+    <mesh file="../vendor/aloha/assets/vx300s_7_gripper_wrist_mount.stl" />
+    <mesh file="../vendor/aloha/assets/vx300s_8_custom_finger_left.stl" />
+    <mesh file="../vendor/aloha/assets/vx300s_8_custom_finger_right.stl" />
+    <mesh file="../vendor/aloha/assets/d405_solid.stl" />
+  </asset>
+</mujoco>

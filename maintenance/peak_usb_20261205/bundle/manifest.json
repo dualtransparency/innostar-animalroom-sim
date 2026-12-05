@@ -1,0 +1,15 @@
+{
+  "kernel_release": "6.8.0-149-generic",
+  "ubuntu_source_version": "6.8.0-149.149~22.04.1",
+  "stock_sha256": "371c900be2c85ffb1fea23f3d371d59a759de99dcdb80fd764fcfa850721a66e",
+  "stock_srcversion": "63D6FC7BB14A7436209EBE5",
+  "patched_sha256": "871298e73ab8a764a1d5926e9bb5aba255229f3d01b754134b77c18e1f1c4fba",
+  "patched_srcversion": "F74F6EA19A9D2E2F3784EE9",
+  "vermagic": "6.8.0-149-generic SMP preempt mod_unload modversions",
+  "module_name": "peak_usb",
+  "logging_only": true,
+  "core_log_burst": 2,
+  "core_log_interval_s": 5,
+  "runtime_installed": false,
+  "runtime_tested": false
+}

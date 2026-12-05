@@ -1,0 +1,9 @@
+[Unit]
+Description=SVT chassis CAN interfaces (can2/can3 only)
+After=systemd-udev-trigger.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 @WORKSPACE@/scripts/configure_base_can.py
+RemainAfterExit=yes
+TimeoutStartSec=45

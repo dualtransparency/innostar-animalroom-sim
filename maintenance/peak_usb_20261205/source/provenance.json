@@ -1,0 +1,26 @@
+{
+  "ubuntu_source": "linux-hwe-6.8",
+  "version": "6.8.0-149.149~22.04.1",
+  "source_descriptor_urls": [
+    "https://archive.ubuntu.com/ubuntu/pool/main/l/linux-hwe-6.8/linux-hwe-6.8_6.8.0-149.149~22.04.1.dsc",
+    "https://mirrors.ustc.edu.cn/ubuntu/pool/main/l/linux-hwe-6.8/linux-hwe-6.8_6.8.0-149.149~22.04.1.dsc"
+  ],
+  "dsc_sha256": "0bc9d3ada249617c8dc91ad708c5bddaeeb47766da09907557f76f9779b82017",
+  "dsc_signature_cryptographically_valid": true,
+  "signer_fingerprint": "726221222C0F68DFF21B8EC78A986318F1D44369",
+  "signer_web_of_trust": "undefined; key fetched from Ubuntu keyserver, independent source provenance via official HTTPS and baseline module srcversion",
+  "toolchain": "gcc12.3.0-1ubuntu1~22.04.3 extracted locally, no host install",
+  "kernel_headers": "/usr/src/linux-headers-6.8.0-149-generic",
+  "baseline_driver_files_sha256": {
+    "pcan_usb_fd.c": "24a4372a95988ad301246061334bdc04954c0da4b5d2bc992b3b17d8dcb77054",
+    "pcan_usb_pro.h": "d45377068af4b1b9f9f16dfec34bde0ddbec2707de2f3346e95ba9eeccd9222a",
+    "pcan_usb_pro.c": "bf4278c219877f2a198333fcea5f36c38f0cc5c12b117f1e99d34dc830b8b2d0",
+    "pcan_usb_core.h": "4b58b809388d5c5f1d9342854d108b3c84a06799e9d634cf153fb6f93c17cbfd",
+    "pcan_usb_core.c": "22ab63d86781967b89a76940378aa249927b43c62f3357a9c54ae65ec2e12e33",
+    "pcan_usb.c": "ffdb8446e8a7c7d5cc0d33055111e14905423455b37887ee61bfc58072d80c18",
+    "Makefile": "9b91755ed2f7b616dac5876fc045de73cca9b03e0a4f65cd39e37fcb73e93dc7"
+  },
+  "upstream_reference": "https://lists.openwall.net/linux-kernel/2026/11/26/1054",
+  "patch_sha256": "169b595e38b4468a1155b2c03ecd09874d5e5e072585f81a979a15cd3fcd3f01",
+  "runtime_activation": false
+}

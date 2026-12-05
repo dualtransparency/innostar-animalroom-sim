@@ -1,0 +1,83 @@
+2026-10-19 关机前交接（本文件优先于 10 月 15–17 日的历史运行状态）
+
+2026-10-20 已继续工作：最新状态请先读 docs/resume_20261020.txt。本文件以下保留为昨日历史，不代表当前服务已停止。
+
+一、用户意图与本次结束状态
+用户说“今天先到这里，我要关机了，请保存”。已保存工作并停止服务，未发主机关机命令，由用户正常关机。不要因读取本交接而重新启动或自动试跑机器人。
+停机证据：log/shutdown_20261019_195901/，最终状态见 shutdown_status.json。
+已先退出 social，再停止 base：新鲜只读反馈确认双臂 14 关节 status_nibble=0；两轮毂驱动三轮查询 controlword=0、fault=0、四轮速度及电流全部为 0。
+转舵驱动正常退出并发送失能；没有另行取得转舵失能状态回读，不将其写成已独立验证。
+O6 手的停止语义是冻结当前位置，不能声称手电机已硬件失能。当前无手部动作程序。
+八项运动/采集服务的进程均已结束，开机 enabled 配置保留，没有添加额外维护锁，也没有更改 CAN 网络配置。
+wheel-odometry 服务停止时 rclpy 重复 shutdown，退出码 1、MainPID=0、Result=exit-code；保留原始日志，待下一次维护修复退出清理的幂等性。不是仍在运行，也不是新硬件故障。不要为清除状态而重启运动服务。
+
+二、恢复原则与现有操作
+F710：背面 D，MODE 灯灭；A 单击开启遥控，B 停止/取消，摇杆日常遥控保留。
+十字键：上邀请跟随/前进 0.30 m，下礼让/后退 0.25 m，左侧引导/左移 0.25 m，右侧意图/右移 0.25 m；含双臂/O6 表达。动作由新按键触发，禁止开机回放历史请求。
+用户已确认此前四方向组合、双臂和双手可见动作正常；今天换成距离闭环之后只实测了“上”，不要宣称其余三方向已验证新版。
+正常动作间采用双臂常驻保持提高效率；B 或停止服务退出并失能。旧文档“额外维护锁”已撤销，不恢复。
+开机先检查新 boot_id、服务、CAN、F710 实时中位和新鲜反馈；不能以本文件或旧 /run 快照判断新一轮实机状态。
+保留 enabled：svtrobo-base、svtrobo-social、svtrobo-upper-body-telemetry、svtrobo-distance-telemetry、svtrobo-zed-telemetry、svtrobo-wheel-odometry、svtrobo-zed-imu、svtrobo-wheel-imu-odometry（均 .service）。
+
+三、今天距离控制的改动与验证
+核心 scripts/social_distance_control.py；集成 scripts/social_motion_coordinator.py；离线模型 scripts/simulate_distance_control.py。
+目标按初始车身方向投影真实轮反馈积分，避免按指令时间认定已走到。wheel_odometry 的实际轮速/转舵编码器是控制反馈；IMU 融合暂未用于控制。
+绑定反馈 boot/session/calibration/config/gap，采样与发布时间均需新鲜（<=0.15 s）。低速命令绕开驱动死区和整 RPM 量化，使用 (N+0.1)*0.647/60 m/s、N>=2。
+加速度包络 0.06 m/s²；峰速不高于旧上行 0.1125 m/s、其余 0.10417 m/s。接近目标约 2–3 mm 时锁定零速，不反向修正/反复起步；稳定低速 0.5 s、距离误差 <=5 mm 后到达。
+持续监测横偏 3 cm、偏航 0.08 rad、反向/超调 1.5 cm、源中断和动作超时；距离与手臂/手均结束才完成。B、控制权、手动抢占和独立 CAN 监视保留。
+未改变普通摇杆、C++ 驱动、轮参数或手臂/手动作轮廓。纯轮里程 translation_scale=1.0、distance_calibrated=false，未按地面实测拟合。
+验证 207 项通过（117 既有控制、81 协调/核心、9 独立模型）；四方向及 9 组延迟/惯性离线验证完成，模型误差约 -1.205 至 +1.351 mm，不是实机保证。
+部署/仿真证据 log/distance_control_20261019_185633/，含 simulation.json、implementation_status.json、部署前后状态和被动目标记录。19:01 只重启 social 完成部署，没有自动发动作。
+旧定时 30 cm 指令的轮反馈约 26.8 cm：CAN 实际目标积分约 27.10 cm，驱动 0.02 m/s 死区与整数 RPM 截断解释约 91.46% 的指令/轮反馈差额，不能将全部差距归因于地面摩擦。
+旧试验汇总 log/wheel_imu_odometry/forward_comparison_20261019.json。
+
+四、首轮闭环实测与地面横线结果（明天重点）
+请求 32f1b69d-0a46-4948-8a67-1807d0e5ab46，19:07，由操作者手柄触发，完成且停稳，无采样缺口。
+三套记录目录：log/{social_motion,wheel_odometry,wheel_imu_odometry}/20261019_190730_up_32f1b69d/。
+轮反馈：dx=0.3006111433 m，dy=-0.0003071547 m，yaw=-0.063871°。
+互补融合：dx≈0.3006858621 m，dy≈-0.005135912 m，yaw≈-0.980°。
+独立陀螺积分：yaw≈-2.438°；5253 个原始 400 Hz 样本有效、无 gap。
+用户沿底盘前、后边缘各画长横线，移动后再画，在固定原前进方向测间距：中央约 30 cm、机器人右侧 28.8 cm、左侧 31.5 cm；左右取点相隔约 60 cm。前后边缘表现一致。
+地面几何角度 = -atan((0.315-0.288)/0.60) ≈ -2.57657°，即顺时针约 2.58°；与独立陀螺相差约 0.139°。宽度/画线测量误差未量化。
+两侧间距平均 30.15 cm 是中点线间距，横移未知时不等于精确车身中心位移；本次没有可靠横移真值。
+四轮 CAN 目标左右相同，轮累计各约 30.046–30.072 cm，左右均值差约 0.183 mm（轮基线 350 mm，不能直接与地面 600 mm 基线比较）。编码器相对零位约 ±0.122°，不证明物理车轮已经正向。
+主要待查是偏航：轮模型低估实测偏航；当前互补 tau=5 s 又拉回轮模型，停车后融合角回升约 0.554°而陀螺仅 -0.027°，不能解释为机器人真的转回。
+用户确认之前零位是肉眼“差不多向前”。先建立机械基准、精确重标转舵零位，再比较地面线/纯轮/纯陀螺/融合，随后决定是否改融合及增加航向闭环。当前尚未重标或添加 IMU 航向补偿。
+不要把 2.58°直接加到每个轮子零位，也不能据此断言只有零位、摩擦或某个电机故障。
+明细：wheel 目录 operator_line_observation_provisional.json、line_geometry_comparison.json、analysis_left_right_floor_marks.json；fusion 目录 yaw_crosscheck.json。
+更早的前后铅垂点 34.5 cm 基线、24.5/27 cm 位移只是模长，仍是待定资料，不能据此拟合精确横移/偏航。
+
+五、激光切割定位板（文件已生成，可直接交付）
+文件夹 fabrication/steering_zero_jig_600x200/；交付包 fabrication/steering_zero_jig_600x200.zip。
+用户实测确认：外框 600×200 mm，轮宽 50 mm，两槽中心距 350 mm。
+两开口 U 槽：宽 51 mm、深 150 mm、剩余连接桥 50 mm；槽中心 x=125/475 mm；左槽 x=99.5..150.5，右槽 x=449.5..500.5；y=50..200，向 y=200 开口。
+CUT_600x200_slot51_pitch350.svg/.dxf 是纯切割单闭合轮廓；OPTIONAL_CUT_AND_MARK 同名 SVG/DXF 添加可选标线。
+红色 CUT 切割，蓝色 MARK 仅刻线/标记；不能把蓝线也贯穿切割。SVG 已指定 mm 尺寸；DXF R2010 的 INSUNITS=4（mm）；导入保持 1:1。
+附 preview.png、cutting_notes.txt、dimensions.json、validation.json、sha256.json，已检查闭合、不自交、无重复 CUT 边及 ZIP 一致性。
+材料/厚度尚未指定，未预设激光功率速度或割缝补偿；先试配。轮直径未实测，模型 206 mm 不是测量值；开口允许轮子伸出，不要求轮轴位于槽深中点。
+名义 1 mm 总间隙在有效导向长度 150 mm 时约 0.38°游隙；有效接触长度、软胎、纸板刚度都会影响精度。定位板仍需独立车体基准，不能仅卡两轮就认为找到了车身前向。
+不用于承重，不垫在轮下，不以通电驱动顶住板。安装前停止控制并确认失能，启用前拆除。
+临时生成器 /tmp/svtrobo_make_alignment_jig.py 已另存停机快照；临时依赖只装在 /tmp/svtrobo-laser-export-deps，未改系统依赖。交付 SVG/DXF 不需要这些依赖。
+
+六、传感器、映射及限制
+机器人自身左臂 can0/O6 0x28，右臂 can1/O6 0x27；CAN FD 1M/5M。右臂 J2 断线问题已修复，不重复旧诊断。
+can2 转舵，can3 轮毂，classic 1M。前驱动 CH1=FR、CH2=FL；后驱动 CH1=RL、CH2=RR。
+轮里程 scripts/wheel_odometry*.py，config/wheel_odometry.json 和 params.yaml；轮周长 0.647 m、几何 ±0.175 m，未地面拟合。物理 FL/FR/RL/RR 轮速符号为前CH2/10、-前CH1/10、-后CH1/10、-后CH2/10。
+输出 /run/svtrobo-telemetry/wheel_odometry.json，ROS /wheel/odometry 和 /svtrobo/odometry/status；不发 TF。只接收 CAN，不用命令当运动反馈，丢数据不盲目外推。
+ZED 2i 序列号 37220230，本日 USB 5000 Mbps；HID 2b03:f881，/dev/hidraw3 只是本次路径，重启不可硬编码。
+scripts/zed_imu_telemetry.py 读取原始约 400 Hz IMU，JSON 20 Hz；启动静止约 20 s 且轮速/动作/指令均静止时校正偏置后冻结。重启需重新校准和建立局部原点。
+IMU 按静止加速度确定的向上轴投影角速度；安装外参/符号尚非全面标定，单次地面结果支持当前偏航方向和量级；不进行加速度双积分，动态倾斜问题仍待研究。
+scripts/wheel_imu_odometry.py/core 为独立观察器，轮平移+陀螺角速度互补，tau=5 s；输出 wheel_imu_odometry.json、ROS /wheel_imu/odometry 与 /svtrobo/odometry/fusion_status，无 TF、无全局定位，未接入执行闭环。
+相机 UVC 双目约 15 fps；未有 NVIDIA/CUDA/ZED SDK 深度/视觉定位。IMU 数据不是 SDK 世界定位。
+RainbowLink 四传感器旧映射 0x51/52/53/54 对应前/右/后/左，115200 8N1、by-id usb-wch.cn_USB_Quad_Serial_0123456789-if00；物理方向及部分有效读数仍待确认，不作为可靠避障屏障。
+完整 URDF 在 URDF/mobile_robot_original；整机映射、O6/法兰精确零位、MuJoCo 门控双向孪生及 MoveIt/臂章集成仍待后续。已验证手臂动作不等于全部关节精密标定。
+最新动作肘部指令约 25°、实际约 22.1/22.2°、返回误差 <=0.44°，tracking_accepted_2deg=false 必须保留，不能以肉眼正常覆盖数值未达标。
+
+七、下次建议顺序
+1. 读取本文件与 shutdown_status.json；仅用新鲜实机数据确认开机状态，核对里程退出报错并做最小清理修复。
+2. 依据切割说明制作/试配定位板，确认刚性车体参考、轮槽间隙和有效导向长度。
+3. 用户在场，停止相应控制并确认失能后使用机械基准重标转舵零位，备份参数，移走定位板，再核对加载配置。
+4. 重复 30 cm 前进，同步地面横线、轮里程、原始 IMU、融合记录。优先解释偏航，不提前通过调参“消掉”尚未定位的误差。
+5. 再验证新版距离闭环的后/左/右，随后评估航向融合/闭环及更长距离。不要在无人时自动执行。
+
+详细接口与本日分析另见 docs/peripheral_telemetry.md。原始日志与代码保存在本地，不做未经请求的 Git 提交或上传。

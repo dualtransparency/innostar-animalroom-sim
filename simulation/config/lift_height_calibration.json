@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "lift_height_calibration",
+  "calibration_id": "lower-reference-20261102-38-03",
+  "encoder_reference": {
+    "mode": "boot_bound",
+    "boot_id": "60a7067e-8a5d-448a-b7b7-1041f0bf1ebe"
+  },
+  "travel_limit_m": 0.26,
+  "soft_margin_m": 0.01,
+  "physical_verified": false,
+  "points": [
+    {
+      "motor_turns": 38.03,
+      "height_m": 0.0,
+      "source": "用户手柄降低后确认物理最低位，未由agent执行回零或撞限位",
+      "evidence_path": "log/route_upgrade_20261102/lift_reference.json"
+    }
+  ]
+}

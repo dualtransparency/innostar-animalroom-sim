@@ -1,0 +1,78 @@
+{
+  "captured_unix_s": 1796443926.8349514,
+  "read_only": true,
+  "kernel": "6.8.0-149-generic",
+  "loaded_srcversion": "63D6FC7BB14A7436209EBE5",
+  "next_boot_module": "/lib/modules/6.8.0-149-generic/kernel/drivers/net/can/usb/peak_usb/peak_usb.ko",
+  "journal_disk_usage": "Archived and active journals take up 536.0M in the file system.",
+  "journal_sample": {
+    "rows": 10000,
+    "span_s": 0.23407292366027832,
+    "counts": {
+      "hex_rows": 9850,
+      "dump_headers": 150
+    },
+    "sample_rows_per_s": 42721.72895363796,
+    "command_returncode": 0
+  },
+  "interfaces": [
+    {
+      "name": "can0",
+      "device_path": "/sys/devices/pci0000:00/0000:00:14.0/usb1/1-4/1-4.4/1-4.4.1/1-4.4.1:1.0",
+      "driver": "/sys/bus/usb/drivers/peak_usb",
+      "operstate": "up",
+      "statistics": {
+        "rx_packets": "3434164",
+        "tx_packets": "3434164",
+        "rx_errors": "0",
+        "tx_errors": "0",
+        "rx_dropped": "0"
+      }
+    },
+    {
+      "name": "can1",
+      "device_path": "/sys/devices/pci0000:00/0000:00:14.0/usb1/1-4/1-4.4/1-4.4.1/1-4.4.1:1.0",
+      "driver": "/sys/bus/usb/drivers/peak_usb",
+      "operstate": "up",
+      "statistics": {
+        "rx_packets": "3434164",
+        "tx_packets": "3434164",
+        "rx_errors": "0",
+        "tx_errors": "0",
+        "rx_dropped": "0"
+      }
+    },
+    {
+      "name": "can2",
+      "device_path": "/sys/devices/pci0000:00/0000:00:14.0/usb1/1-4/1-4.4/1-4.4.2/1-4.4.2:1.0",
+      "driver": "/sys/bus/usb/drivers/peak_usb",
+      "operstate": "up",
+      "statistics": {
+        "rx_packets": "87012",
+        "tx_packets": "87012",
+        "rx_errors": "0",
+        "tx_errors": "0",
+        "rx_dropped": "0"
+      }
+    },
+    {
+      "name": "can3",
+      "device_path": "/sys/devices/pci0000:00/0000:00:14.0/usb1/1-4/1-4.4/1-4.4.2/1-4.4.2:1.0",
+      "driver": "/sys/bus/usb/drivers/peak_usb",
+      "operstate": "up",
+      "statistics": {
+        "rx_packets": "58200",
+        "tx_packets": "58200",
+        "rx_errors": "0",
+        "tx_errors": "0",
+        "rx_dropped": "0"
+      }
+    }
+  ],
+  "raw_payloads_saved": false,
+  "notes": [
+    "The bounded tail is not a steady-state rate measurement.",
+    "Interface RX errors alone do not establish USB decoding health.",
+    "A logging-only fix does not repair the underlying decode failure."
+  ]
+}

@@ -1,0 +1,65 @@
+Independent review — peak_usb receive-dump source patch, 2026-12-05
+
+Reviewed patch:
+maintenance/peak_usb_20261205/source/peak_usb-log-ratelimit.patch
+SHA256:169b595e38b4468a1155b2c03ecd09874d5e5e072585f81a979a15cd3fcd3f01
+Reviewed candidate:
+maintenance/peak_usb_20261205/build/patched/peak_usb.ko
+SHA256:871298e73ab8a764a1d5926e9bb5aba255229f3d01b754134b77c18e1f1c4fba
+
+RESULT: No blocking source-scope or ABI issue identified. This is an offline
+review, not an on-hardware activation or runtime validation.
+
+Scope and semantics
+1. The patch changes four C files only. USB IDs, interface registration, CAN
+   bit timing, commands, payload parsing, buffer ownership, channel mapping,
+   device state and the receive URB re-submission sequence are unchanged.
+2. Decoder error print sites are guarded by net_ratelimit(). Their original
+   error assignments, return values, breaks and pointer advances are unchanged.
+3. Removed FD/Pro fail labels contained only the duplicate dump followed by
+   return err. Replacing goto fail with return err therefore retains the same
+   decoder result without skipping any cleanup or transport action.
+4. The core callback still calls the decoder exactly in its previous guarded
+   path. Only its diagnostic block is gated by a dedicated rate-limit state.
+   It continues through the unchanged resubmit_urb block whether diagnostics
+   are emitted or suppressed.
+5. The remaining receive dump uses urb->actual_length instead of the allocated
+   transfer buffer length. Existing actual_length>0 guard remains. This stops
+   printing unused tail storage; the patch does not modify received bytes.
+6. Rebuilding the complete core also fixes the compiler-inlined copy that a
+   pcan_dump_mem-only livepatch would leave untouched.
+
+Rate and diagnostic bounds
+- Dedicated static DEFINE_RATELIMIT_STATE uses a positive5*HZ interval and a
+  burst of2. The kernel ratelimit primitive is appropriate for callback/atomic
+  contexts and supplies its usual suppressed-callback summary.
+- At most two core diagnostic groups are allowed per limiter interval; this is
+  a burst limiter, not a promise of evenly spaced output. The budget is shared
+  by all devices using this peak_usb module, not per CAN interface.
+- Each allowed group contains one netdev error summary, one dump heading and
+  ceil(actual_length/16) hex rows. For observed20–40-byte transfers that is at
+  most ten lines for two40-byte groups per interval, plus a possible suppressed
+  summary. At actual_length2048, the core bound is260 lines/interval, plus the
+  possible summary. Separate decoder net_ratelimit messages have their own
+  shared networking budget (current sysctl burst10/interval5 seconds).
+- netdev name identifies the callback's receiving adapter context, which can
+  be its primary channel. It should not be described as proof of the malformed
+  packet's inner channel ID. errno/actual_length improve diagnosis of silent
+  decode failures without allowing raw dump traffic to grow unbounded.
+
+Binary checks
+- Rebuilt baseline srcversion matches the installed module:
+  63D6FC7BB14A7436209EBE5.
+- Candidate srcversion:F74F6EA19A9D2E2F3784EE9.
+- vermagic, USB aliases and module dependency list match the rebuilt baseline.
+- Only added undefined/export dependency is ___ratelimit; no existing external
+  symbol was removed. candidate_review.json records these checks and hashes.
+
+Limits
+- This mitigates the observed receive-decoder logging flood, not its underlying
+  USB/firmware/resource fault. Repeated errors remain errors.
+- The separate Pro command-response 'rcvd rsp msg' diagnostic is intentionally
+  unchanged; it is not the observed 'received msg'/'received usb message' flood.
+- No claim is made that every possible driver log source is now rate-limited.
+- The candidate was not installed or loaded. No driver, CAN, USB, robot service,
+  sysfs control or physical robot state was modified by this review.

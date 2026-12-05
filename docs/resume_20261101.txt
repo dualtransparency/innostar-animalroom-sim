@@ -1,0 +1,280 @@
+2026-11-01 22:07 关机交接（本段为最新状态）
+用户确认右手招呼复测“测试没问题”，随后准备关机。
+- 真机复测：log/motion_plans/20261101_220227_f89b229b/result.json；completed=true、stop_confirmed=true、F710终态ACK=true；双手完成、14臂关节失能、底盘位移0。用户已确认正常。
+- 精度备注：右肘计划峰值25°、实测最大21.529°，tracking_accepted_2deg=false；动作可执行/返回与停车验证通过，不等于2°峰值精度合格。下次若优化幅度应研究跟踪/力矩，不直接放宽护栏。原地招呼成功不能替代所有新路线真机验证。
+- 关机记录 log/shutdown_20261101_220504/：successful_motion_summary.json、shutdown_status.json、状态快照和base_stop_journal.txt。
+- 已停止GUI、social/base以及7项采集/里程服务；base/social MainPID=ControlPID=0，保留enabled。轮毂停机结果两个node均controlword=0、fault=0、速度/电流0。停机前14臂反馈status=0。
+- 未发送Ubuntu poweroff，由用户正常关机；CAN静态接口服务仍active/exited，不代表有运动进程。
+- 新增持久GUI单元 ~/.config/systemd/user/svtrobo-twin-viewer.service，启动仅start_digital_twin.sh，不带测试计划/执行参数；PartOf graphical-session.target；最终KillSignal=SIGTERM。
+- 桌面自动启动 ~/.config/autostart/svtrobo-twin.desktop -> scripts/start_twin_desktop.sh，从实际桌面导入图形环境并systemctl --user start；GDM已有openarm自动登录。不是system用户服务，不需要linger。
+- 新deploy模板在deploy/user-systemd/（不要放入deploy/systemd/，其installer会全量安装成系统服务）与deploy/desktop/。
+- 已实测永久用户服务启动成功（Transient=no），重复调用desktop入口PID不变；脚本追加运行目录flock防手动重复窗口。新GUI以默认未执行状态打开。
+- 初次用户服务使用SIGINT时Qt退出超时被kill；已改为此前临时GUI有效的SIGTERM，记录保留，failed状态已清除。
+- 底盘/手柄及social维持开机enabled。下次开机后F710 D模式、MODE灭、松开；按A解锁手柄即可，无额外Codex锁。GUI动作仍需主动预览+执行，旧请求不会重放。
+- 停止ZED图像服务时抛OSError(frame acquisition failed)并exit1，MainPID已0，enabled保留；这是停止期间退出问题，本次未改相机代码，下次可完善正常停止分支。base shutdown仍有旧launch重复SIGINT traceback，但ExecStopPost确认轮毂停止失能，服务Result=success。
+
+2026-11-01 21:08 MuJoCo点击真机20cm链路已验证；用户要求继续扩展全部已有计划
+
+用户从手柄切换为MuJoCo窗口执行；固定20cm GUI执行已真实成功，用户反馈“真机前进并停车，窗口也同步”。
+证据 log/gui_base_trial_20261101/successful_trial_summary.json 和 runtime/20261101_210149_217407/。
+轮反馈forward=0.199502399m，path=0.200203062m，lateral=-0.000683459m，yaw=-0.073046度，运行tick跨度=7.940470s。
+completed/stop_confirmed/f710_terminal_ack均true，error=null；臂手写入0。轮里程未地面标定，不能把0.5mm目标差当实际定位精度。
+
+新增GUI专用四文件svtrobo-ui-trial-{request,heartbeat,input,state}.json；GUI仅写意图和心跳，F710新增GuiTrialGate独立仲裁并仍是唯一/svtrobot_cmd发布者（现场publisher count=1）。
+无需A，UI显式单次许可；B/人工输入/断连/GUI心跳丢失取消，独立stop ACK前独占零输出；normal social INPUT/OUTPUT未复用或伪造。
+主要文件 scripts/gui_base_translation_trial.py、scripts/twin_trial_client.py、scripts/social_session.py::GuiTrialEndpoint、f710_gui_trial.py。
+coordinator helpers新增显式session注入，旧默认路径不变；gate/node/CMake已板端colcon build安装成功，source/install一致，新零位params SHA未改。
+离线：77项F710回归、11项GUIbackend、41项旧coord、3项真实四文件fake端到端、11项UIclient、11项UI展示、9项临时目录Qt smoke均通过。
+F710会话重启期间wheel odom出现1次gap（维护导致），本次试走内未增加；局部pose来源不换，未重置世界参考。
+
+试验后台已正常退出，UI新计划未启动。用户确认完成后已恢复svtrobo-social.service正常待机，base/social active，A保持未解锁。
+GUI历史完成展示修复已在源码，但真实GUI尚未重启加载该最后小修复；将随下一版一起部署。
+
+用户最新明确要求：“动作库和自主规划的目前已有的我希望也可以打通这个链路”。
+当前工作已转为通用计划编译/预览绑定/逐段真实执行/反馈同步，14 preset + 4 route/地图航点。仅在分析设计阶段，尚未改通用执行代码或启动复杂真机动作。
+root负责总体/通用base与契约；twin_state只读评估臂手复用；zero_review只读评估swerve几何/轮速/转向；twin_viewer设计统一当前计划卡。
+不能把现在14仿真preset当成已接真机，也不能把MuJoCo qpos直接下发；小转向几何冲突和模型臂手映射需处理。
+
+2026-11-01 20:46 本轮试走未触发，等待已结束
+
+20:43启动临时接口后180秒内未收到A/UP新请求，Physical trigger wait expired。
+没有RUNNING/非零试走命令，没有distance_control结果；独立四轮停止确认、F710 terminal ACK均true。
+到期时armed=false；20:46:27随后读到armed=true（用户晚到的A），active=false、四轮RPM0，轮里程位姿与准备前相同。证据 after_timeout.json。
+已通知用户测试窗口已关闭，并请求B松开后重新开放同一测试；这不是一次真机执行失败。
+正常social仍临时inactive（未disable）；base/手柄及采集继续。不能说真机20cm验证通过。
+用户准备好回复后可重新启动一次已验证脚本等待物理新A+UP；勿自动执行或偷偷恢复旧UP组合动作。
+
+2026-11-01 20:45 底盘单次20cm试走接口
+
+用户确认在旁、前方至少1m空旷、平坦、工具取下、可B/实体急停。
+临时停止 svtrobo-social.service（未disable，base及采集继续），新 scripts/base_translation_trial.py 独占原coordinator锁，仅物理新A+UP触发。
+固定20cm、速度cap .05m/s（最多4RPM，指令约.04421），实际舵角/反馈/偏航侧移/租约检查，最终独立CAN停车确认。
+只动底盘，不启臂手。默认无参数仅打印计划；--execute-once有硬件执行能力，不可随意运行。
+证据目录 log/base_translation_trial_20261101_203704/；本条写入时阶段 waiting_for_new_A_and_UP，尚未收到物理触发，不表示已完成真机验证。
+测试结果/timeout以runtime子目录result.json与实时IPC为准，不能拿本条当当前状态。
+纯测试27+10及既有仲裁/监视122项通过；理想量化模型7.5s到0.19755m停，FK101点不改臂手；均非真实地面精度证明。
+重要：若等待超时，不能悄悄恢复旧UP全身动作，以免用户仍按20cm提示操作。待用户结束本轮并明确告知映射恢复后，才恢复原social服务。
+
+2026-11-01 20:25 单窗口工作台更新（优先于下方第一阶段界面记录）
+
+用户要求将真机数据合并进 MuJoCo 主窗口，展开模态，改进 UI、增加动作预设、自主预览和里程计地图。
+已部署 scripts/twin_dashboard.py：单 Qt 主窗口内嵌 MuJoCo 离屏渲染，右侧展开模态、RGB/IMU/测距，底部现场 XY/航向/源累计里程和分段轨迹。
+默认 scripts/digital_twin_viewer.py GUI 改为此入口，--headless 仍保留，--legacy-ui 可回退旧双窗口。
+新启动入口 bash scripts/start_digital_twin.sh，nice10 / 数值线程1，不操作任何机器人服务。
+14 个语义动作、4 个路线模板；可点击地图加航点、滚轮缩放、暂停继续和回到实况。
+RoutePreview 为本地冻结快照运动学，不是 Nav2/闭环真机导航，无障碍检查或执行通道。
+路线限起点半径1m、累计3m、0.02–0.25m/s、120秒；这些是纯仿真限制，不扩大真机移动授权。
+OdometryTrail 只消费源时间/位姿，不从GUI时间积分；换源/断流分段，source_path_m与显示折线路程分开。
+MapAnchor.from_reference 提供已知起点与非零odom的SE2显示变换，未校正漂移；区域模型尚未导入。
+
+已安装 UI 环境依赖 PySide6-Essentials/shiboken6==6.8.3 与系统 libxcb-cursor0。
+本次未重启任何底盘/上身/传感器服务，未触发真机运动。只替换 USER transient svtrobo-twin-viewer.service。
+新版当前 active/PID134806，启动为现场只读；PID是本次历史值，下次必须重读。
+日志 log/twin_dashboard_20261101_201412/：deployment_status.json、stationary_after_ui_update.json，10条轮速0/手柄disarmed/neutral。
+140 项 UI/twin 纯测试通过；15 项原校准测试在其系统Python环境通过。第一次误用UI venv跑校准测试缺PyYAML，未安装到UI环境，改用正确的系统Python后通过。
+GUI交互最终7项通过，涵盖单窗口、14预设全程FK范围、地图缩放、预览暂停、航点编辑取消旧路线、回实况及左右RGB显示。
+初次交互脚本在首帧前断言失败，已改为等待真实帧；此为测试初始化时序问题，保留gui_initial_timing_failure.json。
+所有14预设31点/段时序采样无模型范围越界，不代表接触/碰撞/动力学或真机安全验收。
+最终截图 dashboard_live.png、dashboard_actions.png、dashboard_navigation.png、dashboard_sensors.png、dashboard_deployed.png。
+用户操作说明 docs/digital_twin_quickstart.txt；后续区域模型/起点约定 docs/environment_alignment.txt。
+新零位后30cm实测、底盘几何半径冲突、臂/手精确标定、升降米数换算均仍待继续；没有因为UI完成而视作已解决。
+
+以下为今日第一阶段标定与数据接入记录：
+
+2026-11-01 标定及整机数字孪生交接
+
+本次是真实 openarm Ubuntu 主机，工作区 /home/openarm/svtrobo_4ws。
+证据目录：log/calibration_twin_20261101_193039/。
+当次 boot_id：914f6f5d-6843-4c93-9e1a-7657e94a919b。
+日志和本文件中的 boot/session/读数是历史记录；下一次启动不得当作实时状态复用。
+
+完成状态
+- 四路转舵零位按用户夹具姿态重新记录，原子写入 params.yaml，板端编译/加载通过。
+- 用户确认夹具自然贴合、全部取下并离开轮组后恢复既有底盘服务，静止监视正常。
+- 完成整机只读数据桥、MuJoCo 运动学查看器、本地受限计划预览和 Astra 候选生成。
+- 升降新增只读 ROS 订阅服务，已安装 active/enabled；不改变既有升降驱动。
+- 原 A/B、摇杆、十字键四动作及自启动解锁方式不改；没有新加一道遥控锁。
+- 本次零位后未真机试走；本次新模型计划没有在真机执行。尚不是双向全身控制闭环。
+
+收尾状态（deployment_status.json、final_stationary_monitor.json）：9 项控制/观察 systemd 服务均
+active/enabled；15 条监视均 disarmed、neutral、idle、Twist 0、四轮新鲜反馈 0。
+7 路来源流有效；测距只有 2/4 通道有效，不能把流在线等同四方向都可靠。
+GUI 用户临时服务 active、PID 74042，保持实时镜像，未自动切模型动作预览。
+当时可用内存约 2.8 GiB；复用当前窗口，避免多个完整 MuJoCo 查看器常驻。
+
+1. 标定过程与数值
+
+停止 base/social 前确认 disarmed、neutral、轮速 0、14 臂关节失能。
+停止两运动服务后 MainPID/ControlPID 为 0；另对 can2 四个转舵逐一读到 type2 mode=0、fault=0。
+四路轮毂所属两控制器独立 SDO 回读 controlword=0、fault=0、速度/电流 0。
+这些证据为 steering_stop_status.json、hubs_stop_readback.json；不是仅凭进程退出推断失能。
+
+用户确认：“零位轮子已经手动校准，请按这个位置来校准零位，我不再动轮子了。”
+夹具报告槽距 350 mm；后续确认“自然贴合，已全部取下并离开轮组”。
+使用新 scripts/steering_zero_snapshot.py，仅 type17 读取 0x7019，不发使能/目标/硬件清零。
+采到 66 组四路完整新鲜反馈；跨 2π 按旧零位近支展开，最大采样跨度约 0.024425°。
+这证明读数稳定，不证明夹具/轮胎本身已达到同样角度精度。
+
+轮位    原零位(rad)   新零位(rad)   变化(°)
+FL      6.076800      6.126019     +2.82004
+FR      8.196700      8.266787     +4.01569
+RL      3.706200      3.668145     -2.18039
+RR     12.047700     12.023888     -1.36433
+
+原 params SHA256：021cdaee6b315cd62378df05d68db8e1c3dc35619120e715bd7ad5eb670e9936
+新 params SHA256：e6fda968b45af4423455ad56c15c9f787ed3ca68cc3d27f4df6c5f6f3e362809
+备份：params_before_zero_write.yaml；写后：params_after_zero_write.yaml。
+应用记录：zero_calibration_applied.json；原始记录：aligned_all_candidate.json。
+夹具移除后复核：after_fixture_removal_candidate.json；均值最大变化约 0.001180°。
+
+本机 Linux 板端编译 svtrobo_swerve 通过，安装配置与源码一致，运行参数读回新四零位。
+运行参数：running_swerve_parameters.yaml；恢复后监视：after_zero_reload_monitor.json。
+该监视 30 条记录均 disarmed、neutral、无活动动作、Twist 0、四轮 RPM 0。
+转舵反馈约 -0.00049..-0.00180 rad；不能由此判断地面行驶已无偏航。
+geometry_parameters_changed=false；此次未改控制半径、轮周长、速度上限或组合动作保护。
+zero_calibration_applied.json 以 hardware_enable_during_capture=false 标记采样阶段，
+driver_reloaded_after_fixture_removed=true、motion_test_triggered=false 分别记录移板后重载和未试走。
+之后已重启原驱动，不能把采样阶段失能状态误读为当前全机器人仍失能。
+
+官方 steering_zero_calibrator 的直接 --write 路径有旧值混写/非原子覆盖风险，本次没有使用它周期写配置。
+新 snapshot 工具只生成候选，没有 apply 功能；今后校准仍需实物扶正确认与服务停止/失能证据。
+
+2. 整机数据桥与界面
+
+主要文件：
+scripts/digital_twin_state.py
+scripts/digital_twin_viewer.py
+scripts/twin_motion_plan.py
+scripts/codex_twin_planner.py
+simulation/config/whole_robot_mapping.json
+URDF/mobile_robot_original/mujoco/scene_floating.xml
+
+七源：upper_body、wheel_odometry、wheel_imu_odometry、zed_imu、zed、distance、lift。
+数据桥仅读已有 JSON；viewer 不连接设备，不发布 ROS/CAN，不执行 shell 控制命令。
+本次 latest_twin_snapshot.json 七源均 fresh/valid；映射候选 30 项，保留未知 5 项，物理已标定 0 项。
+30 项为 14 臂 + 12 手原始通道映射 + 4 转舵；5 项为 lift + 4 轮绝对自转相位。
+映射已标定 0 项指“整个模型的物理正负号/基准全验证”尚未完成，不否定本次四转舵控制零位已写入。
+各来源的时戳、boot/session/calibration、缺口和无效原因分开保留；temporally_synchronized=false。
+
+上身：左臂 can0，右臂 can1；左 O6 地址 0x28、右 O6 0x27。电机身份与弧度解码已核对，
+但模型 sign、编码器零点到 CAD 参考关系仍为候选。右肘模型动作符号需实物复核，不能机械全设 +1 后当成标定完成。
+O6 原始 0..255 不是弧度；左右拇指上限/mimic 范围存在已记录冲突，不擅自缩放消除。
+
+底盘：车身显示采用纯轮局部 odom 位姿；融合轮/IMU 单列比较，不自动混源。
+绝对世界位置/朝向尚不可得；里程/IMU 都有漂移，不把重启后的零坐标当同一世界参考。
+已知轮 RPM 可换算速度；缺少绝对自转比例/参考时不积分伪造轮相位。
+
+ZED：真实双目 RGB、原始 IMU 已进入模态桥；RGB 与渲染分开展示。
+当前图像未校正，无深度/SLAM、相机与车体外参尚未确认；IMU 偏置维护不代表世界航向真值。
+图像引用检查散列，防止交替写路径覆盖后显示为错误帧；仍不宣称跨模态硬件同步。
+
+测距：旧标签前 0x51、右 0x52、后 0x53、左 0x54；物理方向未逐一单独挡板确认。
+本次前/后有有效数值，侧向存在 Signal Fail 状态，数据桥 online 不代表四路距离都有效。
+不把这些未完成方向/测距质量核验的数据当已验证的避障屏障。
+
+升降：scripts/digital_twin_lift_reader.py 只订阅 /aimotor/position_state，std_msgs/msg/Float64。
+实际 lift_state_node 源码为 src/svtrobo_swerve/src/aimotor_position_node.cpp。
+position_timer_callback 成功读取 0x0B4D 的 4 寄存器后发布 64bit 计数/131072，舍入至 0.01 电机圈。
+读取失败不发布 cached 值；但 Float64 没有硬件时戳/序号，ROS 接收新鲜不等于已独立验证底层新鲜。
+最新落盘原始值 53.03 圈，height_m=null、metres_per_motor_turn=null、hardware_freshness_verified=false。
+缺失/无效/过期保留 unknown 和明确 reason，不把原始圈数映射为 lift_joint 的米数。
+lift_smoke.json 是已正常结束的短时采集末态：online=false/valid=false/lift_reader_stopped 属预期。
+
+新增自启动：scripts/start_twin_lift_reader.sh、deploy/generated/svtrobo-twin-lift.service。
+主代理已安装为 active/enabled，User=openarm，只读 ROS localhost/domain0，无设备打开或发布。
+flock 单实例，原子 JSON，默认有界 smoke，服务用 --duration-s 0 常驻；SIGINT/退出幂等。
+服务不 Require base；base 停止时保留运行并明确标过期，而不是启动驱动。
+
+GUI 使用 .venv-whole-robot/bin/python，MuJoCo 3.16.0；模型 52 qpos、46 joint、0 actuator。
+只有 mj_forward 运动学镜像/预览；没有接触动力学或执行器验证，质量/惯量/碰撞模型不完整。
+证据 twin_viewer_headless.json、twin_plan_headless.json、twin_candidate_render.png。
+早期 headless 报告在 base 停止、lift 桥未接入时生成，会显示 wheel offline/lift missing；
+应与生成阶段对应，不要用它覆盖后来 latest_twin_snapshot.json 的七源结果。
+用户目视反馈“整体大致一致”，记录 operator_visual_comparison.json。
+这只确认静态方向/姿态大致对应，不是逐关节精确零点、动态映射或动作安全验收。
+
+3. GPT-6 Astra 候选生成
+
+复用既有 Codex 登录，明确 --request-model 才发起请求；--validate 只做本地验证。
+模型只获得白名单化的简要状态，不上传相机字节、设备路径、代码树或凭据。
+隔离工作目录、只读沙箱，关闭 shell、MCP、plugins、设备相关工具；输出必须是受限语义 JSON。
+任意未知事件/工具项/运行错误默认拒绝，不因 CLI returncode=0 直接接受输出。
+
+首次实际请求因 CLI 的 error 形启动诊断被拒绝，证据 gpt6_astra_audit/ 和 diagnostic/。
+后续已识别“code_mode_host 被主动禁用”的固定启动通知：仅在 thread 创建后、turn 开始前接受一次完全匹配内容；
+其他错误和工具调用仍拒绝。这不是开启 Code Mode，也不是给模型设备控制权限。
+复测证据：gpt6_astra_audit_verified/、gpt6_astra_plan.json。
+报告 model=gpt-6-astra，completed=true、returncode=0、elapsed_s 约 13.99。
+候选：5 秒、前移 0.2 m、双臂屈肘示意 18°、双手四指原始量变化 -20，步末臂/指复位。
+hardware_execution_eligible=false、physical_execution_performed=false；只可加载本地预览。
+计划 SHA256：b7cdb174a55a699785fcaf0804612480452cd31f686ebef8928310908701780d。
+模型计划最终 headless 复核：gpt6_astra_mujoco_preview.json，6 秒 45 帧，complete=true、
+warnings=[]、outside_model_ranges_seen=[]。这是 FK 验证；twin_plan_headless.json 是更早的人工示例。
+GUI 保持实时镜像，模型动作留给用户手动选“本地规划预览”，没有自动播放混淆真机反馈。
+
+计划限制：1–4 步、每步 3–12 秒、平移向量长度 <=0.30 m、|yaw|<=15°、总平移路径 <=1 m；
+屈肘 0–25°、手原始增量 -32..0。只支持 none/left/right/both 语义，不接收任意关节代码或命令。
+上述限制是预览的输入范围；物理映射/碰撞/全身执行器缺失时，不能据此放行实机。
+
+4. 仍需解决的几何冲突
+
+控制 robot.chassis_radius=0.0875 m，make_square_geometry 令 XY=radius*0.707107，
+隐含转向轴边距约 123.744 mm；URDF 和 wheel_odometry 的 XY=±0.175 m，边距 350 mm。
+用户曾实测轴距 345–346 mm，估计误差约 2 mm；候选 346 mm -> XY=±0.173、半径约 0.244659 m。
+这次没有上线候选。更正控制半径后，相同 wz 的理想纯转轮速约变为原先 2.79 倍，
+必须一起审查角速上限、死区、整数 RPM 和组合动作速度来源，再安排有界验证。
+
+夹具 350 mm 自然贴合是本次用户观察，不自动推翻原 345–346 mm 转向轴测量：
+轮胎槽中线与转向轴中线可能有偏置，应补查两种基准关系与轴组对角线。
+不能由夹具夹住轮胎直接证明控制几何、轮周长或世界里程已正确。
+原 CAD 固定支架/电机包含于 base_link mesh，单改 steer_joint origin 不会一并移动这些固定模型。
+轮周长现仍 0.647 m，与底盘中心到转向轴半径是不同参数。
+详细背景见 docs/chassis_geometry_measurement_20261020.txt、docs/resume_20261020.txt。
+
+5. 验证与恢复注意
+
+最终相关测试 109 项全过，记录 final_unit_tests.txt：94 项 twin + 15 项 zero snapshot。
+其中 lift/state 19 项覆盖 fresh/stale/invalid、米数未知和幂等退出；包含于总数，不重复相加。
+zero snapshot 测试只用 fake socket/纯计算，测试没有打开 CAN。
+真实零位采样、驱动运行参数核对、只读 lift smoke、Astra 调用均有本目录独立证据，不能用离线测试替代。
+
+下次顺序：
+1) 读取新 boot/session、服务和手柄/各模态实时状态；历史 PID 与末态仅供参考。
+2) 用户在旁时，先用新零位做底盘单独低速有界直行，对比固定地面参考的中心位移和偏航。
+3) 核对轮胎中线/转向轴偏置与几何，然后统一控制/里程/模型；重新验证斜移、转角及短圆弧。
+4) 一次一关节核对臂正负号/零点；O6 另做原始量—角度标定；升降测两个已知高度/圈数与参考零位。
+5) 补齐碰撞、动力学、时间对齐、目标执行仲裁和反馈停机路径，再接预览到真机的受控执行闭环。
+本次不需要再启动第二个底盘，不要把只读 viewer 的未知值当真机零位。
+
+可直接在板端运行的只读命令（Python 脚本无需 colcon）：
+
+cd ~/svtrobo_4ws
+.venv-whole-robot/bin/python scripts/digital_twin_viewer.py
+
+cd ~/svtrobo_4ws
+.venv-whole-robot/bin/python scripts/digital_twin_viewer.py \
+  --plan log/calibration_twin_20261101_193039/gpt6_astra_plan.json
+
+cd ~/svtrobo_4ws
+.venv-whole-robot/bin/python scripts/codex_twin_planner.py \
+  --validate log/calibration_twin_20261101_193039/gpt6_astra_plan.json \
+  --output log/twin_revalidated_plan.json
+
+2026-11-01 21:53 统一 GUI 计划执行链部署（等待用户首轮新计划验证）
+- 原GUI前进20cm真机已成功且用户确认窗口同步，证据见 log/gui_base_trial_20261101/successful_trial_summary.json。
+- 新编译器 scripts/motion_program.py 将15preset、4route、地图航点和兼容语义JSON转换为同一hash程序；参考包含当前原生关节、双手raw、wheel odom identity/config和映射hash。
+- 新 motion_plan_service.py 在原 social_motion_coordinator 同一进程/锁内常驻，新增 --motion-plans。F710仍唯一 /svtrobot_cmd 发布者，GUI单次票据无需按A；手柄人工接管/GUI停止/B/失联均撤销执行。开机不自动执行。
+- 编译程序位移单段<=.30m、离起点<=.5m、总平移<=3m；轮缘命令<=.05m/s；原生肘<=25deg、四指raw相对变化<=32；手腕/肩/拇指不规划。
+- 单段为平移/纯转/原地；路线采用面对下个航点后前行。带yaw且平移的语义步骤显式分段。四轮向量预转舵新协议，enable_flip必须true，已实查runtime ROS参数true。
+- 轮速反馈闭环跟踪fixed world目标，转向用真实wheel geometry估算yaw；driver radius目前仍.0875，未更改。轮估计不是地面真值，非完整避障/动力学验证。
+- 新 motion_feedback_mirror.py 在upper-query锁被执行器占用期间镜像worker实测原接收时间，不采用target；无效租约/身份显示offline。
+- 新编译器/执行器/前端/取消/故障/跨段离线测试已通过；colcon svtrobo_swerve构建成功，纯C++转舵检查通过。编译器16项、主要回归221项、新执行/协议/镜像等合批87项（有交集，勿相加）。供应商header原有strict-aliasing警告仍有。
+- 右肘 model relative sign已改-1，calibrated仍false；J5当前约-37deg用户确认未手动转、自然下垂，按捕获姿态保持，不改零位不规划J5。
+- 新缓存reference只读age按collector节奏arm .25s、手health1.25s；执行worker原实时限制不变。
+- 已重载base/social/upper telemetry；新social systemd部署模板/生成件一致。read-only检查4轮0、14臂mode0、manualA false、GUI idle can_prepare true、Publisher count1。
+- GUI初始选“右手招呼”（greet_right）候选，尚未发送执行；用户应先预览并校验，再点击执行当前计划。新通用执行链真机结果需继续记录，不可宣称已全部实测。
+
+21:55 首次通用右手招呼点击：使能前中止，未发生动作。
+log/motion_plans/20261101_215555_94380d27/result.json: completed=false, stop_confirmed=true, arms_no_write=true, hands_confirmed=true, terminal ACK=true。
+原因：upper_body_telemetry 新generic query reservation过早（input active就暂停），导致最终read-only start检查无source。修复为backend最后capture完成后显式upper_query_reserved=True，再最多1s等共享锁释放后启worker。只读collector仅同tuple+fresh+flag才让出。
+12项执行测试（含真实collector判断、120ms延迟释放、1s不释放中止）通过；重载social与upper telemetry，base无需重启。当前等待用户新点击，不自动重试旧请求。

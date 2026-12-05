@@ -1,0 +1,345 @@
+Dengo + InnoStar animal-room integration — assessment and development plan
+Date: 2026-12-05
+Status: repository cloned, source reviewed, offline compatibility assessed.
+This document is a design proposal, not a declaration of completed autonomous integration.
+
+1. Intended outcome
+
+One Dengo Robot Studio interface should let the operator select the monkey or
+beagle facility, choose rooms/cages and observation tasks, preview a mission,
+execute it either in simulation or on Dengo, and see actual progress and sensor
+results in the same scene. Existing F710 control, route editing, arm/hand
+expressions, telemetry, full-screen display and stop controls should remain.
+
+The shared object is the semantic mission, not a recording of the other robot's
+motor commands. A mission says which cage to visit, where to observe from, what
+to face, what to capture, and when a gesture is useful. Each backend implements
+that intent using its own measured capabilities and feedback.
+
+2. Repository and assessment evidence
+
+Upstream: https://github.com/dualtransparency/innostar-animalroom-sim
+Local clone: external/innostar-animalroom-sim
+Reviewed commit: 10c19679c8c9ff21efa1e45ae65de66c75efb38b
+The upstream checkout was not modified. Production robot/UI code, services and
+device configuration were not changed during this assessment. No robot motion
+was requested or sent.
+
+Offline work used the existing Python 3.10.12 / MuJoCo 3.16.0 environment;
+upstream's Python 3.12 / MuJoCo 3.14.0 dependency lock was NOT installed over it.
+Dependency compatibility was checked for imports/composition and selected
+planning tests, not for every upstream viewer/recording feature.
+
+The real Dengo visual MJCF was copied to a diagnostic robot-only XML, with its
+studio floor/lights removed and mesh paths resolved. Both environment-only
+scenes compiled with this robot and completed mj_forward:
+
+  Scenario   Bodies  Geoms   qpos  Actuators  Animal mocap bodies  Load/forward
+  Monkey     238     36927   57    5 doors   164                  27.045 s
+  Beagle     154     21801   57    5 doors    80                   6.925 s
+
+Peak process RSS was about 2859 / 2737 MiB respectively. These are single-run
+diagnostic measurements, not comparative benchmarks; caching affects load time.
+No mj_step or physical motion was performed. An offscreen dog-scene image was
+also produced; it is a diagnostic viewport, not a newly deployed Dengo UI.
+
+Evidence: log/animalroom_integration_20261205/
+  source_manifest.json — pinned revision and source/model hashes
+  monkey_composition.json, dog_composition.json — actual load results
+  dengo_robot_only_probe.xml — temporary composition input, not production model
+  dog_dengo_offline.png — composed robot at the scenario's corridor spawn
+  mission_metrics.json — static target-route analysis and its assumptions
+
+Upstream navigation tests passed 7/7 in the existing environment. Static path
+analysis with the upstream 0.45 m radius / 0.06 m clearance reaches all 164
+monkey targets and 80 beagle targets. Nominal path totals are about 146.1 m and
+82.4 m; longest straight sections about 15.1 m and 5.1 m. Dwell alone is 1640 s
+and 800 s at the default 10 s/cage. This excludes door transactions, camera
+alignment, dynamics and real sensing; it is NOT proof of a valid Dengo patrol.
+
+3. What can be reused, and what must be adapted
+
+Keep the following from the incoming project:
+- assets/environment.xml and assets/dogroom/environment.xml: room assets without
+  its proxy robot; scene.json / scene_graph.json: stable semantic IDs.
+- sim/scenarios.py: scenario resource selection.
+- sim/agents.py TaskAgent / MapAgent / PathAgent: target ordering, static obstacle
+  grid, A* with corner-cut rejection and line-of-sight path smoothing.
+- sim/mission_options.py: room/door/scope selection logic.
+- sim/doors.py and sim/animal_motion.py: simulated door and animal behavior.
+- Inspection/reporting concepts, observation dwell, gaze objectives and seeded
+  simulation sensors, after adapting their robot/camera assumptions.
+
+The upstream run_inspection mission export already contains target/cage IDs,
+dwell and waypoints, so it is a useful starting adapter input. It is incomplete
+as a hardware mission: door transactions and camera aim/settle must remain
+explicit. Target approach includes yaw, but PortalNavigator does not enforce
+that terminal yaw; GazeAgent subsequently turns the base/camera. Preserve the
+full Navigate -> Aim -> Settle -> Observe -> Record sequence.
+
+Keep the following from Dengo:
+- scripts/twin_dashboard.py and twin_display_mode.py: the current Qt interface
+  and Dengo visual language. Do not replace these with incoming UnifiedViewer.
+- digital_twin_state.py: fresh/valid/source/boot metadata and real joint mapping.
+- twin_odometry_view.py: live odometry trail and initial map alignment math.
+- twin_route_library.py: current saved local demonstration routes.
+- motion_program.py, twin_motion_client.py, motion_plan_service.py and the
+  existing coordinator: physical command compilation, ownership and feedback.
+- F710, CAN naming, native limb workers, ZED/Tiny-1C and range acquisition.
+
+Do not directly reuse these incoming hardware assumptions:
+- Differential two-wheel NavigationAgent and encoder localization. Dengo is
+  four-wheel steering, with its own wheel geometry/signs/zero calibration.
+- ALOHA proxy arm joint commands. Dengo has the existing OpenArm/O6 mapping.
+- 1.25 m independent camera elevator. Dengo's measured total lift stroke is
+  about 0.26 m and its height conversion is not yet calibrated.
+- Ideal 90-ray map range sensor as a replacement for four real distance sensors.
+- Simulated door sockets as evidence that a physical door has opened.
+- Synthetic thermal pixels, ideal depth or ground-truth animal labels as real
+  measured temperatures, depth accuracy or animal detections.
+
+The upstream 'agents' are deterministic local Python modules. No LLM is involved
+in its current autonomous loop. A future Codex planner can choose goals/actions
+and propose recovery plans, but the local planner and executor must remain able
+to operate without waiting for a model response each control cycle.
+
+Its avoidance is static global routing plus range-based stopping, not a complete
+dynamic detour/rejoin system. Keep Dengo's existing local recovery and add a shared
+observed obstacle layer for map-based replanning. Incoming autonomous arm behavior
+mostly holds its neutral pose; Dengo's arm/hand expressions need to be scheduled
+explicitly, not inferred from the source manual joint sliders.
+
+4. Specific incompatibilities found in current code
+
+A. Viewer/model ownership
+scripts/digital_twin_viewer.py:MujocoPose requires an actuator-free model and a
+joint named floating_base_joint. Incoming composition prefixes robot names with
+robot/ and adds five DOOR actuators. MujocoPose.apply currently resets all qpos
+and qvel every frame, which would reset door motion in a combined scene.
+
+Implement a named robot-subtree adapter: preserve source telemetry joint names,
+translate them to composed model names, write only owned robot indices, retain
+O6 mimics, and let an independent environment runtime own doors and animals.
+Replace the blanket actuator-count assumption with explicit ownership checks
+for simulated environment actuators; never expose these as motor command IDs.
+
+B. Collision and dynamics
+All 141 geoms in Dengo's current floating model have contact disabled. It is a
+visual/kinematic mirror, not a dynamically validated robot. Its default proxy
+also should not be treated as the measured 0.59 m physical footprint. A free
+robot stepped under the parent scene's gravity would not gain valid wheel
+physics by being imported; it can fall through the floor.
+
+First provide geometric/kinematic simulation with explicit simplified collision
+proxies and measured 4WS geometry. If needed later, build and validate a separate
+dynamic model with wheel contacts, masses, actuation, friction and control gains.
+Clearly label these validation levels. Rendering or mj_forward success cannot
+be displayed as dynamics verification.
+
+C. Rendering cost
+The environment contains about 36,787 / 21,661 geoms before adding Dengo.
+Current Renderer construction uses default max_geom. Allocate sufficient scene
+capacity and introduce per-room/cage level-of-detail as needed. Robot visuals
+and upstream cage visuals both use group 1; hiding that entire group is wrong.
+Use explicit environment groups or semantic selection. Keep UI input responsive
+while simulation/planning runs in a worker. Test on this 8 GB Intel host.
+
+D. Route meaning and executor limits
+Existing saved routes are shapes relative to robot_start; loading them relocates
+them to the robot. An animal-room route is fixed to a map and cage IDs and must
+never be silently reanchored. Use a separate map-fixed mission schema.
+
+Current compiler is version 4: no obsolete 3 m/radius limit, but 256 waypoints /
+segments, <=1 m translation chunks, <=90 degree turn chunks, and a one-hour
+nominal program budget. It currently uses face_next_segment and has no mission
+semantics for door events, final observation yaw, timed data capture or cage IDs.
+Split the mission into legs with checkpoints; do not force a complete building
+patrol into one low-level program. Existing schemas reject unknown fields:
+introduce a versioned wrapper instead of appending arbitrary fields to requests.
+
+E. Physical observation reachability
+The real compiler currently supports tested relative elbow/four-finger cues,
+not unrestricted arm poses from the incoming proxy robot. Lift calibration has
+only one old boot-bound reference point and physical_verified=false. JC28 yaw
+ID 3 / pitch ID 1 communication exists, but actual gimbal motion is unvalidated
+and not integrated into the whole-robot mapping. Recompute observation poses
+for Dengo's real camera mount/height/reach and mark unreachable targets explicitly.
+Initially inspect reachable targets with the fixed camera; defer optional lift
+and gimbal actions without blocking unrelated base tasks or claiming inspection
+success when the requested view was not obtained.
+
+5. Target architecture
+
+Current Dengo UI
+    -> scene and mission editor / preview / progress / stop
+    -> shared semantic mission coordinator
+         -> task ordering + room graph + map-based path planner
+         -> observation/gaze/gesture scheduler
+         -> simulation adapter OR current physical execution adapter
+    <- measured/simulated observations, plan progress, events and recordings
+
+Use explicit contracts:
+
+ScenePackage:
+  scenario_id, asset_revision/hash, units, axes, map_frame_id, visual assets,
+  collision proxies, rooms/cages/doors, observation candidates, survey status.
+
+RobotCapabilities:
+  robot_model/mapping/calibration versions, footprint and pose-dependent envelope,
+  4WS limits, supported arm/hand cues, calibrated lift/gimbal capabilities,
+  camera extrinsics and available measured modalities.
+
+InspectionMission:
+  mission_id/revision, scene/map version, target room/cage IDs, selected backend,
+  ordered navigate_pose / face_target / observe / capture / gesture / door events,
+  map-fixed target poses, observation conditions, retry/skip policy and checkpoints.
+  These are proposed mission events, not accepted legacy hardware commands.
+
+Observation:
+  source=simulation|measured, source/frame identity, timestamp/clock, validity,
+  estimated pose with quality, sensor calibration version, door/cage observations.
+
+Execution:
+  A real mission leg is converted from map to current odom, then compiled through
+  the existing Dengo path. No imported qpos, actuator array or differential wheel
+  command bypasses that path. A simulation backend consumes the same semantics
+  but cannot write real IPC/CAN requests or /run/svtrobo-telemetry.
+
+One user Execute may authorize a bounded mission; it should not require another
+click for every 1 m chunk. Implement mission-owned scheduling over child execution
+tickets, with scene/backend/capability binding, fresh feedback and cancellation.
+Stop/B cancels the parent and any child; an interruption preserves unvisited
+targets. This is a deliberate extension of current single-plan ownership, not an
+unreviewed loop that blindly submits execute requests.
+
+Simulation clocks and actual sensor clocks must remain separate. A simulated
+door or animal can be shown as a simulation layer, but not presented as measured
+real-world state. In Live mode unknown real door state remains unknown.
+
+6. Frames, localization and the real facility
+
+Both models use metres, radians, right-handed Z-up. Preserve wxyz quaternions;
+camera optical-axis conversions must be explicit. Store room/cage keys together
+with scenario_id because IDs are not globally interchangeable.
+
+Initialize alignment from an observed real start pose AND its simultaneous odom:
+  T_map_odom = T_map_base_start * inverse(T_odom_base_start)
+Store map revision, boot/odom identity, transform version and calibration evidence.
+Do not reset encoders or move map-fixed targets to compensate for a restart.
+
+That alignment only establishes a starting reference. Wheel/IMU drift still
+requires measured corrections for long patrols. An initial practical development
+step is known visual landmarks at the start and room entrances, followed by
+validation of camera-based localization and local obstacle observations. The
+current ZED CPU depth has not yet been distance/extrinsic calibrated or connected
+to a navigation costmap. Four point ranges remain a useful nearby-obstacle
+fallback, not a substitute for the simulator's ideal scan sensor.
+
+Upstream explicitly describes design geometry, not a surveyed as-built facility:
+monkey rooms were extended; beagle geometry includes reconstructed/extended rooms.
+For real execution, compare door widths, aisle widths, cage fronts, observation
+heights and fixed reference points with the site. Keep a surveyed map revision
+separate from design alternatives. A matching CAD image is not measured robot
+localization or proof that a doorway is clear.
+
+Door leaf geometry is deliberately excluded from upstream's static MapAgent;
+PortalNavigator supplies the door transaction. Preserve this distinction: the
+physical backend needs a real door interface or an observed/manual-open condition
+before a crossing. A failed door task should yield a checkpoint/replan or skip
+policy, not terminate all robot services or assume the door is open.
+
+7. Development sequence and acceptance criteria
+
+Phase 0 — assessment (this turn completed)
+  Clone/pin, compare contracts, compose both models offline, inspect planning.
+  Deliver this plan plus source hashes and actual compatibility evidence.
+
+Phase 1 — scene import in the EXISTING Dengo UI
+  Add Studio / Monkey facility / Beagle facility selection, named robot adapter,
+  persistent environment state and room-aware map/viewport. Keep Dengo controls,
+  telemetry cards and full-screen view. Run offline first.
+  Pass: correct scale and spawn; robot joint mappings/mimics unchanged; live
+  updates do not reset doors/animals; model reloads do not leak memory; camera
+  views reveal the intended room instead of being hidden behind corridor walls;
+  1024x600/1920x1080 controls remain usable and measured/synthetic sources clear.
+
+Phase 2 — shared mission planning and kinematic simulation
+  Adapt task ordering/A*, use Dengo footprint/envelope, add final yaw and observe
+  events, simulate 4WS constraints, tested gestures and real observation reach.
+  Add mission-level Preview, Pause/Resume, Stop, saved plans and checkpoints.
+  Pass first with one cage, then a room, then both full scenarios; no physical
+  output, no wall/cage/swept-envelope intersections, no inaccessible target
+  falsely marked inspected, deterministic replay under a fixed seed.
+
+Phase 3 — observation/data parity
+  Use one capture/event schema for real ZED/thermal/IMU/ranges and their simulated
+  equivalents, with distinct identities. Bind records to room/cage/mission/time.
+  Pass: dwell begins only after pose/view/sensor requirements hold; packet loss
+  changes quality and completion truthfully; replay can reproduce reported visits.
+  Optional missing modalities should warn/degrade according to task requirements,
+  not stop unrelated robot services. Missing required measurements cannot count
+  as a successful observation.
+
+Phase 4 — surveyed-map alignment and physical base pilot
+  Restore current hardware connectivity independently, verify map↔odom, stopping
+  distance and measured obstacle inputs; use a small route in an empty test area.
+  Then demonstrate start -> waypoint -> face target -> pause/capture -> return.
+  Pass: measured endpoint/heading errors logged against external references;
+  tolerances derived from actual doorway/aisle clearance, robot envelope and
+  localization uncertainty. Reboot, localization discontinuity and manual takeover
+  do not reuse stale coordinates or resume an old task automatically.
+
+Phase 5 — mission execution and coordinated actions
+  Add mission-owned leg execution/checkpointing, known arm/hand cues where the
+  swept space allows, local replan/rejoin of remaining targets, and door adapter.
+  Calibrate lift/gimbal separately before enabling them as physical capabilities.
+  Pass: stop/B works during transit, dwell and actions; recover/replan preserves
+  task progress; no repeated approach into a remembered blocked corridor; UI
+  remains usable; no second motor-command owner appears.
+
+Phase 6 — optional Codex mission reasoning
+  Expose typed tools such as query_scene, plan_inspection, simulate_mission,
+  inspect_observation_quality and propose_recovery. Codex chooses tasks/order or
+  bounded alternatives; deterministic code validates geometry/capabilities and
+  executes. No LLM in the motor-frequency loop. Existing preference to reuse
+  Codex login can remain; API provisioning is not needed for this assessment.
+
+Recommended first implementation milestone: switch to either room inside Dengo,
+place Dengo correctly, select ONE reachable cage, preview the route and an
+existing arm/hand cue, and complete a simulated 10-second observation with a
+saved result. This creates a useful vertical slice before multi-room live tests.
+
+8. Changes to the current UI
+
+Keep Dengo's styling, full-screen layout and Plan / Observe / Actions structure.
+Add scene selector and visible Simulation / Live mirror / Real mission backend.
+Plan: room/cage filters, map-fixed mission list, start alignment, route and
+observation direction overlays. Observe: current cage, remaining targets, door
+state, localization quality and actual sensor/capture status. Actions: existing
+presets plus capability-aware observation gestures. The odometry pane gains the
+room floorplan and actual-vs-planned traces, not just an empty trail grid.
+Current local custom routes remain available and clearly distinct from map-fixed
+inspection missions. No second application window is required for operation.
+
+9. Current host status and scope boundary
+
+Read-only status during this review: base service failed; social inactive;
+thermal and ZED IMU showed restart cycles; ZED RGB/depth and other telemetry
+services were running; viewer was not loaded as a user service. These are a
+separate boot/device recovery track, not repaired by importing room assets.
+No startup state was changed in this task. Diagnose fresh logs/devices before
+any future physical test rather than relying on November status snapshots.
+
+This assessment leaves the current Dengo runtime intact. Clone, diagnostic
+assets/results and this document are saved; scene selection, mission coordinator,
+new localization and real room execution are the subsequent development work.
+
+IMPLEMENTATION UPDATE — later on 2026-12-05
+
+The first offline integration milestone is now implemented in the existing
+Dengo UI: monkey/beagle scene selection, Dengo model composition, one-cage
+planning/replay, synthetic doors, 4WS/arm/hand animation, and simulated RGB/depth
+results. Native offscreen Qt/MuJoCo runs passed for both scenarios. This update
+does not enable real room execution or change physical services. Read
+docs/animalroom_simulation_quickstart.txt and docs/resume_20261205_animalroom.txt
+for the delivered scope, test evidence, no-motion constraint and next phases.

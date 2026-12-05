@@ -6,3 +6,5 @@
 *.png binary
 *.stl binary
 *.glb binary
+# ROS 可执行脚本在 Linux 上必须用 LF，否则 shebang 会变成 python3\r
+*.launch.py text eol=lf

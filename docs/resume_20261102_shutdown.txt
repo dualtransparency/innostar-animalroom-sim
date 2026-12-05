@@ -1,0 +1,39 @@
+2026-11-02 关机交接：本文件为当天最后状态，优先于resume_20261102.txt前面各段。
+用户要求先收尾关机，明天继续；停止新功能开发与真机测试。源码已保存，未编译/部署本轮新速度与暂停恢复。不得直接启用未完成版本。
+
+已实测的旧功能
+- 用户自定义路线+臂手执行一段成功，log/motion_plans/20261102_223841_93cbbf97/result.json：完成23段后five_near_samples中止，left=5，stop_confirmed=true。用户以为转弯是自动避障，实际是原路线，automatic_detour_available=false。
+- 旧GUI0.25是期望值，旧实际硬限0.05/4RPM约0.0431m/s；本轮才把速度贯穿到控制器。
+- 测距skip_invalid仍用户授权：缺测不终止，有效近值仍停车；原配置simulation/config/route_range_policy.json保留。
+
+未部署代码（已保存，继续前要修审查问题并全面测试/编译）
+1. motion_program.py v3，每段speed_limit_m_s哈希绑定，路线平移可到1m/request最高.5，旧semantic默认.05；旋转仍4RPM/.05。旧v2票据需重预览，路线模板可复用。
+2. motion_segment_control.py显式0.25m/s²加减速、延迟制动、末端2RPM/5mm；update支持speed_limit_m_s只降不升、paused+freeze_deadline显式冻结障碍等待运动deadline，其他时效/身份/settle检查保留。F710 gate源码同步按每段cap检查；install仍旧版本，必须colcon build后再恢复路线后台。
+3. 新route_obstacle_pause.py：五次<.2暂停、触发方向三次>=.35+独立四轮停稳后恢复原目标；缺测不能解除已有近障；提前制动锁存更大的释放距离；60s单次/180s总等待或第三次同20cm区域触发held保留任务。没有主动侧绕代码。
+4. 新route_speed_limit.py：前进方向缺测cap=.1不终止，fresh有效距离动态限速，提前制动d=.30+.4*v+v²/(2*.125)，释放max(.45,d+.10)。这不是实测制动保证。
+5. motion_plan_service.py已接上prepared.obstacle_response='pause_resume'，只有对应prepared走新pause；状态obstacle_paused/resuming/held；冻结臂手elapsed；监视器速度按每段cap+.03（至少.06）。旧测试Rig未指定response保留stop路径。未新增主动侧绕或重编译新绕行路线。
+6. UI/route_library/twin_presets新请求速度.03–.5；旧.02保存加载不偷偷提升，明确不可执行提示。显示请求/编译/动态/实测速度，缺测降速、障碍解除原目标续行，明确不是主动侧绕。相关纯展示/库/预览60项+Qt mock通过，log/route_speed_ui_20261102/。
+
+测试（有重叠，不把所有数字直接相加）
+- 速度compiler/controller/F710 78项，通过扩展client/reference共119项；9个整数RPM延迟模型场景(.2/.3/1m,80ms命令延迟,0/100/140ms反馈延迟)终点-0.73至+2.59mm，仅模拟。
+- 新pause16+原guard27=43项；root speed_limit7+pause16=23项。
+- 执行链20项通过，新增pause12秒跨原deadline后原目标/同worker完成，触发后缺测不解除，B取消停稳。log/route_upgrade_20261102/obstacle_pause_execution_tests.log。
+
+明天先修3项审查问题（尚未修改）
+A. route_speed_limit.fresh_ranges未检查direction_mapping_verified。未确认方向不能用侧向远距放行高速，至少视为unknown cap=.1；近障仍使用所有有效读数。当前方向之前实物校准true，仍须代码覆盖false异常。
+B. social_base_monitor在0RPM仍积分0.1RPM量化余量，暂停约75s消耗8cm预算，导致held误报WHEEL_TRAVEL_ESTIMATE_LIMIT。需对独立确认停稳等待处理距离预算，不能取消真实非零RPM/odom漂移检测；补120s静止held测试。
+C. 环境限速不延长段运动deadline：1m请求.5，前方有效.351m cap≈.07349，在14.02s/进度.8961m发生segment_deadline。需有界预算适应限速，仍保留无进展/总资源限制。
+另可补：暂停中B取消保存剩余路线checkpoint（目前仅guard abort会保存）；当前暂停恢复不会产生真正侧绕，只重新检查原目标后续行。
+
+主动绕行前提未具备
+ZED只有UVC未校正图像15fps，每眼672x376，无内参/外参验证/深度；机器只有Intel显卡，无CUDA/SDK。旧repo SGBM未校正且焦距硬编码，不能直接拿来做米制避障。四向点测距不能验证整个车身扫掠区域。要真正绕行需补双目标定/外参/深度质量/局部占据与路径空间验证，未知不清空。不把原路线转弯说成避障。
+
+关机措施与开机保护
+- 用户关机时最新手柄输入又A=true/neutral=false且vy=-.1087m/s；立即执行授权停机，没有要求再确认。
+- 已停止social/base/GUI；14臂status_nibble全0；base ExecStopPost轮毂controlword=0、fault=0、电流0，初次残余-0.1RPM，随后再次hub_stop核验。
+- 为防明天自动运行半成品，设置/etc/systemd/system/svtrobo-social.service.d/90-motion-plans-maintenance.conf：ExecStart保留--execute --resident-arms，暂去掉--motion-plans。原手柄底盘/方向键social与GUI自启动保持enabled，只有GUI新路线执行后台暂不加载。
+- 全部完善、离线回归、板端colcon build --packages-select svtrobo_swerve、确认source/install一致后，在idle/B退出时移除上述drop-in并daemon-reload，重启base/social/GUI，重新预览；不要现在直接删保护或启动旧票据。
+- 备份log/shutdown_20261102_2330/：运行遥测、末次状态、停机日志、unfinished_route_update.tar.gz，finish_shutdown.sh（停采集和安装维护drop-in，不含密码）。源码原文件和保存路线均完整保留。
+
+最终复核：第二次hub_stop双节点controlword/fault/speed/current全部0，9项系统控制/采集服务MainPID=0；GUI已停止，原base/social仍enabled。准备执行Ubuntu延迟1分钟关机。
+Ubuntu已确认安排2026-11-02 23:33:00 CST关机（sudo shutdown -h +1成功）。

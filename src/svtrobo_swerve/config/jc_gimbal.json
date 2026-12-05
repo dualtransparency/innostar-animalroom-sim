@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "control_owner": "direct_can",
+  "bitrate": 1000000,
+  "adapter": {
+    "usb_device_path": "/sys/devices/pci0000:00/0000:00:14.0/usb1/1-4/1-4.1",
+    "vid": "0c72",
+    "pid": "000c",
+    "channel": 0
+  },
+  "axes": {
+    "yaw": {"id": 3, "direction": 1, "zero_deg": 0.0, "min_deg": -60.0, "max_deg": 60.0},
+    "pitch": {"id": 1, "direction": 1, "zero_deg": 0.0, "min_deg": -30.0, "max_deg": 30.0}
+  },
+  "max_step_deg": 30.0,
+  "min_voltage_v": 7.0,
+  "voltage_policy": "warn",
+  "max_rpm": 10
+}

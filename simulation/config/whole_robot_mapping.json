@@ -1,0 +1,1047 @@
+{
+  "schema_version": 2,
+  "formula": "model = sign * unit_scale * (source - source_reference) + model_reference",
+  "units": "SI, radian rotations / metre translations",
+  "input_contract": "Named joint positions. O6 SDK 0..255 is raw, not radians. RPM is velocity, not position.",
+  "partial_samples": "A new offline snapshot leaves omitted joints at CAD reference; omission is explicitly reported, never represented as measured zero.",
+  "ignore_source_names": [],
+  "joints": [
+    {
+      "source_name": "lift_motor_revolutions",
+      "model_joint": "lift_joint",
+      "source_unit": "raw",
+      "model_unit": "m",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Upstream already divides encoder counts by 131072. Cannot use motor revolutions as metres. CAD carriage height = 1.3713605457 + q metres; zero CAD pose is not current measured height.",
+      "preview_enabled": false,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "ros_scalar",
+        "topic": "/aimotor/position_state",
+        "physical_unit": "motor_revolutions",
+        "hardware_timestamp_available": false
+      },
+      "calibration_pending": [
+        "metres_per_motor_revolution",
+        "height_reference",
+        "measured_travel",
+        "hardware_feedback_freshness"
+      ]
+    },
+    {
+      "source_name": "openarm_right_joint1",
+      "model_joint": "openarm_right_joint1",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "right",
+        "bus": "can1",
+        "motor_id": 1,
+        "joint_name": "openarm_right_joint1",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "openarm_right_joint2",
+      "model_joint": "openarm_right_joint2",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "right",
+        "bus": "can1",
+        "motor_id": 2,
+        "joint_name": "openarm_right_joint2",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "openarm_right_joint3",
+      "model_joint": "openarm_right_joint3",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "right",
+        "bus": "can1",
+        "motor_id": 3,
+        "joint_name": "openarm_right_joint3",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "openarm_right_joint4",
+      "model_joint": "openarm_right_joint4",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Native positive right-elbow motion was observed bending forward in prior physical tests. CAD FK with model +0.1 rad moves wrist -X (~21.8 mm), so use model=-native for this elbow. This reconciles semantic preview and live mirror; exact encoder-to-CAD zero and full physical mapping remain uncalibrated.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "right",
+        "bus": "can1",
+        "motor_id": 4,
+        "joint_name": "openarm_right_joint4",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ],
+      "relative_sign_inferred": true
+    },
+    {
+      "source_name": "openarm_right_joint5",
+      "model_joint": "openarm_right_joint5",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "right",
+        "bus": "can1",
+        "motor_id": 5,
+        "joint_name": "openarm_right_joint5",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "openarm_right_joint6",
+      "model_joint": "openarm_right_joint6",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "right",
+        "bus": "can1",
+        "motor_id": 6,
+        "joint_name": "openarm_right_joint6",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "openarm_right_joint7",
+      "model_joint": "openarm_right_joint7",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "right",
+        "bus": "can1",
+        "motor_id": 7,
+        "joint_name": "openarm_right_joint7",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "openarm_left_joint1",
+      "model_joint": "openarm_left_joint1",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "left",
+        "bus": "can0",
+        "motor_id": 1,
+        "joint_name": "openarm_left_joint1",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "openarm_left_joint2",
+      "model_joint": "openarm_left_joint2",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "left",
+        "bus": "can0",
+        "motor_id": 2,
+        "joint_name": "openarm_left_joint2",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "openarm_left_joint3",
+      "model_joint": "openarm_left_joint3",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "left",
+        "bus": "can0",
+        "motor_id": 3,
+        "joint_name": "openarm_left_joint3",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "openarm_left_joint4",
+      "model_joint": "openarm_left_joint4",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "left",
+        "bus": "can0",
+        "motor_id": 4,
+        "joint_name": "openarm_left_joint4",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "openarm_left_joint5",
+      "model_joint": "openarm_left_joint5",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "left",
+        "bus": "can0",
+        "motor_id": 5,
+        "joint_name": "openarm_left_joint5",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "openarm_left_joint6",
+      "model_joint": "openarm_left_joint6",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "left",
+        "bus": "can0",
+        "motor_id": 6,
+        "joint_name": "openarm_left_joint6",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "openarm_left_joint7",
+      "model_joint": "openarm_left_joint7",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Motor ID/name and radian decoder verified. sign=+1, source_reference=0, model_reference=0 are preview hypotheses, not measured CAD alignment.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "arm",
+        "side": "left",
+        "bus": "can0",
+        "motor_id": 7,
+        "joint_name": "openarm_left_joint7",
+        "topic": "/svtrobo/telemetry/joint_states"
+      },
+      "calibration_pending": [
+        "physical_sign",
+        "encoder_zero_to_CAD_reference"
+      ]
+    },
+    {
+      "source_name": "steering_front_right",
+      "model_joint": "front_right_steer_joint",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Published angle already equals wrap(raw - calibrated_zero). Do not subtract zero twice. Array order FL,FR,RL,RR. CAD axis +Z and forward rolling axis agree by convention; positive direction requires visual verification.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "ros_array",
+        "topic": "/all_steering_angles",
+        "index": 1,
+        "expected_length": 4,
+        "bus": "can2",
+        "hardware_timestamp_available": false
+      },
+      "upstream_applied_zero_rad": 8.1967,
+      "zero_evidence": "log/zero_calibration_20261015_172754/straight_trial_result.json",
+      "calibration_pending": [
+        "positive_axis_visual_confirmation",
+        "hardware_feedback_freshness"
+      ]
+    },
+    {
+      "source_name": "wheel_encoder_front_right",
+      "model_joint": "front_right_wheel_joint",
+      "source_unit": "encoder_counts",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Publisher labels front CH1 as FL and CH2 as FR; actual wiring/control is CH1=FR, CH2=FL. Encoder signs from passive forward push. RPM publisher negates raw values, so its correction sign is opposite. Never treat RPM as position.",
+      "preview_enabled": false,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "ros_array",
+        "topic": "/all_wheel_position",
+        "index": 0,
+        "expected_length": 4,
+        "bus": "can3",
+        "hardware_timestamp_available": false
+      },
+      "velocity_feedback": {
+        "topic": "/all_wheel_rpm",
+        "index": 0,
+        "sign_to_model": 1,
+        "scale_rpm_to_rad_s": 0.10471975511965977
+      },
+      "sign_evidence": "log/zero_calibration_20261015_172754/direction_measurement.json",
+      "calibration_pending": [
+        "counts_per_output_revolution",
+        "phase_reference",
+        "hardware_feedback_freshness"
+      ]
+    },
+    {
+      "source_name": "steering_front_left",
+      "model_joint": "front_left_steer_joint",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Published angle already equals wrap(raw - calibrated_zero). Do not subtract zero twice. Array order FL,FR,RL,RR. CAD axis +Z and forward rolling axis agree by convention; positive direction requires visual verification.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "ros_array",
+        "topic": "/all_steering_angles",
+        "index": 0,
+        "expected_length": 4,
+        "bus": "can2",
+        "hardware_timestamp_available": false
+      },
+      "upstream_applied_zero_rad": 6.0768,
+      "zero_evidence": "log/zero_calibration_20261015_172754/straight_trial_result.json",
+      "calibration_pending": [
+        "positive_axis_visual_confirmation",
+        "hardware_feedback_freshness"
+      ]
+    },
+    {
+      "source_name": "wheel_encoder_front_left",
+      "model_joint": "front_left_wheel_joint",
+      "source_unit": "encoder_counts",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Publisher labels front CH1 as FL and CH2 as FR; actual wiring/control is CH1=FR, CH2=FL. Encoder signs from passive forward push. RPM publisher negates raw values, so its correction sign is opposite. Never treat RPM as position.",
+      "preview_enabled": false,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "ros_array",
+        "topic": "/all_wheel_position",
+        "index": 1,
+        "expected_length": 4,
+        "bus": "can3",
+        "hardware_timestamp_available": false
+      },
+      "velocity_feedback": {
+        "topic": "/all_wheel_rpm",
+        "index": 1,
+        "sign_to_model": -1,
+        "scale_rpm_to_rad_s": 0.10471975511965977
+      },
+      "sign_evidence": "log/zero_calibration_20261015_172754/direction_measurement.json",
+      "calibration_pending": [
+        "counts_per_output_revolution",
+        "phase_reference",
+        "hardware_feedback_freshness"
+      ]
+    },
+    {
+      "source_name": "steering_rear_right",
+      "model_joint": "rear_right_steer_joint",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Published angle already equals wrap(raw - calibrated_zero). Do not subtract zero twice. Array order FL,FR,RL,RR. CAD axis +Z and forward rolling axis agree by convention; positive direction requires visual verification.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "ros_array",
+        "topic": "/all_steering_angles",
+        "index": 3,
+        "expected_length": 4,
+        "bus": "can2",
+        "hardware_timestamp_available": false
+      },
+      "upstream_applied_zero_rad": 12.0477,
+      "zero_evidence": "log/zero_calibration_20261015_172754/straight_trial_result.json",
+      "calibration_pending": [
+        "positive_axis_visual_confirmation",
+        "hardware_feedback_freshness"
+      ]
+    },
+    {
+      "source_name": "wheel_encoder_rear_right",
+      "model_joint": "rear_right_wheel_joint",
+      "source_unit": "encoder_counts",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Publisher labels front CH1 as FL and CH2 as FR; actual wiring/control is CH1=FR, CH2=FL. Encoder signs from passive forward push. RPM publisher negates raw values, so its correction sign is opposite. Never treat RPM as position.",
+      "preview_enabled": false,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "ros_array",
+        "topic": "/all_wheel_position",
+        "index": 3,
+        "expected_length": 4,
+        "bus": "can3",
+        "hardware_timestamp_available": false
+      },
+      "velocity_feedback": {
+        "topic": "/all_wheel_rpm",
+        "index": 3,
+        "sign_to_model": 1,
+        "scale_rpm_to_rad_s": 0.10471975511965977
+      },
+      "sign_evidence": "log/zero_calibration_20261015_172754/direction_measurement.json",
+      "calibration_pending": [
+        "counts_per_output_revolution",
+        "phase_reference",
+        "hardware_feedback_freshness"
+      ]
+    },
+    {
+      "source_name": "steering_rear_left",
+      "model_joint": "rear_left_steer_joint",
+      "source_unit": "rad",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": 1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Published angle already equals wrap(raw - calibrated_zero). Do not subtract zero twice. Array order FL,FR,RL,RR. CAD axis +Z and forward rolling axis agree by convention; positive direction requires visual verification.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "ros_array",
+        "topic": "/all_steering_angles",
+        "index": 2,
+        "expected_length": 4,
+        "bus": "can2",
+        "hardware_timestamp_available": false
+      },
+      "upstream_applied_zero_rad": 3.7062,
+      "zero_evidence": "log/zero_calibration_20261015_172754/straight_trial_result.json",
+      "calibration_pending": [
+        "positive_axis_visual_confirmation",
+        "hardware_feedback_freshness"
+      ]
+    },
+    {
+      "source_name": "wheel_encoder_rear_left",
+      "model_joint": "rear_left_wheel_joint",
+      "source_unit": "encoder_counts",
+      "model_unit": "rad",
+      "source_reference": 0.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": null,
+      "notes": "Publisher labels front CH1 as FL and CH2 as FR; actual wiring/control is CH1=FR, CH2=FL. Encoder signs from passive forward push. RPM publisher negates raw values, so its correction sign is opposite. Never treat RPM as position.",
+      "preview_enabled": false,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "ros_array",
+        "topic": "/all_wheel_position",
+        "index": 2,
+        "expected_length": 4,
+        "bus": "can3",
+        "hardware_timestamp_available": false
+      },
+      "velocity_feedback": {
+        "topic": "/all_wheel_rpm",
+        "index": 2,
+        "sign_to_model": 1,
+        "scale_rpm_to_rad_s": 0.10471975511965977
+      },
+      "sign_evidence": "log/zero_calibration_20261015_172754/direction_measurement.json",
+      "calibration_pending": [
+        "counts_per_output_revolution",
+        "phase_reference",
+        "hardware_feedback_freshness"
+      ]
+    },
+    {
+      "source_name": "o6_right_raw_1",
+      "model_joint": "rh_thumb_cmc_yaw",
+      "source_unit": "raw",
+      "model_unit": "rad",
+      "source_reference": 255.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": 0.005333333333333334,
+      "notes": "SDK channel order and inversion verified from local source. Preserve SDK angular range; do not clamp/rescale to fit URDF. Physical angular calibration pending.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "hand_raw",
+        "side": "right",
+        "bus": "can1",
+        "can_id": 39,
+        "channel": 1
+      },
+      "calibration_pending": [
+        "raw_angle_physical_validation"
+      ]
+    },
+    {
+      "source_name": "o6_right_raw_0",
+      "model_joint": "rh_thumb_cmc_pitch",
+      "source_unit": "raw",
+      "model_unit": "rad",
+      "source_reference": 255.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": 0.0022745098039215683,
+      "notes": "SDK channel order and inversion verified from local source. Preserve SDK angular range; do not clamp/rescale to fit URDF. Physical angular calibration pending.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "hand_raw",
+        "side": "right",
+        "bus": "can1",
+        "can_id": 39,
+        "channel": 0
+      },
+      "calibration_pending": [
+        "raw_angle_physical_validation"
+      ]
+    },
+    {
+      "source_name": "o6_right_raw_2",
+      "model_joint": "rh_index_mcp_pitch",
+      "source_unit": "raw",
+      "model_unit": "rad",
+      "source_reference": 255.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": 0.006274509803921569,
+      "notes": "SDK channel order and inversion verified from local source. Preserve SDK angular range; do not clamp/rescale to fit URDF. Physical angular calibration pending.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "hand_raw",
+        "side": "right",
+        "bus": "can1",
+        "can_id": 39,
+        "channel": 2
+      },
+      "calibration_pending": [
+        "raw_angle_physical_validation"
+      ]
+    },
+    {
+      "source_name": "o6_right_raw_3",
+      "model_joint": "rh_middle_mcp_pitch",
+      "source_unit": "raw",
+      "model_unit": "rad",
+      "source_reference": 255.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": 0.006274509803921569,
+      "notes": "SDK channel order and inversion verified from local source. Preserve SDK angular range; do not clamp/rescale to fit URDF. Physical angular calibration pending.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "hand_raw",
+        "side": "right",
+        "bus": "can1",
+        "can_id": 39,
+        "channel": 3
+      },
+      "calibration_pending": [
+        "raw_angle_physical_validation"
+      ]
+    },
+    {
+      "source_name": "o6_right_raw_4",
+      "model_joint": "rh_ring_mcp_pitch",
+      "source_unit": "raw",
+      "model_unit": "rad",
+      "source_reference": 255.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": 0.006274509803921569,
+      "notes": "SDK channel order and inversion verified from local source. Preserve SDK angular range; do not clamp/rescale to fit URDF. Physical angular calibration pending.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "hand_raw",
+        "side": "right",
+        "bus": "can1",
+        "can_id": 39,
+        "channel": 4
+      },
+      "calibration_pending": [
+        "raw_angle_physical_validation"
+      ]
+    },
+    {
+      "source_name": "o6_right_raw_5",
+      "model_joint": "rh_pinky_mcp_pitch",
+      "source_unit": "raw",
+      "model_unit": "rad",
+      "source_reference": 255.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": 0.006274509803921569,
+      "notes": "SDK channel order and inversion verified from local source. Preserve SDK angular range; do not clamp/rescale to fit URDF. Physical angular calibration pending.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "hand_raw",
+        "side": "right",
+        "bus": "can1",
+        "can_id": 39,
+        "channel": 5
+      },
+      "calibration_pending": [
+        "raw_angle_physical_validation"
+      ]
+    },
+    {
+      "source_name": "o6_left_raw_1",
+      "model_joint": "lh_thumb_cmc_yaw",
+      "source_unit": "raw",
+      "model_unit": "rad",
+      "source_reference": 255.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": 0.005333333333333334,
+      "notes": "SDK channel order and inversion verified from local source. Preserve SDK angular range; do not clamp/rescale to fit URDF. Physical angular calibration pending. SDK maximum 1.36 rad differs from URDF upper limit 1.30 rad; report conflict explicitly.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "hand_raw",
+        "side": "left",
+        "bus": "can0",
+        "can_id": 40,
+        "channel": 1
+      },
+      "calibration_pending": [
+        "raw_angle_physical_validation"
+      ]
+    },
+    {
+      "source_name": "o6_left_raw_0",
+      "model_joint": "lh_thumb_cmc_pitch",
+      "source_unit": "raw",
+      "model_unit": "rad",
+      "source_reference": 255.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": 0.0022745098039215683,
+      "notes": "SDK channel order and inversion verified from local source. Preserve SDK angular range; do not clamp/rescale to fit URDF. Physical angular calibration pending.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "hand_raw",
+        "side": "left",
+        "bus": "can0",
+        "can_id": 40,
+        "channel": 0
+      },
+      "calibration_pending": [
+        "raw_angle_physical_validation"
+      ]
+    },
+    {
+      "source_name": "o6_left_raw_2",
+      "model_joint": "lh_index_mcp_pitch",
+      "source_unit": "raw",
+      "model_unit": "rad",
+      "source_reference": 255.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": 0.006274509803921569,
+      "notes": "SDK channel order and inversion verified from local source. Preserve SDK angular range; do not clamp/rescale to fit URDF. Physical angular calibration pending.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "hand_raw",
+        "side": "left",
+        "bus": "can0",
+        "can_id": 40,
+        "channel": 2
+      },
+      "calibration_pending": [
+        "raw_angle_physical_validation"
+      ]
+    },
+    {
+      "source_name": "o6_left_raw_3",
+      "model_joint": "lh_middle_mcp_pitch",
+      "source_unit": "raw",
+      "model_unit": "rad",
+      "source_reference": 255.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": 0.006274509803921569,
+      "notes": "SDK channel order and inversion verified from local source. Preserve SDK angular range; do not clamp/rescale to fit URDF. Physical angular calibration pending.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "hand_raw",
+        "side": "left",
+        "bus": "can0",
+        "can_id": 40,
+        "channel": 3
+      },
+      "calibration_pending": [
+        "raw_angle_physical_validation"
+      ]
+    },
+    {
+      "source_name": "o6_left_raw_4",
+      "model_joint": "lh_ring_mcp_pitch",
+      "source_unit": "raw",
+      "model_unit": "rad",
+      "source_reference": 255.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": 0.006274509803921569,
+      "notes": "SDK channel order and inversion verified from local source. Preserve SDK angular range; do not clamp/rescale to fit URDF. Physical angular calibration pending.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "hand_raw",
+        "side": "left",
+        "bus": "can0",
+        "can_id": 40,
+        "channel": 4
+      },
+      "calibration_pending": [
+        "raw_angle_physical_validation"
+      ]
+    },
+    {
+      "source_name": "o6_left_raw_5",
+      "model_joint": "lh_pinky_mcp_pitch",
+      "source_unit": "raw",
+      "model_unit": "rad",
+      "source_reference": 255.0,
+      "model_reference": 0.0,
+      "sign": -1,
+      "calibrated": false,
+      "counts_per_output_revolution": null,
+      "scale_to_model_unit": 0.006274509803921569,
+      "notes": "SDK channel order and inversion verified from local source. Preserve SDK angular range; do not clamp/rescale to fit URDF. Physical angular calibration pending.",
+      "preview_enabled": true,
+      "identity_and_unit_verified": true,
+      "feedback": {
+        "kind": "hand_raw",
+        "side": "left",
+        "bus": "can0",
+        "can_id": 40,
+        "channel": 5
+      },
+      "calibration_pending": [
+        "raw_angle_physical_validation"
+      ]
+    }
+  ],
+  "purpose": "Host-specific read-only candidate mapping; not a real-motion controller",
+  "model_urdf": "URDF/mobile_robot_original/urdf/mobile_robot_original.urdf",
+  "model_scene": "URDF/mobile_robot_original/mujoco/scene.xml",
+  "source_archive_sha256": "bda569ae58e7931046e1c8f6d4f7d01c0859f11c17a707bb7115d7291a785cd5",
+  "model_sha256": "b7bb177cd3092a658ebbf8e4e8a64f9507060661b2a044981ab07d9101ca3faf",
+  "hardware_control_available": false,
+  "base_pose_source": null,
+  "geometry_policy": "User-supplied dimensions, joint origins and axes retained unchanged. Mapping is maintained separately.",
+  "physical_mapping": {
+    "can0": "left",
+    "can1": "right"
+  },
+  "feedback_timeout_seconds": 0.5,
+  "chassis_geometry": {
+    "source": "user_supplied_URDF",
+    "frame": "base_link, x forward y left z up",
+    "module_xy_m": {
+      "front_left": [
+        0.175,
+        0.175
+      ],
+      "front_right": [
+        0.175,
+        -0.175
+      ],
+      "rear_left": [
+        -0.175,
+        0.175
+      ],
+      "rear_right": [
+        -0.175,
+        -0.175
+      ]
+    },
+    "center_to_module_radius_m": 0.24748737341529162,
+    "wheel_collision_proxy_radius_m": 0.103,
+    "control_config_radius_m_unchanged": 0.0875,
+    "control_wheel_perimeter_m_unchanged": 0.647,
+    "note": "Geometry discrepancy is recorded for later odometry/controller review. This file does not modify the active chassis controller."
+  },
+  "known_conflicts": [
+    {
+      "id": "left_thumb_yaw_limit",
+      "sdk_max_rad": 1.36,
+      "urdf_max_rad": 1.3,
+      "resolution": "retain measured/SDK value, flag outside range; do not silently rescale"
+    },
+    {
+      "id": "left_thumb_mimic_limit",
+      "parent_max_rad": 0.58,
+      "multiplier": 2.29,
+      "implied_child_max_rad": 1.3281999999999998,
+      "child_urdf_max_rad": 1.08,
+      "resolution": "preserve supplied mimic, report range conflict; not eligible for real execution"
+    },
+    {
+      "id": "preview_only_limits",
+      "resolution": "arm effort=1, velocity=1, range=+-pi and lift -0.6..0 are model preview values, not hardware-certified limits"
+    }
+  ],
+  "scene_sha256": "e8294593eb4249d5b976202da71e6d15270dcd6db752dfc1a30ead4b7ccb083c",
+  "reference_observation": {
+    "file": "log/whole_robot_mapping_20261016/user_reference_pose.json",
+    "description_zh": "双臂伸直；左右掌心朝内前，大概 60 度朝内；大拇指翘起指向正前方。",
+    "source_reference_offsets_set_from_this_observation": false,
+    "note": "Static observation helps check approximate CAD posture and mounting clocking, but does not determine per-joint signs or exact encoder zeros.",
+    "mount_clocking_hypothesis": {
+      "interpretation": "If the stated 60 degrees is measured from robot forward toward the body centre, CAD hand local +X at +/-90 degrees suggests approximately 30 degrees of clocking difference. This is not a uniquely identified flange or encoder correction.",
+      "candidate_global_yaw_delta_degrees": {
+        "left": 30.0,
+        "right": -30.0
+      },
+      "applied": false
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "revision": "v2",
+  "units": "metres; radians",
+  "frame_convention": "ROS x forward, y left, z up; each sensing frame +X points outward",
+  "radius_m": 0.015,
+  "body_depth_m": 0.018,
+  "deck_top_z_m": 0.2745,
+  "height_above_deck_m": 0.026,
+  "sensing_face_offset_m": 0.0027,
+  "placement_status": "Restores the previously agreed four top-deck edge probes. CAD deck edge locations verified; 26 mm height and exact clip dimensions still require physical measurement.",
+  "sensors": [
+    {"name": "front", "link_xyz": [0.230, 0.0, 0.3005], "yaw": 0.0, "source_suffix": "FRONT"},
+    {"name": "rear", "link_xyz": [-0.230, 0.0, 0.3005], "yaw": 3.141592653589793, "source_suffix": "REAR"},
+    {"name": "left", "link_xyz": [0.0, 0.277, 0.3005], "yaw": 1.5707963267948966, "source_suffix": "LEFT"},
+    {"name": "right", "link_xyz": [0.0, -0.277, 0.3005], "yaw": -1.5707963267948966, "source_suffix": "RIGHT"}
+  ]
+}

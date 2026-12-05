@@ -1,0 +1,55 @@
+/**:
+  ros__parameters:
+    # USB WirelessGamepad（板端：ls /dev/input/by-id/ → ...-joystick -> js0）
+    device_path: "/dev/input/js0"
+
+    deadzone: 0.15
+    deadzone.remap: true
+    axis.smoothing_alpha: 0.0
+    ramp.norm_accel: 0.5
+    ramp.norm_decel: 0.8
+    ramp.norm_angular_accel: 0.8
+    ramp.norm_angular_decel: 4.0
+    publish_rate: 25.0
+    debug.log_axes: true
+    safety.gate_until_first_a: true
+    safety.require_deadman: false
+    safety.estop_latch: true
+    safety.input_timeout_sec: 1.0
+    startup.zero_cmd_sec: 0.0
+    # false=无速度时不刷 /svtrobot_cmd；松杆/刹停只补发一次全 0
+    cmd_vel.publish_always: false
+
+    velocity.max_linear: 1.0
+    velocity.max_angular: 1.0
+    velocity.angular_scale: 5.0
+
+    invert.left_x: true
+    invert.right_x: true
+    disable_left_x_when_right_active: false
+
+    speed_scale.min: 0.25
+    speed_scale.max: 1.0
+    speed_scale.hard_max: 1.5
+    speed_scale.initial: 0.25
+    speed_scale.step: 0.05
+    # f710/ps2 共用：当前速度缩放反馈（std_msgs/Float32）
+    speed_scale_topic: "/teleop_speed_scale"
+
+    lift.speed: 500
+
+    # jstest 映射（用户实测）
+    # 左摇杆左右 → 平移；前后 → 前进；右摇杆 → 转向
+    axis.left_x: 0     # 平移 linear.y（若左右推杆时动的是 Axes1，改成 1 并与 left_y 对调）
+    axis.left_y: 1     # 前后 linear.x
+    axis.right_x: 2    # 转向 angular.z
+    axis.lt: 4
+    axis.rt: 5
+
+    # A=2，B=1；降=4，升=5；减速=6，加速=7
+    button.a: 2
+    button.b: 1
+    button.lb: 4
+    button.rb: 5
+    button.lt: 6
+    button.rt: 7
