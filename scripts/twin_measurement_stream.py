@@ -14,7 +14,7 @@ from twin_image_presentation import rotate_image
 
 
 def read_measurements(snapshot_reader, image_reader, telemetry_dir,
-                      previous_images=None, previous_versions=None):
+                      previous_images=None, previous_versions=None, *, images_enabled=True):
     started = time.perf_counter()
     cached = dict(previous_images or {})
     hashes = dict(previous_versions or {})
@@ -25,6 +25,8 @@ def read_measurements(snapshot_reader, image_reader, telemetry_dir,
         for attempt in range(2):
             snapshot = snapshot_reader()
             decoded, versions, failed = {}, {}, False
+            if not images_enabled:
+                break  # Keep telemetry fresh without loading any bitmap files.
             refs = snapshot.get('image_refs', {})
             for key in ('left', 'depth_left', 'depth', 'thermal'):
                 info = refs.get(key, {})
@@ -77,6 +79,22 @@ class LatestMeasurements:
         self._errors = 0
         self._max_read_s = 0.
         self._completed_at = None
+        self._images_enabled = True
+        self._image_generation = 0
+
+    def set_images_enabled(self, enabled):
+        """GUI preview policy only; never touches shared camera acquisition."""
+        enabled = bool(enabled)
+        with self._lock:
+            if enabled == self._images_enabled:
+                return
+            self._images_enabled = enabled
+            self._image_generation += 1
+            # Discard cached previews immediately. An in-flight read from the
+            # previous generation is also discarded before publication below.
+            if self._result is not None:
+                self._result = (self._result[0], {}, {}, self._result[3])
+                self._sequence += 1
 
     def start(self):
         if self._thread is None and self.snapshot_reader is not None:
@@ -89,14 +107,18 @@ class LatestMeasurements:
         images, versions = {}, {}
         while not self._stop.is_set():
             started = time.monotonic()
+            with self._lock:
+                enabled, generation = self._images_enabled, self._image_generation
             try:
                 result = read_measurements(self.snapshot_reader, self.image_reader,
-                                           self.telemetry_dir, images, versions)
+                                           self.telemetry_dir, images, versions, images_enabled=enabled)
             except Exception as exc:
                 # Surface unexpected reader failures, never leave a frozen
                 # apparently healthy latest result in the mailbox.
                 result = ({'error': str(exc)}, {}, {}, time.monotonic()-started)
             with self._lock:
+                if generation != self._image_generation or not self._images_enabled:
+                    result = (result[0], {}, {}, result[3])
                 for key, digest in result[2].items():
                     if digest != versions.get(key):
                         self._image_counts[key] = self._image_counts.get(key, 0)+1
@@ -122,7 +144,8 @@ class LatestMeasurements:
             return dict(samples=self._sequence, errors=self._errors,
                         new_images=dict(self._image_counts), max_read_ms=self._max_read_s*1000,
                         elapsed_s=time.monotonic()-self._started_at if self._started_at else 0.,
-                        poll_hz=1./self.period, mailbox_capacity=1)
+                        poll_hz=1./self.period, mailbox_capacity=1,
+                        images_enabled=self._images_enabled)
 
     def close(self):
         self._stop.set()

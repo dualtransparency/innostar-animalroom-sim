@@ -1,0 +1,41 @@
+Original animal illustrations for the Welfare music-player UI
+Created: 2026-12-06
+Generation mode: built-in image_gen.imagegen, transparent_background=true.
+No API/CLI fallback, no external API key used.
+
+Style reference: assets/dengo/SOURCES.md and assets/dengo/botanical-line.svg, originally informed by https://dengo.com/.
+The cream/red/ink/warm-brown palette and editorial handmade tone are design references only.
+These are newly generated original characters, not Dengo official characters or copied brand mascots.
+No logos, words, green accents, headphones or clothing.
+The illustrations are decorative UI characters; they are not observational images or evidence of an animal's emotional state.
+
+Final files:
+- assets/welfare/ui/beagle.png
+- assets/welfare/ui/cynomolgus.png
+Both copied intact from the generated output; alpha transparency preserved.
+
+Source generated files:
+- /home/openarm/.codex/generated_images/01a24a65-d1eb-7301-bceb-0e3e934a1b27/exec-783b65b9-1ae1-421e-8a72-ac586047280a.png
+- /home/openarm/.codex/generated_images/01a24a65-d1eb-7301-bceb-0e3e934a1b27/exec-56d3c688-3371-4dd5-981f-c8e3686b2964.png
+
+FINAL PROMPT: BEAGLE
+Use case: stylized-concept.
+Asset type: an original square animal character illustration for the default music-player screen in a desktop animal-care application.
+Style/medium: warm, playful but calm editorial doodle, a few slightly irregular bold ink outlines, broad flat color shapes and very subtle handmade texture, reminiscent of contemporary artisan chocolate packaging. Original character, no copied mascot or brand mark.
+Scene/backdrop: fully transparent background with real alpha, no backdrop, no panel, no checkerboard, no ground shadow.
+Composition/framing: one complete seated animal centered, full body and tail visible, occupies around 60 percent of a square canvas, generous transparent margin on all sides, readable at 220 pixels.
+Color palette: warm cream #FFF7E6, ink black #302A24, warm caramel and cocoa browns; tiny restrained red #CA0000 facial accents if needed. Absolutely no green.
+Mood: gentle, friendly and settled, soft simple eyes, relaxed mouth, natural animal posture.
+Constraints: no text, no letters, no logo, no symbols, no headphones, no clothes, no collar, no accessories, no scenery, no props, no realism, no 3D, no extra animals.
+Subject: a recognizable small adult beagle dog, sitting comfortably with two long floppy caramel ears, cream-white muzzle and chest, dark cocoa saddle patch, soft round black nose, relaxed little paws and a small cream-tipped tail curving beside the body. Simplified balanced proportions, calm welcoming expression. Keep the silhouette distinct and natural.
+
+FINAL PROMPT: CYNOMOLGUS MACAQUE
+Use case: stylized-concept.
+Asset type: an original square animal character illustration for the default music-player screen in a desktop animal-care application.
+Style/medium: warm, playful but calm editorial doodle, a few slightly irregular bold ink outlines, broad flat color shapes and very subtle handmade texture, reminiscent of contemporary artisan chocolate packaging. Original character, no copied mascot or brand mark.
+Scene/backdrop: fully transparent background with real alpha, no backdrop, no panel, no checkerboard, no ground shadow.
+Composition/framing: one complete seated animal centered, full body and tail visible, occupies around 60 percent of a square canvas, generous transparent margin on all sides, readable at 220 pixels.
+Color palette: warm cream #FFF7E6, ink black #302A24, warm caramel and cocoa browns; tiny restrained red #CA0000 facial accents if needed. Absolutely no green.
+Mood: gentle, friendly and settled, soft simple eyes, relaxed mouth, natural animal posture.
+Constraints: no text, no letters, no logo, no symbols, no headphones, no clothes, no collar, no accessories, no scenery, no props, no realism, no 3D, no extra animals.
+Subject: one recognizable cynomolgus macaque (Macaca fascicularis, long-tailed macaque / crab-eating macaque), sitting comfortably. Warm brown fur, lighter cream chest, light warm peach-tan bare oval face, rounded ears, subtle short crown hair, gentle small eyes. Long slender tail curls loosely to one side and is fully visible. Natural monkey anatomy, both hands resting calmly on its knees, friendly restrained expression. Clearly a macaque, not a chimpanzee, gorilla, capuchin or human.

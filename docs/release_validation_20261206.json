@@ -1,0 +1,39 @@
+{
+  "version": "dengo-pre-canfix-2026-12-06",
+  "scope": "Source publication validation; no physical robot execution or driver changes",
+  "publication_tests": [
+    {
+      "suite": "test_engineer_*.py",
+      "passed": 164
+    },
+    {
+      "suite": "test_welfare_*.py",
+      "passed": 93,
+      "fixtures": "23 local stimulus files restored, ignored by Git"
+    },
+    {
+      "suite": "test_camera_preview_toggle.py",
+      "passed": 5
+    },
+    {
+      "check": "restore_release_dependencies.py --check",
+      "passed": true,
+      "meshes": 110,
+      "optional_tiny1c_binary": "not restored"
+    },
+    {
+      "check": "git diff --check",
+      "passed": true
+    },
+    {
+      "check": "credential and large-file review",
+      "passed": true,
+      "media_excluded": true
+    }
+  ],
+  "known_limits": [
+    "peak_usb kernel log flood remains unresolved; this snapshot precedes driver repair",
+    "Stimulus media, downloaded speech model, virtual environments and host service state are not stored in Git",
+    "No new physical execution, collision or dynamics qualification is claimed"
+  ]
+}

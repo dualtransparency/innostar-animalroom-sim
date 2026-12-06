@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "kind": "local_welfare_media_manifest",
+  "included_in_git": false,
+  "restore_directory": "assets/welfare/media",
+  "files": [
+    {
+      "path": "assets/welfare/media/A01_stream.mp3",
+      "size_bytes": 1593840,
+      "sha256": "59a18db8c6fafbd3f3cec5c46bf5f878f5e55de76167a242119afcc4ac0f854e"
+    },
+    {
+      "path": "assets/welfare/media/A02_wind.mp3",
+      "size_bytes": 2784576,
+      "sha256": "94d8015169027ae21efdb88c7ed54b410cd516f9d59a9b6ac9cba0d073ae6def"
+    },
+    {
+      "path": "assets/welfare/media/A03_slow-jazz.mp3",
+      "size_bytes": 5973492,
+      "sha256": "d0c9319fe0e7e055f073ac81f52b56563bc151af823f7578374922788cf0e438"
+    },
+    {
+      "path": "assets/welfare/media/A04_satie.mp3",
+      "size_bytes": 7487656,
+      "sha256": "8cba6bb3da51066ad39520ec218a327bb6222d8fb32bc52f28a1e90b67756f70"
+    },
+    {
+      "path": "assets/welfare/media/A05_canon.mp3",
+      "size_bytes": 5226209,
+      "sha256": "9df89dce8ad078b94a76eb79802394fb1bca9f9bd2ed32e5b301c77042e88853"
+    },
+    {
+      "path": "assets/welfare/media/A06_moonlight.mp3",
+      "size_bytes": 8031452,
+      "sha256": "d77a45c1c866b1c88f9e848a229c4287c0a08a455025860e4154cf8f6395901d"
+    },
+    {
+      "path": "assets/welfare/media/A07_bach-air.mp3",
+      "size_bytes": 7539682,
+      "sha256": "5f9722f47f5de30c28f1960954cf0c97b6ef71fa259c2ce3a789f1c50d2d4d0a"
+    },
+    {
+      "path": "assets/welfare/media/A08_chopin-nocturne.mp3",
+      "size_bytes": 7490849,
+      "sha256": "d15a7adbaf51c242c128de05149280a9177d4b16530bb747d2ff7ff5f452814a"
+    },
+    {
+      "path": "assets/welfare/media/A09_mozart-k448-andante.mp3",
+      "size_bytes": 8835961,
+      "sha256": "61fec931ae88fe29933734bb64693c2ac56fc1c30641142fe179de193312fcc0"
+    },
+    {
+      "path": "assets/welfare/media/A10_harp-study-sample.mp3",
+      "size_bytes": 2441536,
+      "sha256": "e60ad2a9a5f6ab864ebcdb9e2a5e07f7ebd3115e6531cb98c9241f86c756f7f1"
+    },
+    {
+      "path": "assets/welfare/media/S00.jpg",
+      "size_bytes": 8789,
+      "sha256": "dc7adb4d211867eb845029314143c8f18f5a0a43198f34b4205b1fc2908a924a"
+    },
+    {
+      "path": "assets/welfare/media/S01.jpg",
+      "size_bytes": 195402,
+      "sha256": "6c3ffa705d53fe8b4f0c7cd458a9c4c8aadb0afd25e634d5f6d0ff4b724f7bb3"
+    },
+    {
+      "path": "assets/welfare/media/S02.jpg",
+      "size_bytes": 32309,
+      "sha256": "136200347520050dd11ab080f27eace8dc781db426c1e40485d2e4a4db9b3b26"
+    },
+    {
+      "path": "assets/welfare/media/V01_rhesus-adult-infant.mp4",
+      "size_bytes": 1995486,
+      "sha256": "3f437986ff8de45dd7060af3747497cad766a39d7df30ee928e11cfd262f96b7"
+    },
+    {
+      "path": "assets/welfare/media/V02_rhesus-social.mp4",
+      "size_bytes": 6661253,
+      "sha256": "6494192d2071d847582db0194d740f70802a106c952774d234403002474c301a"
+    },
+    {
+      "path": "assets/welfare/media/V03_cyno-grooming.mp4",
+      "size_bytes": 1901114,
+      "sha256": "2a5f12a05c424ea3676fe22b5af03afa2036c411a6140ac4e9cedb959f4b3335"
+    },
+    {
+      "path": "assets/welfare/media/V04_cyno-feeding.mp4",
+      "size_bytes": 4587855,
+      "sha256": "228f10ff6738ec1555770e0308377dc52262bc5e6adfa9fb664a21f64adeaaff"
+    },
+    {
+      "path": "assets/welfare/media/V06_forest-creek.mp4",
+      "size_bytes": 4017249,
+      "sha256": "db965ea69ffef5bb00281dc0feb36668c4632a58360e106784ecd6327c7d1818"
+    },
+    {
+      "path": "assets/welfare/media/V07_summer-leaves.mp4",
+      "size_bytes": 3381387,
+      "sha256": "64fcafb60f78d056fd2a1752eb28c1fbd7724db81874c408c8b062337ad30083"
+    },
+    {
+      "path": "assets/welfare/media/V08_animated-leaves.mp4",
+      "size_bytes": 1162653,
+      "sha256": "6e219f175e5ebbdf4c91191d9b12ac33c14480997bb0bb913a30bd11ef683ff6"
+    },
+    {
+      "path": "assets/welfare/media/V09_animated-river-duck.mp4",
+      "size_bytes": 717479,
+      "sha256": "aeeb531f194957e341e37290357d053f053761e61bcff4efcecaa65226c674ec"
+    },
+    {
+      "path": "assets/welfare/media/V10_dog_relax_1.mp4",
+      "size_bytes": 226963993,
+      "sha256": "9a245f8b17853d97911b22b55713698237822a5709d845053bc2c4463080cf08"
+    },
+    {
+      "path": "assets/welfare/media/V11_dog_relax_2.mp4",
+      "size_bytes": 369226294,
+      "sha256": "00c77f0dc8dd84c16f305c28fce14bb7a1489124572e134fbe5db5e9a2d1edc0"
+    }
+  ],
+  "note": "Copy the original stimulus media from the robot host and verify hashes; raw media are not part of the public source snapshot."
+}

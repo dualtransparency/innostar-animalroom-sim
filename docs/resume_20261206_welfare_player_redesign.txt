@@ -1,0 +1,73 @@
+Resume: Welfare music player and continuous programs — 2026-12-06
+
+User requests implemented
+- Removed automatic quiet intervals between media and after playback. Legacy
+  persisted quiet/interrupted state no longer blocks manual selection; it never
+  auto-resumes. Explicit Quiet observation is still a separate optional 90 s task.
+- Routine listening sequences run back-to-back. Beagle familiar-environment
+  sequence is A06 only, without a trailing S00 dark-screen segment.
+- Music defaults to a cream/red/ink Dengo pet player. Beagle and cynomolgus
+  illustrations are original generated assets. Real decoder position, status,
+  PCM level and chosen output device are visible. No fake sound meter.
+- Artwork is cached and refresh is capped at 5 Hz. Preview, Studio fullscreen,
+  optional separate screen share the same frame. Videos retain original frames.
+- Fixed next-segment synchronous decoder failures being swallowed while the
+  old segment's stopping guard was active; cancellation is now handled.
+- Nature scenes V06/V07 and Slow nature exploration V08 retain original sound.
+  Still / motion / sound deliberately retains its silent comparison segment.
+
+Audio findings
+- V06, V07 and V08 have AAC audio tracks with real nonzero decoded signal.
+  First 8 seconds: mean approximately -31.8, -30.1, -31.6 dBFS respectively.
+- MUTED was the preset's explicit mute setting, not a missing audio stream.
+- Existing USB output selection fix remains: refresh the current system default
+  before every segment, no automatic midsegment device switching.
+- Left system volume and per-segment 5/10/20 percent choices unchanged.
+- This turn's tests never opened an audio output. Audible output of the updated
+  app still needs the user's listening check. Browser speaker test already worked.
+
+Implementation
+scripts/welfare_media.py
+scripts/welfare_program.py
+scripts/welfare_media_ui.py
+scripts/welfare_music_ui.py
+simulation/config/welfare_media.json
+simulation/config/welfare_programs.json
+assets/welfare/ui/{beagle,cynomolgus}.png
+assets/welfare/ui/GENERATED_ASSETS.txt (full prompts and provenance)
+docs/welfare_media_player.md (usage and technical limits)
+
+Verification
+- 29 media/program tests passed (policy agent).
+- 17 UI regression tests passed, rerun after final wording changes.
+- 5 output-device selection regression tests passed (UI agent).
+- Real dashboard integration fixture passed: navigation, fullscreen, stop,
+  preserved preview/mission, no physical-client calls and cleanup isolation.
+- Real Qt decode-only smoke passed with QAudioOutput construction forbidden:
+  A06 to A07 without wait, visible music art and live PCM, immediate next program,
+  unmuted V06 to V07 with decoded video/audio, stop cancels remaining steps.
+- Python syntax and LF checks passed.
+- Evidence/screenshots: log/welfare_player_redesign_20261206/.
+
+Bilibili remains pending local file
+- BV1KT411g7v3, Relax My Dog缓解狗狗焦虑的音乐视频, RelaxMyDog,
+  2022-07-05, 1023.957 seconds. Public metadata retrieved with yt-dlp.
+- Public and ordinary logged-in download attempts returned HTTP 403/567.
+  No CAPTCHA/paywall bypass, no browser credentials exported, no unusable V10
+  registered. User will download locally and provide the file path.
+- Public sanitized metadata: log/welfare_bilibili_20261206/source_metadata.json.
+- Isolated downloader tools: ~/.local/share/dengo/media-tools/.
+- source_archive:null now supports future local imports while original 21-item
+  ZIP recovery retains original size/hash checks and preserves extra files.
+
+Runtime
+- Refreshed only the verified simulation-only Studio viewer using normal X11
+  close. Launched with --simulation-only --scenario dog --windowed --welfare.
+- No robot motion, CAN, ROS, driver or service changes; no automatic playback.
+- No system upgrade or user-file deletion; no Git push. Extensive older working
+  tree changes preexist and must not be reset.
+
+Start after closing the existing viewer
+cd ~/svtrobo_4ws
+bash scripts/start_digital_twin.sh --simulation-only --scenario dog --windowed --welfare
+Python/config-only change: no ROS build needed on this host.

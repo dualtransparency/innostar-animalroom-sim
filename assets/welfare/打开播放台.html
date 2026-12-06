@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>动物福利播放台</title>
+<style>
+:root{font-family:"Source Sans 3","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#142b28;background:#f1f4ef;font-size:16px;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}main{max-width:58rem;margin:0 auto;padding:clamp(1.2rem,4vw,3.3rem) 1rem 3rem}header{margin-bottom:1.4rem}h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.25;margin:.15rem 0 .5rem}header p,.note{color:#435a54}p{margin:.45rem 0;line-height:1.55}
+section{padding:1.15rem 1.25rem;border:1px solid #c4d0c6;border-radius:12px;background:#fff;margin:0 0 .8rem}h2{font-size:1.08rem;margin:0 0 .8rem}.bar,.pair{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}.pair{align-items:flex-start}.pair>label{flex:auto}.pair>label+label{flex:4 1 17rem}.label{display:block;margin-bottom:.32rem;font-weight:650}select,button{font:inherit}select{width:100%;padding:.5rem;border:1px solid #91a498;border-radius:6px;background:#fff;color:inherit}button{cursor:pointer;border:1px solid #829b8f;border-radius:7px;padding:.58rem .95rem;background:#fff;color:#173d31;font-weight:650}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #185fa5;outline-offset:3px}button:disabled,select:disabled{opacity:.55;cursor:default}button.primary{color:#fff;background:#236249;border-color:#236249}.stop{background:#853422;color:#fff;border-color:#853422;min-width:9rem}label.check{display:block;margin:.8rem 0;line-height:1.5}input[type=checkbox]{accent-color:#216449;vertical-align:-1px;width:1rem;height:1rem;margin-right:.45rem}#status{font-weight:650}#feedback{color:#5f301f}.compact{margin-top:.75rem;max-width:26rem}#details{margin-top:.6rem}.actions{position:sticky;bottom:.6rem;z-index:1;background:#e9f0e8;border-color:#aabdaa;box-shadow:0 .2rem .8rem #3b513218}.small{font-size:.9rem}.review{background:#faf8ef}#screenState{color:#375148}#liveTime{font-variant-numeric:tabular-nums} [hidden]{display:none!important}@media(max-width:32rem){section{padding:.9rem}.pair>label{flex-basis:100%}.actions .bar>*{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>动物福利播放台</h1><p>照护员在此选片和观察。动物侧窗口只呈现所选画面。</p></header>
+<section><h2>动物侧窗口</h2><div class="bar"><button type="button" id="openScreen">打开动物侧窗口</button><span id="screenState">尚未打开</span></div>
+<p class="note small">将动物侧窗口移到面向动物的显示器。窗口打开时保持暗屏。两侧窗口获得焦点时，按空格或 Esc 都可停播。</p></section>
+<section><h2>本次内容</h2>
+<div class="pair"><label><span class="label">动物</span><select id="species"><option>恒河猴</option><option>食蟹猴</option><option>比格犬</option></select></label>
+<label><span class="label">媒体编号与名称</span><select id="track"></select></label></div>
+<p id="details" class="note small"></p>
+<div id="stillFields" class="compact"><label><span class="label">听音频时的画面</span><select id="still"><option value="S00">S00 · 暗屏</option><option value="S01">S01 · 林溪岸边静帧</option><option value="S02">S02 · 夏日绿叶静帧</option></select></label></div>
+<div id="levelField" class="compact"><label><span class="label">本机播放器增益</span><select id="level"><option value=".05">5%</option><option value=".10">10%</option><option value=".20" selected>20%</option></select></label><p class="note small">首次使用前在空房测量动物耳位的实际声压，先调低设备音量，再校准。播放器百分比不能换算现场分贝。</p></div>
+<label id="muteField" class="check" hidden><input type="checkbox" id="mute">本次视频静音，仅观察对画面的反应</label>
+<label id="socialField" class="check" hidden><input type="checkbox" id="social">仅本次启用同类视频。我会观察是否出现威吓、回避或同伴冲突。</label>
+</section>
+<section><h2>开始前确认</h2>
+<label class="check"><input type="checkbox" id="consent">动物清醒，自愿靠近或触标，能随时离开。听得到或看得到媒体的同伴也可以回避。</label>
+<p class="note small">动物离开、回避，或有个体出现明显不适时，立即停播。每次播放最长 60 秒，结束后至少保留 60 秒安静时间。下一次需要重新确认并手动开始。</p></section>
+<section class="actions"><div class="bar"><button type="button" id="start" class="primary" disabled>开始本段</button><button type="button" id="stop" class="stop">立即停播</button><span id="status" role="status">待机</span><span id="liveTime" aria-hidden="true"></span></div><p id="feedback" role="status" class="small"></p></section>
+<section id="reviewSection" class="review" hidden><h2>仅供照护员审阅</h2><p id="reviewNames" class="small"></p></section>
+</main>
+<script id="catalog" type="application/json">[{"id": "A01", "title": "缓流溪水", "path": "media/A01_stream.mp3", "species": ["恒河猴", "食蟹猴"], "visual": "S00", "kind": "audio", "gate": ""}, {"id": "A02", "title": "轻风吹过树叶", "path": "media/A02_wind.mp3", "species": ["恒河猴", "食蟹猴"], "visual": "S00", "kind": "audio", "gate": ""}, {"id": "A03", "title": "Night on the Docks – Piano", "path": "media/A03_slow-jazz.mp3", "species": ["恒河猴"], "visual": "S00", "kind": "audio", "gate": ""}, {"id": "A04", "title": "萨蒂《第一号吉姆诺佩蒂》", "path": "media/A04_satie.mp3", "species": ["食蟹猴"], "visual": "S00", "kind": "audio", "gate": ""}, {"id": "A05", "title": "帕赫贝尔《D 大调卡农》", "path": "media/A05_canon.mp3", "species": ["食蟹猴"], "visual": "S00", "kind": "audio", "gate": ""}, {"id": "A06", "title": "贝多芬《月光奏鸣曲》第一乐章", "path": "media/A06_moonlight.mp3", "species": ["比格犬"], "visual": "S00", "kind": "audio", "gate": ""}, {"id": "A07", "title": "巴赫《G 弦上的咏叹调》", "path": "media/A07_bach-air.mp3", "species": ["比格犬"], "visual": "S00", "kind": "audio", "gate": ""}, {"id": "A08", "title": "肖邦《降 D 大调夜曲》Op. 27 No. 2", "path": "media/A08_chopin-nocturne.mp3", "species": ["比格犬"], "visual": "S00", "kind": "audio", "gate": ""}, {"id": "A09", "title": "莫扎特《D 大调双钢琴奏鸣曲》K.448 · 第二乐章", "path": "media/A09_mozart-k448-andante.mp3", "species": ["比格犬"], "visual": "S00", "kind": "audio", "gate": ""}, {"id": "A10", "title": "中型犬竖琴音乐样本 · MedDogMusic", "path": "media/A10_harp-study-sample.mp3", "species": ["比格犬"], "visual": "S00", "kind": "audio", "gate": ""}, {"id": "V01", "title": "成体与幼仔相偎", "path": "media/V01_rhesus-adult-infant.mp4", "species": ["恒河猴"], "visual": "", "kind": "video", "gate": "social"}, {"id": "V02", "title": "幼猴群体自然互动（Video S2）", "path": "media/V02_rhesus-social.mp4", "species": ["恒河猴"], "visual": "", "kind": "video", "gate": "review"}, {"id": "V03", "title": "食蟹猴侧身相互理毛", "path": "media/V03_cyno-grooming.mp4", "species": ["食蟹猴"], "visual": "", "kind": "video", "gate": "social"}, {"id": "V04", "title": "幼年食蟹猴在草地上进食", "path": "media/V04_cyno-feeding.mp4", "species": ["食蟹猴"], "visual": "", "kind": "video", "gate": "social"}, {"id": "V06", "title": "林溪岸边", "path": "media/V06_forest-creek.mp4", "species": ["恒河猴", "食蟹猴", "比格犬"], "visual": "", "kind": "video", "gate": ""}, {"id": "V07", "title": "夏日绿叶近景", "path": "media/V07_summer-leaves.mp4", "species": ["恒河猴", "食蟹猴", "比格犬"], "visual": "", "kind": "video", "gate": ""}, {"id": "V08", "title": "林间微风与橄榄叶", "path": "media/V08_animated-leaves.mp4", "species": ["恒河猴", "食蟹猴", "比格犬"], "visual": "", "kind": "video", "gate": ""}, {"id": "V09", "title": "芦苇塘的侧身游鸭", "path": "media/V09_animated-river-duck.mp4", "species": ["恒河猴", "食蟹猴", "比格犬"], "visual": "", "kind": "video", "gate": ""}]</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId('catalog').textContent);
+const all = Array.isArray(data) ? data : (data.items || data.media || data.tracks || []);
+const speciesList = ['恒河猴','食蟹猴','比格犬'];
+const stills = ['暗屏','林溪岸边静帧','夏日绿叶静帧'].map((title, n) => ({id:'S0'+n, title:title+'（无声对照）', species:speciesList}));
+const catalog = all.filter(x => /^A\d\d$|^V(01|02|03|04|06|07|08|09)$/.test(x.id)).concat(stills);
+const MAX_MS = 60000, QUIET_MS = 60000;
+const controls = ['species','track','still','mute','level','social','consent'];
+const socialIds = new Set(['V01','V03','V04']);
+const reviewOnly = x => x.id === 'V02' || x.gate === 'review';
+const isSocial = x => socialIds.has(x.id) || x.gate === 'social' || x.gate === 'conspecific';
+const validFor = (x, species) => (Array.isArray(x.species) ? x.species : [x.species]).includes(species);
+const video = x => x.id.startsWith('V');
+const silentStill = x => x.id.startsWith('S');
+const selected = () => catalog.find(x => x.id === byId('track').value);
+let animal = null, active = null, idleUntil = 0, sequence = 0;
+window.__animalConsoleKey = Math.random().toString(36).slice(2);
+function screenReady() {
+  try { return Boolean(animal && !animal.closed && animal.document.getElementById('animalStage') && animal.opener === window); }
+  catch { return false; }
+}
+function feedback(message) { byId('feedback').textContent = message; }
+function blank() {
+  if (!screenReady()) return;
+  const stage = animal.document.getElementById('animalStage');
+  stage.querySelectorAll('video,audio').forEach(el => { el.onended = el.onerror = el.ontimeupdate = null; el.pause(); el.removeAttribute('src'); el.load(); });
+  stage.replaceChildren();
+}
+function finish(message, reportIdle = false) {
+  if (!active) { blank(); if (reportIdle) feedback(message); update(); return; }
+  const finished = active;
+  active = null;
+  clearTimeout(finished.timer);
+  idleUntil = Date.now() + QUIET_MS;
+  blank();
+  byId('consent').checked = false;
+  byId('social').checked = byId('mute').checked = false;
+  feedback(message);
+  update();
+}
+function stopNow() { finish('已停播，动物侧保持暗屏。', true); }
+function keyboard(e) {
+  if (e.code === 'Space' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); stopNow(); }
+}
+window.addEventListener('keydown', keyboard, true);
+function openScreen() {
+  if (screenReady()) { animal.focus(); return; }
+  const child = window.open('about:blank','_blank','popup,width=872,height=568');
+  if (!child) { feedback('浏览器拦截了窗口。请允许此本地页面打开弹窗，然后重试。'); update(); return; }
+  animal = child;
+  child.document.open();
+  child.document.write('<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>动物侧显示</title><style>html,body,main{margin:0;width:100%;height:100%;overflow:hidden;background:rgb(16,19,20);cursor:none}main{display:flex;align-items:center;justify-content:center}video,img{display:block;width:100%;height:100%;object-fit:contain}audio{display:none}</style></head><body><main id="animalStage"></main></body></html>');
+  child.document.close();
+  child.addEventListener('keydown', keyboard, true);
+  child.addEventListener('pagehide', () => {
+    if (animal !== child) return;
+    animal = null;
+    if (active) finish('动物侧窗口已关闭，播放已停止。');
+    update();
+  });
+  // Put the orphan check in the child realm so it can silence itself if the parent exits.
+  const guard = child.document.createElement('script');
+  guard.textContent = 'const homeKey=' + JSON.stringify(window.__animalConsoleKey) + ';setInterval(function(){let ok=false;try{ok=!!opener&&!opener.closed&&opener.__animalConsoleKey===homeKey}catch(e){}if(!ok){document.querySelectorAll("audio,video").forEach(function(el){el.pause();el.removeAttribute("src");el.load()});document.body.replaceChildren();window.close()}},250);';
+  child.document.body.appendChild(guard);
+  feedback('动物侧已打开。移动好窗口后，回到此处选择媒体。');
+  update();
+}
+function reloadTracks() {
+  const species = byId('species').value, list = byId('track');
+  const allowed = catalog.filter(x => validFor(x, species) && !reviewOnly(x));
+  list.replaceChildren(...allowed.map(x => new Option(x.id + ' · ' + x.title, x.id)));
+  const reviews = catalog.filter(x => reviewOnly(x) && validFor(x, species));
+  byId('reviewSection').hidden = !reviews.length;
+  byId('reviewNames').textContent = reviews.map(x => x.id + ' · ' + x.title).join('、') + '。高唤醒候选，本台不提供播放按钮。';
+  selectTrack();
+}
+function selectTrack() {
+  const x = selected();
+  byId('social').checked = byId('consent').checked = byId('mute').checked = false;
+  byId('stillFields').hidden = !x || video(x) || silentStill(x);
+  byId('levelField').hidden = !x || silentStill(x);
+  byId('muteField').hidden = !x || !video(x);
+  byId('socialField').hidden = !x || !isSocial(x);
+  const vis = String(x?.visual || '').match(/S0[012]/);
+  byId('still').value = vis ? vis[0] : 'S00';
+  byId('details').textContent = x ? (video(x) ? '视频默认播放文件自带的声轨。' : silentStill(x) ? '画面单独显示，全程无声。' : '音频与选定的静止画面同步开始。') : '此物种暂无适用媒体。';
+  update();
+}
+function update() {
+  const x = selected(), now = Date.now(), ready = screenReady(), quiet = now < idleUntil;
+  const playing = !!active;
+  controls.forEach(id => { byId(id).disabled = playing; });
+  const permit = !!x && validFor(x, byId('species').value) && !reviewOnly(x) && (!isSocial(x) || byId('social').checked);
+  byId('start').disabled = playing || quiet || !ready || !permit || !byId('consent').checked;
+  byId('status').textContent = playing ? '播放 ' + active.id : quiet ? '安静观察中' : '待机';
+  byId('liveTime').textContent = playing ? Math.max(0,Math.ceil((active.deadline-now)/1000)) + ' 秒内结束' : quiet ? Math.ceil((idleUntil-now)/1000) + ' 秒后可再选播' : '';
+  byId('screenState').textContent = ready ? '已打开' : '尚未打开';
+  byId('openScreen').textContent = ready ? '定位动物侧窗口' : '打开动物侧窗口';
+}
+function start() {
+  update();
+  if (byId('start').disabled) return;
+  const x = selected();
+  blank();
+  const stage = animal.document.getElementById('animalStage');
+  const token = ++sequence;
+  const current = () => !!active && active.token === token;
+  const end = reason => { if (current()) finish(reason); };
+  active = {id:x.id,token,deadline:Date.now()+MAX_MS,timer:setTimeout(() => end('本段达到 60 秒，已停播。'),MAX_MS)};
+  byId('consent').checked = false;
+  feedback('');
+  update();
+  const stillId = silentStill(x) ? x.id : !video(x) ? byId('still').value : 'S00';
+  if (stillId !== 'S00') {
+    const still = animal.document.createElement('img');
+    still.alt = '';
+    still.onerror = () => end('静帧无法读取，已停止本段。请检查 media 目录。');
+    still.src = new URL('media/' + stillId + '.jpg',document.baseURI).href;
+    stage.append(still);
+  }
+  if (silentStill(x)) return;
+  const el = animal.document.createElement(video(x) ? 'video' : 'audio');
+  el.controls = false;
+  el.disablePictureInPicture = true;
+  el.volume = Number(byId('level').value);
+  el.muted = video(x) && byId('mute').checked;
+  el.setAttribute('playsinline','');
+  el.onerror = () => end('媒体无法解码或读取。请完整解压下载包，检查对应文件，再用支持 MP3 和 H.264/AAC 的浏览器打开。');
+  el.onended = () => end('本段播放完毕。');
+  el.ontimeupdate = () => { if (el.currentTime >= MAX_MS/1000) end('本段达到 60 秒，已停播。'); };
+  el.src = new URL(x.path,document.baseURI).href;
+  stage.append(el);
+  el.play().catch(err => end(err.name === 'NotAllowedError' ? '浏览器阻止出声。请在动物侧暗屏内单击一次，安静观察结束后手动重试。' : '浏览器未能播放此媒体，请检查文件和格式。'));
+}
+byId('openScreen').addEventListener('click',openScreen);
+byId('species').addEventListener('change',reloadTracks);
+byId('track').addEventListener('change',selectTrack);
+for (const id of ['consent','social']) byId(id).addEventListener('change',update);
+byId('stop').addEventListener('click',stopNow);
+byId('start').addEventListener('click',start);
+window.addEventListener('pagehide',() => { blank(); if (screenReady()) animal.close(); window.__animalConsoleKey = null; });
+setInterval(() => {
+  if (active && (!screenReady() || Date.now() >= active.deadline)) finish('动物窗口已关闭或本段已到时，已停播。');
+  update();
+},250);
+reloadTracks();
+</script></body></html>

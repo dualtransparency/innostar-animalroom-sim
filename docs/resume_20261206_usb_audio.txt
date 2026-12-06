@@ -1,0 +1,35 @@
+USB speaker and Studio audio output — 2026-12-06
+
+Observed hardware: Jieli CD002-AUDIO, USB e2b8:0811, ALSA card CD002AUDIO,
+port 1-2 (separate from the 1-4 hub branch carrying CAN). snd-usb-audio loaded.
+Initial PulseAudio state had a card with output:analog-stereo active but no sink.
+Switching only this card off -> output:analog-stereo restored the sink; no driver
+reload, sound-server restart, CAN traffic, robot command or robot service change.
+USB sink made system default. Initial short Front Center sample completed with
+the USB PCM RUNNING. User later confirmed website music is audible from the USB
+speaker, but Studio media was not. The user changed system/browser volume;
+subsequent work preserves those settings and does not increase preset gain.
+
+Studio repair: scripts/welfare_media_ui.py refreshes the current system default
+audio device once at the start of each segment, before applying existing mute and
+gain. No automatic device migration during playback. Normal and fullscreen UI
+show Selected output. No-device audible playback is reported explicitly.
+Original file: log/usb_audio_20261206/before_fix/welfare_media_ui.py.
+
+Verification: native production backend intentionally pre-bound to HDMI, then
+started a muted segment. It selected CD002-AUDIO and Pulse stream targeted USB
+sink1, position advanced, no playback errors. No sound was emitted in this
+regression test. Integrated dashboard fixture passed without robot requests.
+Evidence: log/usb_audio_20261206/qt_output_route_check.json and dashboard_check.log.
+Five mocked output-selection tests and fourteen UI tests passed. Final source
+AST/LF checks passed. Post-reload passive Pulse monitor waited ninety seconds;
+no new viewer stream was observed during that window. User audible confirmation
+for the reloaded viewer remains pending; do not claim the UI retest succeeded.
+
+Limit: this proves next-segment routing, not the historical running window's
+actual device or perceived sound level. Final Studio audible retest required.
+No media gain policy was loosened. System/player percentages are separate.
+
+The existing simulation-only viewer was closed normally and restarted with
+--simulation-only --scenario dog --windowed --welfare. No startup playback.
+Desktop evidence/report: log/usb_audio_20261206/desktop*.

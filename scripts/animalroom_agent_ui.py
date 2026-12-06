@@ -365,6 +365,12 @@ class FacilityAgentController:
                         and self._status().get('state') != 'running')
         self.panel.load_button.setEnabled(can_load)
 
+    def _voice(self, event, generation=None):
+        callback = getattr(getattr(self.workspace, 'window', None), '_voice_call', None)
+        if callback is not None:
+            callback('notify',event,context='planning',
+                     run_id='agent-'+str(self.generation if generation is None else generation))
+
     def request(self, *, event='user_goal', intent=None):
         if self.closed or self.job is not None or self.outcome_job is not None or self.workspace.busy:
             return
@@ -403,7 +409,9 @@ class FacilityAgentController:
             job.finished.connect(job.deleteLater)
             self.refresh()
             job.start()
+            self._voice('agent_started',generation)
         except (ValueError, KeyError, TypeError, OSError) as exc:
+            self._voice('agent_failed')
             self.panel.status.setText(_redact(exc)[:1200])
             self.refresh()
 
@@ -412,6 +420,7 @@ class FacilityAgentController:
             return
         if not self._matches(identity):
             self.panel.status.setText('Proposal discarded: scene, task or starting pose changed. Request a new plan.')
+            self._voice('agent_failed',generation)
             return
         if not isinstance(value, dict):
             self._failed('Agent returned an invalid result', generation)
@@ -430,12 +439,16 @@ class FacilityAgentController:
             self.proposal_context = identity
             task_id = value.get('task_id')
             self.proposal_task_id = task_id if isinstance(task_id, str) and re.fullmatch(r'[a-f0-9]{32}', task_id) else None
+            self._voice('agent_ready',generation)
+        else:
+            self._voice('agent_failed',generation)
         self.refresh()
 
     def _failed(self, message, generation):
         if self.closed or generation != self.generation:
             return
         self.proposal = self.proposal_context = None
+        self._voice('agent_failed',generation)
         self.panel.status.setText(_redact(message)[:1200])
         self.refresh()
 

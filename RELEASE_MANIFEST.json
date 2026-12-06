@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "dengo-integrated-2026-12-05",
+  "version": "dengo-pre-canfix-2026-12-06",
   "kind": "innostar_dengo_integrated_source_snapshot",
   "repository": "https://github.com/dualtransparency/innostar-animalroom-sim",
   "source_history_imported": true,
@@ -32,8 +32,8 @@
     },
     {
       "path": ".gitignore",
-      "sha256": "d2467aa5542aae7e3a0d56a206ea08da1fc1b396b47dca683f0d80f01ec79b00",
-      "bytes": 437
+      "sha256": "402ac0b5b7d70a28b11fa195e6131a7f7749894c950258ed78480ac4f08b9df0",
+      "bytes": 460
     },
     {
       "path": "2DOFMotors/F103主控板资料/BGC主控使用说明.pdf",
@@ -937,8 +937,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "26e899239331aad3d6d8461b80adf9d05fbcb71cfce585c456855480271513b8",
-      "bytes": 9446
+      "sha256": "93a7713493df6f1746edd3263e7be4de9af0c4ff24bdf0414930c4656fcaa621",
+      "bytes": 11678
     },
     {
       "path": "URDF/COLCON_IGNORE",
@@ -3856,6 +3856,41 @@
       "bytes": 459346
     },
     {
+      "path": "assets/welfare/MEDIA_MANIFEST.json",
+      "sha256": "848676e64a37c716949841f74e35951f173eb4e118f4b6409bbc0788b7313b6a",
+      "bytes": 4484
+    },
+    {
+      "path": "assets/welfare/RESTORE_MEDIA.md",
+      "sha256": "34a2edb73f78632f7f17bac5b2a7e4b223aed55bbe03977fc653b6e8de42c1f2",
+      "bytes": 4952
+    },
+    {
+      "path": "assets/welfare/ui/GENERATED_ASSETS.txt",
+      "sha256": "b7a4330236c4b82b8d4bad848ebc29ad524b8258b0eab1fc6c822e88e61e5809",
+      "bytes": 4373
+    },
+    {
+      "path": "assets/welfare/ui/beagle.png",
+      "sha256": "924886503e972ce7e4bbdc097445c183540bfe2b489cfab9fad662edfe04399b",
+      "bytes": 907476
+    },
+    {
+      "path": "assets/welfare/ui/cynomolgus.png",
+      "sha256": "10473ab2c5100f0e8eae850c668eee4ac681c041bec03cba70788bd1e0007fc3",
+      "bytes": 1118933
+    },
+    {
+      "path": "assets/welfare/实验动物房视听交互方案.md",
+      "sha256": "f262b804d710cf1d405dc0734edad0cbd327ece0c5fd0a6332775c3fa15a86e1",
+      "bytes": 26662
+    },
+    {
+      "path": "assets/welfare/打开播放台.html",
+      "sha256": "e94a14aa26703053b40b59482889aacd0dbf0205693987d67bf2c063c56aeaa1",
+      "bytes": 16994
+    },
+    {
       "path": "config/core_layout.json",
       "sha256": "8b20cccbab9e23280511ef9cd835a5dd1f850cff06358c016d4efd2acc08c730",
       "bytes": 2474
@@ -4091,6 +4126,16 @@
       "bytes": 13334
     },
     {
+      "path": "docs/engineer_voice.md",
+      "sha256": "0498768b501f6bb66c39a28750699e59fa8a5992e62ef6eda0bcf93d7701cb9a",
+      "bytes": 13581
+    },
+    {
+      "path": "docs/engineer_voice_language.md",
+      "sha256": "ebd62a5c8f5c646f78af80ee29d96bafe55c5d52370c7089078f935dee112ba6",
+      "bytes": 6129
+    },
+    {
       "path": "docs/environment_alignment.txt",
       "sha256": "307dd1722c4a4e6924358c119bb22cd3b72f9d130cb3b4c84b3b5bf3c9bb5a6f",
       "bytes": 2179
@@ -4104,6 +4149,11 @@
       "path": "docs/gimbal_linux_samples.md",
       "sha256": "6e0d458d3421d1e475ff70067bd42f464d8487fef324b838334413fd28d2dd00",
       "bytes": 25124
+    },
+    {
+      "path": "docs/github_account_migration_20261205.md",
+      "sha256": "4ab07e872af1da7202abd3cc668b93f4c9e1c18dc9e73ff1c7bc0f5c49a18c73",
+      "bytes": 4628
     },
     {
       "path": "docs/integrated_validation_20261205.json",
@@ -4149,6 +4199,11 @@
       "path": "docs/release_validation_20261205.json",
       "sha256": "b8de4901dd83e7c5dabf5a1d858a9a28404f735c828e6071e29780ad2b48c7b9",
       "bytes": 1133
+    },
+    {
+      "path": "docs/release_validation_20261206.json",
+      "sha256": "7352b52b5803a7ea9b2612c260f391388f66dc32fd9edb67105893db5f65c46f",
+      "bytes": 1108
     },
     {
       "path": "docs/repository_integration_20261205.md",
@@ -4236,6 +4291,61 @@
       "bytes": 3474
     },
     {
+      "path": "docs/resume_20261205_welfare.txt",
+      "sha256": "8eb4f285e7847bcdd936fd5a1e94997bf62d3fcacf887aa49f297b9b081befa0",
+      "bytes": 4018
+    },
+    {
+      "path": "docs/resume_20261206_dengo_language_camera.md",
+      "sha256": "8839d4859c7f5dcd3e14640bdf1526f39ec0f84c96b6c17170ee112f2f422c54",
+      "bytes": 2355
+    },
+    {
+      "path": "docs/resume_20261206_engineer_voice.md",
+      "sha256": "a40de4179d88b3430eb0edb0a68fa3d8cae7073cacb325337c327c02fe69210c",
+      "bytes": 1483
+    },
+    {
+      "path": "docs/resume_20261206_speech_progress.md",
+      "sha256": "d5d54f8265c1c64da5bc43d3989b6ec0817863b70cd09f454c4993fddf7b6a0c",
+      "bytes": 2505
+    },
+    {
+      "path": "docs/resume_20261206_speech_workflow.md",
+      "sha256": "5ca55c5a55f3bb1f7cc3344d0c949b2dd00bf387c8c2fe31ea8b846b8e687c8a",
+      "bytes": 1438
+    },
+    {
+      "path": "docs/resume_20261206_usb_audio.txt",
+      "sha256": "2db5326bed7048262adddf2ebfe9c1e2c5cd3901ebb4eaee22ae23ab7b081ba5",
+      "bytes": 2299
+    },
+    {
+      "path": "docs/resume_20261206_welfare_dog_videos.txt",
+      "sha256": "3f8c8f188467267fa604014c792e686347ab5d385ba516cbb8a5e10363181f8a",
+      "bytes": 2593
+    },
+    {
+      "path": "docs/resume_20261206_welfare_full_animation.txt",
+      "sha256": "04ac28c9128bc46a04b0dd1e3ece48f94af02ffb5eed6c7c9885b7af445863c9",
+      "bytes": 4280
+    },
+    {
+      "path": "docs/resume_20261206_welfare_mirror.txt",
+      "sha256": "73ebc36ad8a7240dbdc7467c5d0d08911d33594620b33d686481fd2920f0ac01",
+      "bytes": 4074
+    },
+    {
+      "path": "docs/resume_20261206_welfare_player_redesign.txt",
+      "sha256": "783f3f42732cc30827e9ccc969ce6a31926d0243db4a0a1116c1034b0b7e3a8e",
+      "bytes": 4126
+    },
+    {
+      "path": "docs/resume_20261206_welfare_programs.txt",
+      "sha256": "3aa42fc8b77a305843dd51a347e4dcdbd9d807c6a2ab6476f76ee27db63d074b",
+      "bytes": 4292
+    },
+    {
       "path": "docs/social_navigation_actions.md",
       "sha256": "bea671e1b65a14c1d7b6485c6002c9a9666243c7ea92def0bba7988cea0b9dff",
       "bytes": 11263
@@ -4244,6 +4354,11 @@
       "path": "docs/stable_release_20261205.md",
       "sha256": "6eb996402c793da1205624cf3aea2cd240e48c1138319a09d74a188148f63b74",
       "bytes": 6890
+    },
+    {
+      "path": "docs/stable_release_20261206.md",
+      "sha256": "a5ef1a05bcc5afc19239d9201dd9d01cde31ea016a079763c3a61e8dc382c716",
+      "bytes": 5204
     },
     {
       "path": "docs/tiny1c_integration.md",
@@ -4264,6 +4379,16 @@
       "path": "docs/vendor_chassis_README.md",
       "sha256": "145b7590c1773b2cfb1b8b6cf86606b9b9d36635d624121b770f028e34ee5ab0",
       "bytes": 6353
+    },
+    {
+      "path": "docs/welfare_media_player.md",
+      "sha256": "5b8ace085f6c0596a2926cf3b83f5c05bab4925a6dc68d93cd97fee4e05f1623",
+      "bytes": 11551
+    },
+    {
+      "path": "docs/welfare_mirror_game.md",
+      "sha256": "05eecef4093788c0b7784eec4c295981e464c1ad8759ff56caf461f628bef7ad",
+      "bytes": 5986
     },
     {
       "path": "docs/升降杆控制协议.md",
@@ -4289,6 +4414,36 @@
       "path": "examples/compose_robot.py",
       "sha256": "eb81c8963c56cbcfb3e3802d6988d7be73c158c4adb39eb4f18c6b9246f299e5",
       "bytes": 1723
+    },
+    {
+      "path": "external/engineer_speech/LICENSE.piper",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+      "bytes": 35147
+    },
+    {
+      "path": "external/engineer_speech/MODEL_CARD",
+      "sha256": "25d7d8f7a03e9382e629c5c4f074176e7ca84e08be12a873022e91fcac98c2c7",
+      "bytes": 276
+    },
+    {
+      "path": "external/engineer_speech/README.md",
+      "sha256": "56ad48805e388d3e63f1301ab29a9f96ceb591739bbdb41b8ec226fd54d3009e",
+      "bytes": 3295
+    },
+    {
+      "path": "external/engineer_speech/model_metadata.json",
+      "sha256": "ec5058ebb41b0d0940ef5fd0a27f5d4313669b0ae9d219d94bd1e5122ded26d5",
+      "bytes": 1492
+    },
+    {
+      "path": "external/engineer_speech/requirements.txt",
+      "sha256": "5ded007248db47c7191210bbc273fc6b6ca1dce2ce8b4a0feb9b627fa9406b1e",
+      "bytes": 173
+    },
+    {
+      "path": "external/engineer_speech/zh_CN-huayan-medium.onnx.json",
+      "sha256": "d521dc45504a8ccc99e325822b35946dd701840bfb07e3dbb31a40929ed6a82b",
+      "bytes": 4822
     },
     {
       "path": "external/innostar-animalroom-sim/.gitattributes",
@@ -6771,6 +6926,36 @@
       "bytes": 42193
     },
     {
+      "path": "external/welfare_mirror/LICENSE.yunet",
+      "sha256": "c83b8120c50ccbd4c4f96edf53141bdd566ebb8f8e9227e415326aa1b1aba958",
+      "bytes": 1085
+    },
+    {
+      "path": "external/welfare_mirror/README.txt",
+      "sha256": "0ca40ae051443aac01cf3b71a14e5003658639b36682cc089cdf33e3c6ebceb1",
+      "bytes": 2752
+    },
+    {
+      "path": "external/welfare_mirror/README.upstream.md",
+      "sha256": "a140c9e9574ff99d3dc1c435d5e8b5e60690dc91597e66387cbbb52be12cce4c",
+      "bytes": 3221
+    },
+    {
+      "path": "external/welfare_mirror/face_detection_yunet_2023mar.onnx",
+      "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+      "bytes": 232589
+    },
+    {
+      "path": "external/welfare_mirror/model_metadata.json",
+      "sha256": "cc796dc59dcaf4bedfb7958efb696b037d802fe2bcfc0d57cbabcd6a2d438a07",
+      "bytes": 1561
+    },
+    {
+      "path": "external/welfare_mirror/requirements.txt",
+      "sha256": "b1bf261086832362ee244095ecb3d583eb7f23e1c7233f34c8961d7ebd1bb48c",
+      "bytes": 125
+    },
+    {
       "path": "external/zed_depth_research/SN37220230.conf",
       "sha256": "73a5e307bccfe42aed2870bd922ee070943416b96bb44fb50ecf313ec2117c42",
       "bytes": 1597
@@ -7502,8 +7687,8 @@
     },
     {
       "path": "scripts/animalroom_agent_ui.py",
-      "sha256": "35c9e620fd4ca85f96c0ec0b4cf5082197d9fd2b6040ebf5a32cdffaa9354346",
-      "bytes": 31165
+      "sha256": "5d0f2842fdb56813d7eddaf5aa7234d2dc265df967dab866fe9c72d62a781e53",
+      "bytes": 31792
     },
     {
       "path": "scripts/animalroom_mission.py",
@@ -7512,8 +7697,8 @@
     },
     {
       "path": "scripts/animalroom_modalities.py",
-      "sha256": "ea08bb95d51de056cd9c744e4432104ec9e2d58543cf4980386532596355f5af",
-      "bytes": 20592
+      "sha256": "52bbeef714081e6b22817e5df1d05d747c1d6549ceb6d018e8708d86567848d4",
+      "bytes": 21506
     },
     {
       "path": "scripts/animalroom_panel.py",
@@ -7552,13 +7737,13 @@
     },
     {
       "path": "scripts/animalroom_workspace.py",
-      "sha256": "8a7271b5cde7a9069626fccd75d0f640c8d854ef9416e8ed9018ab9db9c56f59",
-      "bytes": 43317
+      "sha256": "b3e7cdf483069f6f3873b815039a7b0f153909e2078d8efc847bb89773e7c668",
+      "bytes": 49575
     },
     {
       "path": "scripts/animalroom_workspace_tools.py",
-      "sha256": "879b3530e750710b2040d57345d4d76664b9752ba40e1a84eba8593e42bd22bf",
-      "bytes": 17249
+      "sha256": "338b687baa5bb5a63934aaeb3d2826d3f4bd6cc56cb5cf73b8bff48dd5e45ab9",
+      "bytes": 17439
     },
     {
       "path": "scripts/apply_odometry_calibration.py",
@@ -7621,6 +7806,11 @@
       "bytes": 2765
     },
     {
+      "path": "scripts/check_engineer_voice_simulation.py",
+      "sha256": "bc29664491e0790c3b47882523e858e6763decd7f0ed144be93d7101cac8c3d8",
+      "bytes": 11946
+    },
+    {
       "path": "scripts/codex_recovery_selector.py",
       "sha256": "f824df1bbe5c096738d466396b45ec07fd9a477d926ebe810799f6749e59ef27",
       "bytes": 12662
@@ -7662,8 +7852,8 @@
     },
     {
       "path": "scripts/digital_twin_viewer.py",
-      "sha256": "9291b09a53a2132fbf648fd2bfb850b4e44e7cc211c5383d360597eced8faae0",
-      "bytes": 31037
+      "sha256": "e7f490fbc74659a98da77ef4820713a37f951381ba4879a5c4dc347d0c94fe53",
+      "bytes": 31194
     },
     {
       "path": "scripts/distance_mapping.py",
@@ -7681,14 +7871,49 @@
       "bytes": 6717
     },
     {
+      "path": "scripts/engineer_physical_narration.py",
+      "sha256": "e403d86e8005c67243d95dae25dab0beb77da7160c54020a141ddda260210229",
+      "bytes": 9375
+    },
+    {
+      "path": "scripts/engineer_sim_visibility.py",
+      "sha256": "fa78a8a0de09dffb19f1ab3980f3110ac1d613c3602708c1ea3d4c045f53abea",
+      "bytes": 7119
+    },
+    {
+      "path": "scripts/engineer_simulation_narration.py",
+      "sha256": "96c97a5fea934c144e934305b461587c55b6f5816eda2e486a8378f91e9882c9",
+      "bytes": 7430
+    },
+    {
+      "path": "scripts/engineer_speech_events.py",
+      "sha256": "cdd642898aeb57c38eae5ee09a970e670f82288585f3c5009a8780cda3765457",
+      "bytes": 22068
+    },
+    {
+      "path": "scripts/engineer_speech_progress.py",
+      "sha256": "8a33111032ded793491476d5826b7b62fd5bcea4d06eb1469d4d87cf02e821c8",
+      "bytes": 7650
+    },
+    {
+      "path": "scripts/engineer_speech_worker.py",
+      "sha256": "0c0a2e8890a801fffb04e2ca0e021254f7b9b5def7251e3b1c9e3ff7659850f2",
+      "bytes": 8195
+    },
+    {
+      "path": "scripts/engineer_voice.py",
+      "sha256": "ce6d29e44e1719fc801baea5b72556ac34d1f167482c838b6023e408d56d00a3",
+      "bytes": 21296
+    },
+    {
       "path": "scripts/export_environments.py",
       "sha256": "f998e7c9a10c087025d5fcadf76765ae81c07bd895229dcf29b4939e7703ad13",
       "bytes": 1320
     },
     {
       "path": "scripts/export_stable_snapshot.py",
-      "sha256": "8a5af0030243620300febe4070fad162c10d7d5784896655ffc3a7841bba7217",
-      "bytes": 9564
+      "sha256": "984febc0b0648f544d0d9b2c5e0376ccb7f46dadcfd3b5142530d74c00a0dcbd",
+      "bytes": 10036
     },
     {
       "path": "scripts/facility_agent_cloud.py",
@@ -7737,8 +7962,8 @@
     },
     {
       "path": "scripts/facility_execution_workspace.py",
-      "sha256": "3391e58967eaacd4f1ca5fd0b67f21154865a017f5a0c0882979f286ed85129c",
-      "bytes": 16192
+      "sha256": "00b0b08cadcb1988a0b39c0f710bf06a35aee8e32be9ac135006cf6135025335",
+      "bytes": 17129
     },
     {
       "path": "scripts/facility_lab_scene.py",
@@ -7941,6 +8166,11 @@
       "bytes": 215
     },
     {
+      "path": "scripts/setup_engineer_speech.sh",
+      "sha256": "ce0b5ecb7afaf490fce6725715b56da57fd47e24beacba92c4a1eda8cfd1652a",
+      "bytes": 3698
+    },
+    {
       "path": "scripts/setup_facility_agent.sh",
       "sha256": "d0964e094c4ffc69ae872315349879ff5b36eb8d49f628822841392eb2d106c7",
       "bytes": 6149
@@ -7949,6 +8179,11 @@
       "path": "scripts/setup_linux.sh",
       "sha256": "1009698ce1beed2cade713426b8f1b08a78e91f27940e8b77b3e07630d2437c8",
       "bytes": 522
+    },
+    {
+      "path": "scripts/setup_welfare_mirror.sh",
+      "sha256": "39bb91d1cb73829415cc7fa5718f95b247cea5f15a5baa935929901d9902960d",
+      "bytes": 2437
     },
     {
       "path": "scripts/simulate_distance_control.py",
@@ -8086,6 +8321,16 @@
       "bytes": 842
     },
     {
+      "path": "scripts/test_engineer_speech_worker.py",
+      "sha256": "a5706ee307703a7de57e93c8dc35e3412524e949f0d4334d021439dd4896ae3f",
+      "bytes": 4444
+    },
+    {
+      "path": "scripts/test_welfare_mirror_detector.py",
+      "sha256": "05d24bb5c1d2ece3c069e7ffa43fa07294753cbb388b41d71893acf0d20dfcee",
+      "bytes": 7568
+    },
+    {
       "path": "scripts/tiny1c_export_sequence.py",
       "sha256": "2c05702e8ad2699e4f93ecbc2160464e3a9814a5b8caeba8871ed00d27c2c5b5",
       "bytes": 3812
@@ -8102,13 +8347,13 @@
     },
     {
       "path": "scripts/twin_dashboard.py",
-      "sha256": "d544f61e4c6fe1aba668e26baf13527d9aeb18de98622b9a636876846f5c7f4a",
-      "bytes": 144678
+      "sha256": "5133574ac59b8a4ae40543518b5a8609732fe92dccdf8b5ea0b5b980dac0b267",
+      "bytes": 157617
     },
     {
       "path": "scripts/twin_display_mode.py",
-      "sha256": "3bd8c2cb89ab2c11b5bad6c4c4ae0f960baa6eab5aa1fd98a03a99e1fab9b9c8",
-      "bytes": 48298
+      "sha256": "82c0f8a32482f2deed2a73c7ec1a53e12c52c513f077f60d68f69031218030fc",
+      "bytes": 49790
     },
     {
       "path": "scripts/twin_display_state.py",
@@ -8122,13 +8367,13 @@
     },
     {
       "path": "scripts/twin_measurement_stream.py",
-      "sha256": "212497ac2783926fe10162afac601a33073a006279ee117af2b6558e3e5b442b",
-      "bytes": 5963
+      "sha256": "73f7f11b196c202ca98413b4aa9102b0d203075ba8b5d7f946faebed2de44b56",
+      "bytes": 7157
     },
     {
       "path": "scripts/twin_modality_strip.py",
-      "sha256": "f825f564f395d7944830ec864203d8653fffda57a12eae40dbdbb06ae127e8f0",
-      "bytes": 12874
+      "sha256": "6586489a78ae32af694853cf1118d2c0dde3e7fcf7a998daac223f43cce873b2",
+      "bytes": 13783
     },
     {
       "path": "scripts/twin_motion_client.py",
@@ -8194,6 +8439,51 @@
       "path": "scripts/watch_touchscreen_orientation.py",
       "sha256": "27a66e15d4f543449b62bad13c7a79f4005f87ece1269f0c58cacafa541f4f91",
       "bytes": 5256
+    },
+    {
+      "path": "scripts/welfare_media.py",
+      "sha256": "589f29e91356070ebaa97ea1c33e06c20759db9101f981fc3557fad958ae8a46",
+      "bytes": 20102
+    },
+    {
+      "path": "scripts/welfare_media_ui.py",
+      "sha256": "2e2a876986e8c2290534a8b3145d0dde743cb549e4eb982bf813f1e60227f386",
+      "bytes": 67633
+    },
+    {
+      "path": "scripts/welfare_mirror_controller.py",
+      "sha256": "0e5b86ea4a419052d6d6965b39bdf64ab947f99484bde16e6279d2bfc7007a91",
+      "bytes": 10624
+    },
+    {
+      "path": "scripts/welfare_mirror_detector.py",
+      "sha256": "9677bff81af7abc06029f0787bf5c997d16213742445e5ca023f63340639fed7",
+      "bytes": 11688
+    },
+    {
+      "path": "scripts/welfare_mirror_icons.py",
+      "sha256": "212fa1474a906c405ea00595eec7b7b58d380e623319201ac0ac6a646b63d68c",
+      "bytes": 6659
+    },
+    {
+      "path": "scripts/welfare_mirror_source.py",
+      "sha256": "b7b5be9cc5128b1bc68edc8680d8763250a3e5211062838a0584880e0581d396",
+      "bytes": 11645
+    },
+    {
+      "path": "scripts/welfare_mirror_ui.py",
+      "sha256": "ab497e670a533fa163838ecd73f70b6e374a37c0545164c9d2dfa38b27b36b20",
+      "bytes": 28049
+    },
+    {
+      "path": "scripts/welfare_music_ui.py",
+      "sha256": "fdd07064bc3ea2b2202fbb1b3c8a1a059025de5175da6c400a6ce6ceb87a700c",
+      "bytes": 13568
+    },
+    {
+      "path": "scripts/welfare_program.py",
+      "sha256": "34a464bac21d278f78d31559c2a06bff17398971141e547f2d6dfd07577824f4",
+      "bytes": 14821
     },
     {
       "path": "scripts/wheel_imu_odometry.py",
@@ -8361,6 +8651,16 @@
       "bytes": 330
     },
     {
+      "path": "simulation/config/welfare_media.json",
+      "sha256": "b879a9ef523300bd5c0a8e9566556307a539c07577bb08d6b41f453d56ba06d2",
+      "bytes": 20144
+    },
+    {
+      "path": "simulation/config/welfare_programs.json",
+      "sha256": "5c637cb4fd89fd9e8215b4681dd3b428a45a87d0125d20482079cf41761cfe04",
+      "bytes": 8340
+    },
+    {
       "path": "simulation/config/whole_robot_mapping.json",
       "sha256": "d2e9eb4ba9c9637752146ff31f874a9fee17c6e9e461c47a7696c2c0868aaeb1",
       "bytes": 37080
@@ -8377,8 +8677,8 @@
     },
     {
       "path": "simulation/requirements-whole-robot.txt",
-      "sha256": "dee9b27eea4e9bcb9e52a0e29bd895b3542953377fdf30acec68bec44f130a63",
-      "bytes": 360
+      "sha256": "fc74868e8e0728c875bb70ef09b2f57f103d2693e35383ef1e830d9f97b7ba64",
+      "bytes": 382
     },
     {
       "path": "simulation/requirements.txt",
@@ -9051,6 +9351,11 @@
       "bytes": 26913
     },
     {
+      "path": "src/svtrobo_swerve/test/engineer_voice_dashboard_ui_check.py",
+      "sha256": "2e9bd257e0f574b6db6da02e05690fd0eaea3955101fd32c08c664091ac60ad0",
+      "bytes": 4617
+    },
+    {
       "path": "src/svtrobo_swerve/test/facility_actions_ui_check.py",
       "sha256": "00a45411933c3e61838d5ca8f9795750c197f06edc52e40f15aef80da8261d4b",
       "bytes": 3427
@@ -9166,6 +9471,11 @@
       "bytes": 11515
     },
     {
+      "path": "src/svtrobo_swerve/test/test_camera_preview_toggle.py",
+      "sha256": "ab62682aaa9835afeaa1cdf6bfbac6a2336ff935669cef41f49eccddfd605b0e",
+      "bytes": 7034
+    },
+    {
       "path": "src/svtrobo_swerve/test/test_cloud_harness.py",
       "sha256": "2b0daee13fc3d35e71f47098bd870ee1ab5b1dafee711d2d625cd0b6ddd70b75",
       "bytes": 14932
@@ -9214,6 +9524,51 @@
       "path": "src/svtrobo_swerve/test/test_distance_mapping.py",
       "sha256": "ddc863d1b7574b06ded2dbc92f42ab402fb1addd958a562b5334e1349cee0c4b",
       "bytes": 5475
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_engineer_physical_narration.py",
+      "sha256": "aaaa3c69f4aa1f65df28ad502fe476191148f1468638f5d062e38780e6413c51",
+      "bytes": 10653
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_engineer_progress_wording.py",
+      "sha256": "7a11aa001f14d0a02969bec9f1454927cf14009f6e6116f280e2217fddbe84ac",
+      "bytes": 4237
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_engineer_scenario_matrix.py",
+      "sha256": "75482bdc19dc1b066460021c92fd71e0c3871b02109939ed74227df87478abb3",
+      "bytes": 12450
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_engineer_sim_visibility.py",
+      "sha256": "5a91acf4bc8be7d9f63ffe4e547efbd3b567edf25d8c25175a581cda0ee1312c",
+      "bytes": 4868
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_engineer_simulation_narration.py",
+      "sha256": "edd6cb2bcfb07dbdc794397a624b3a1b9f40bbe7cec8c9515579c85c035c15e2",
+      "bytes": 6616
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_engineer_speech_events.py",
+      "sha256": "5f6a6bd2154327cc78b673be2d35b6fe52becf873af45a9452205e4e0fcb2010",
+      "bytes": 22309
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_engineer_speech_progress.py",
+      "sha256": "ed8551ea2810f03f99e1754441d166d08da2d9d040a1f98b652426cdb4698561",
+      "bytes": 8414
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_engineer_speech_simulation.py",
+      "sha256": "f21681b8ae400651e4a57d63d83267925f178203d9cb4d68f220e415025404b1",
+      "bytes": 2592
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_engineer_voice.py",
+      "sha256": "4732415e5dc58d15434e8f092cfa66485aa1b6c947abd392a017216f5f7ae0fa",
+      "bytes": 20853
     },
     {
       "path": "src/svtrobo_swerve/test/test_f710_gui_trial.py",
@@ -9636,6 +9991,46 @@
       "bytes": 2746
     },
     {
+      "path": "src/svtrobo_swerve/test/test_welfare_audio_output.py",
+      "sha256": "bebf35552ddd798a9e5fc2fc1e083eae48bbec520c2dfeb8c204e84724a9efcc",
+      "bytes": 5248
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_welfare_media.py",
+      "sha256": "7a299152932a49cae2211d0e91cc76924a3e6eacdfba08a6cfc849549ffd58e6",
+      "bytes": 17518
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_welfare_media_ui.py",
+      "sha256": "68dcde1561b9e11293b12ec6f86974aa7abec93e9d79968cb41496435d64aaa4",
+      "bytes": 16115
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_welfare_mirror_integration.py",
+      "sha256": "107c0ad005b3c107ce25c3fe8a86b7ab1c85a91e42d664b12d4f3c324e61ecc2",
+      "bytes": 12296
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_welfare_mirror_source.py",
+      "sha256": "8c961ea50629245e10ce5c602a18386156cf7a797d0540b0de238cd4f3eeccf2",
+      "bytes": 10098
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_welfare_mirror_ui.py",
+      "sha256": "622de8b58ce3bc11616cce7d8d6b6163143a661121646e69398ef3a13a13f41a",
+      "bytes": 12335
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_welfare_pcm.py",
+      "sha256": "8a27b88fa2e2d7915d80490b022984cfbcfdbb107d11fde676d52a16382b9018",
+      "bytes": 1544
+    },
+    {
+      "path": "src/svtrobo_swerve/test/test_welfare_program.py",
+      "sha256": "fc66c7a76a69507cdcd8b639fb560f359f40fb95b9ed8cb670163df0288af6bf",
+      "bytes": 12258
+    },
+    {
       "path": "src/svtrobo_swerve/test/test_wheel_imu_odometry_core.py",
       "sha256": "b91977c81ddf5bd20ef347ad71ecbbe9ee9f8b7c252a6733d05586d77303c714",
       "bytes": 11650
@@ -9684,6 +10079,16 @@
       "path": "src/svtrobo_swerve/test/touch_dashboard_ui_check.py",
       "sha256": "a7b70fce9d86c8b0f03c59ead17ca69b2f336ef66b8cc6ff6ce19452325d4828",
       "bytes": 20044
+    },
+    {
+      "path": "src/svtrobo_swerve/test/welfare_dashboard_ui_check.py",
+      "sha256": "a4148a756ecaeb2859733a65be279f2388affdb6ba6deb3be5b21474127d7487",
+      "bytes": 9662
+    },
+    {
+      "path": "src/svtrobo_swerve/test/welfare_media_decode_check.py",
+      "sha256": "78f7187e823242ac069257aad02964bea5a877d1b5179c79534755c6125c5883",
+      "bytes": 3354
     },
     {
       "path": "src/web/_tools/package-lock.json",
@@ -9794,8 +10199,11 @@
   "excluded": [
     "local credentials, private agent memory and recordings",
     "runtime logs, build/install, virtualenvs, generated caches",
-    "optional vendor SDK binary; restore with fixed hash"
+    "optional vendor SDK binary; restore with fixed hash",
+    "Welfare stimulus media (23 files): separate local archive and SHA-256 manifest",
+    "Downloaded speech model and synthesized audio caches"
   ],
-  "validation_report": "docs/integrated_validation_20261205.json",
-  "physical_validation": "No robot interfaces, services, motion or native MuJoCo model invoked by this migration."
+  "validation_report": "docs/release_validation_20261206.json",
+  "physical_validation": "No motion, driver installation/reload, CAN parameter or host service changes during this source publication.",
+  "snapshot_parent": "b84adfffd9f225d912edb416d7fa32994b19b4c2"
 }

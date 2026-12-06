@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "kind": "welfare_program_library",
+  "policy": {
+    "manual_program_start": true,
+    "per_segment_limit_s": null,
+    "minimum_quiet_s": 0,
+    "maximum_steps": 8,
+    "autostart_on_boot": false,
+    "autonomous_trigger_connected": false,
+    "claims_treatment": false,
+    "automatic_quiet_intervals": false,
+    "default_playback_mode": "full",
+    "full_file_end": "decoder_eof",
+    "total_duration_limit_s": null
+  },
+  "programs": [
+    {
+      "id": "calm_listening",
+      "title": "Routine listening",
+      "description": "Two species-matched acoustic options played in full, one after another. For a settled, awake routine; no calming effect is assumed.",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "scenarios": [
+        "calm",
+        "routine",
+        "settled"
+      ],
+      "requires_social_enable": false,
+      "variants": {
+        "rhesus": [
+          {
+            "kind": "media",
+            "media_id": "A01",
+            "still_id": "S00",
+            "muted": false,
+            "volume": 10,
+            "playback_mode": "full"
+          },
+          {
+            "kind": "media",
+            "media_id": "A02",
+            "still_id": "S00",
+            "muted": false,
+            "volume": 10,
+            "playback_mode": "full"
+          }
+        ],
+        "cynomolgus": [
+          {
+            "kind": "media",
+            "media_id": "A02",
+            "still_id": "S00",
+            "muted": false,
+            "volume": 10,
+            "playback_mode": "full"
+          },
+          {
+            "kind": "media",
+            "media_id": "A01",
+            "still_id": "S00",
+            "muted": false,
+            "volume": 10,
+            "playback_mode": "full"
+          }
+        ],
+        "beagle": [
+          {
+            "kind": "media",
+            "media_id": "A06",
+            "still_id": "S00",
+            "muted": false,
+            "volume": 10,
+            "playback_mode": "full"
+          },
+          {
+            "kind": "media",
+            "media_id": "A07",
+            "still_id": "S00",
+            "muted": false,
+            "volume": 10,
+            "playback_mode": "full"
+          }
+        ]
+      }
+    },
+    {
+      "id": "beagle_relaxation",
+      "title": "Beagle relaxation videos",
+      "description": "Dog video 1 followed directly by dog video 2, both played in full with their original sound.",
+      "species": [
+        "beagle"
+      ],
+      "scenarios": [
+        "relaxation",
+        "audiovisual"
+      ],
+      "requires_social_enable": false,
+      "steps": [
+        {
+          "kind": "media",
+          "media_id": "V10",
+          "still_id": "S00",
+          "muted": false,
+          "volume": 10,
+          "playback_mode": "full"
+        },
+        {
+          "kind": "media",
+          "media_id": "V11",
+          "still_id": "S00",
+          "muted": false,
+          "volume": 10,
+          "playback_mode": "full"
+        }
+      ]
+    },
+    {
+      "id": "nature_exploration",
+      "title": "Nature scenes",
+      "description": "A stream scene followed directly by a leaf scene, both with their embedded natural sound. Stop whenever the experience is no longer wanted.",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "scenarios": [
+        "exploring",
+        "nature",
+        "curious"
+      ],
+      "requires_social_enable": false,
+      "steps": [
+        {
+          "kind": "media",
+          "media_id": "V06",
+          "still_id": "S00",
+          "muted": false,
+          "volume": 10,
+          "playback_mode": "full"
+        },
+        {
+          "kind": "media",
+          "media_id": "V07",
+          "still_id": "S00",
+          "muted": false,
+          "volume": 10,
+          "playback_mode": "full"
+        }
+      ]
+    },
+    {
+      "id": "visual_curiosity",
+      "title": "Slow nature exploration",
+      "description": "Slow leaf animation with natural wind sound, for an animal already comfortable with moving images. Stop for pursuit, avoidance or fixation.",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "scenarios": [
+        "curious",
+        "visual_interest"
+      ],
+      "requires_social_enable": false,
+      "steps": [
+        {
+          "kind": "media",
+          "media_id": "V08",
+          "still_id": "S00",
+          "muted": false,
+          "volume": 10,
+          "playback_mode": "full"
+        }
+      ]
+    },
+    {
+      "id": "familiar_environment",
+      "title": "Familiar sensory option",
+      "description": "A complete species-matched audio option with the pet music player. Reuse when previous local observations support this choice.",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "scenarios": [
+        "familiar",
+        "repeat_preference"
+      ],
+      "requires_social_enable": false,
+      "variants": {
+        "rhesus": [
+          {
+            "kind": "media",
+            "media_id": "A02",
+            "still_id": "S02",
+            "muted": false,
+            "volume": 10,
+            "playback_mode": "full"
+          }
+        ],
+        "cynomolgus": [
+          {
+            "kind": "media",
+            "media_id": "A02",
+            "still_id": "S02",
+            "muted": false,
+            "volume": 10,
+            "playback_mode": "full"
+          }
+        ],
+        "beagle": [
+          {
+            "kind": "media",
+            "media_id": "A06",
+            "still_id": "S00",
+            "muted": false,
+            "volume": 10,
+            "playback_mode": "full"
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiet_recovery",
+      "title": "Quiet observation",
+      "description": "Dark screen and no added sound. For rest, uncertainty or signs of alert/distress: observe the cause and involve the caregiver; this is not a treatment.",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "scenarios": [
+        "rest",
+        "alert",
+        "distress",
+        "uncertain",
+        "recovery"
+      ],
+      "requires_social_enable": false,
+      "steps": [
+        {
+          "kind": "quiet",
+          "duration_s": 90
+        }
+      ]
+    },
+    {
+      "id": "social_observation",
+      "title": "Familiar social imagery",
+      "description": "Complete species-matched monkey imagery, separately enabled for a suitable stable group. Stop for threat, avoidance or peer conflict.",
+      "species": [
+        "rhesus",
+        "cynomolgus"
+      ],
+      "scenarios": [
+        "social_interest"
+      ],
+      "requires_social_enable": true,
+      "variants": {
+        "rhesus": [
+          {
+            "kind": "media",
+            "media_id": "V01",
+            "still_id": "S00",
+            "muted": false,
+            "volume": 10,
+            "playback_mode": "full"
+          }
+        ],
+        "cynomolgus": [
+          {
+            "kind": "media",
+            "media_id": "V04",
+            "still_id": "S00",
+            "muted": false,
+            "volume": 10,
+            "playback_mode": "full"
+          }
+        ]
+      }
+    },
+    {
+      "id": "image_sound_comparison",
+      "title": "Still / motion / sound",
+      "description": "Compare a leaf still, the silent leaf clip and the same clip with sound in sequence. The muted clip is an intentional comparison condition.",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "scenarios": [
+        "comparison",
+        "sensory_preference"
+      ],
+      "requires_social_enable": false,
+      "steps": [
+        {
+          "kind": "media",
+          "media_id": "S02",
+          "duration_s": 20,
+          "still_id": "S00",
+          "muted": false,
+          "volume": 10,
+          "playback_mode": "timed"
+        },
+        {
+          "kind": "media",
+          "media_id": "V07",
+          "still_id": "S00",
+          "muted": true,
+          "volume": 10,
+          "playback_mode": "full"
+        },
+        {
+          "kind": "media",
+          "media_id": "V07",
+          "still_id": "S00",
+          "muted": false,
+          "volume": 10,
+          "playback_mode": "full"
+        }
+      ]
+    }
+  ]
+}

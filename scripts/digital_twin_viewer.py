@@ -341,6 +341,8 @@ def main(argv=None):
                         help='Open an animal-room scenario in the existing Facility workspace')
     parser.add_argument('--simulation-only', action='store_true',
                         help='Do not construct the physical execution client; local UI/simulation only')
+    parser.add_argument('--welfare', action='store_true',
+                        help='Open the animal media controls; never start playback automatically')
     presentation = parser.add_mutually_exclusive_group()
     presentation.add_argument('--display-mode', action='store_true', help='Start in full-screen live robot display')
     presentation.add_argument('--windowed', action='store_true', help='Start in the control workspace instead of the saved display mode')

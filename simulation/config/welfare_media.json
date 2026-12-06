@@ -1,0 +1,542 @@
+{
+  "schema_version": 1,
+  "source_document": "实验动物房视听交互方案.md",
+  "source_archive": "实验动物房视听交互项目.zip",
+  "species": [
+    {
+      "id": "rhesus",
+      "label": "Rhesus macaque",
+      "label_zh": "恒河猴"
+    },
+    {
+      "id": "cynomolgus",
+      "label": "Cynomolgus macaque",
+      "label_zh": "食蟹猴"
+    },
+    {
+      "id": "beagle",
+      "label": "Beagle",
+      "label_zh": "比格犬"
+    }
+  ],
+  "policy": {
+    "max_duration_s": null,
+    "quiet_duration_s": 0,
+    "volume_percent": [
+      5,
+      10,
+      20
+    ],
+    "default_volume_percent": 20,
+    "default_still": "S00",
+    "autoplay": false,
+    "loop": false,
+    "automatic_cooldown": false,
+    "default_playback_mode": "full",
+    "full_file_end": "decoder_eof",
+    "timed_playback_available": true
+  },
+  "items": [
+    {
+      "id": "A01",
+      "title": "Gentle stream",
+      "path": "media/A01_stream.mp3",
+      "species": [
+        "rhesus",
+        "cynomolgus"
+      ],
+      "visual": "S00",
+      "kind": "audio",
+      "gate": "",
+      "title_zh": "缓流溪水",
+      "duration_s": 64,
+      "sha256": "59a18db8c6fafbd3f3cec5c46bf5f878f5e55de76167a242119afcc4ac0f854e",
+      "size_bytes": 1593840,
+      "attribution": {
+        "source": "[BurghRecords](https://freesound.org/people/BurghRecords/sounds/446019/)",
+        "license": "[CC0](https://creativecommons.org/publicdomain/zero/1.0/)",
+        "changes": "采用发布平台提供的 MP3。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "A02",
+      "title": "Wind in leaves",
+      "path": "media/A02_wind.mp3",
+      "species": [
+        "rhesus",
+        "cynomolgus"
+      ],
+      "visual": "S00",
+      "kind": "audio",
+      "gate": "",
+      "title_zh": "轻风吹过树叶",
+      "duration_s": 147,
+      "sha256": "94d8015169027ae21efdb88c7ed54b410cd516f9d59a9b6ac9cba0d073ae6def",
+      "size_bytes": 2784576,
+      "attribution": {
+        "source": "[Borgory](https://freesound.org/people/Borgory/sounds/751473/)",
+        "license": "[CC0](https://creativecommons.org/publicdomain/zero/1.0/)",
+        "changes": "采用发布平台提供的 MP3。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "A03",
+      "title": "Night on the Docks – Piano",
+      "path": "media/A03_slow-jazz.mp3",
+      "species": [
+        "rhesus"
+      ],
+      "visual": "S00",
+      "kind": "audio",
+      "gate": "",
+      "title_zh": "Night on the Docks – Piano",
+      "duration_s": 174,
+      "sha256": "d0c9319fe0e7e055f073ac81f52b56563bc151af823f7578374922788cf0e438",
+      "size_bytes": 5973492,
+      "attribution": {
+        "source": "[Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100135)",
+        "license": "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)",
+        "changes": "同名发布录音，保留音频内容。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "A04",
+      "title": "Gymnopédie No. 1",
+      "path": "media/A04_satie.mp3",
+      "species": [
+        "cynomolgus"
+      ],
+      "visual": "S00",
+      "kind": "audio",
+      "gate": "",
+      "title_zh": "萨蒂《第一号吉姆诺佩蒂》",
+      "duration_s": 187,
+      "sha256": "8cba6bb3da51066ad39520ec218a327bb6222d8fb32bc52f28a1e90b67756f70",
+      "size_bytes": 7487656,
+      "attribution": {
+        "source": "[Kevin MacLeod](https://commons.wikimedia.org/wiki/File:Gymnopedie_No._1_%28ISRC_USUAN1100787%29.mp3)",
+        "license": "[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)",
+        "changes": "同曲不同演奏版本，分发文件保留原录音。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "A05",
+      "title": "Canon in D",
+      "path": "media/A05_canon.mp3",
+      "species": [
+        "cynomolgus"
+      ],
+      "visual": "S00",
+      "kind": "audio",
+      "gate": "",
+      "title_zh": "帕赫贝尔《D 大调卡农》",
+      "duration_s": 265,
+      "sha256": "9df89dce8ad078b94a76eb79802394fb1bca9f9bd2ed32e5b301c77042e88853",
+      "size_bytes": 5226209,
+      "attribution": {
+        "source": "[Kevin MacLeod](https://commons.wikimedia.org/wiki/File:Canon_in_D_Major_%28ISRC_USUAN1100301%29.mp3)",
+        "license": "[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)",
+        "changes": "同曲不同演奏版本，分发文件保留原录音。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "A06",
+      "title": "Moonlight Sonata, first movement",
+      "path": "media/A06_moonlight.mp3",
+      "species": [
+        "beagle"
+      ],
+      "visual": "S00",
+      "kind": "audio",
+      "gate": "",
+      "title_zh": "贝多芬《月光奏鸣曲》第一乐章",
+      "duration_s": 473,
+      "sha256": "d77a45c1c866b1c88f9e848a229c4287c0a08a455025860e4154cf8f6395901d",
+      "size_bytes": 8031452,
+      "attribution": {
+        "source": "[Juan Felipe Arjona](https://commons.wikimedia.org/wiki/File:Moonlight.ogg)",
+        "license": "[CC BY 2.5](https://creativecommons.org/licenses/by/2.5/)",
+        "changes": "Ogg 转 MP3。下载文件是公开同曲录音。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "A07",
+      "title": "Air on the G String",
+      "path": "media/A07_bach-air.mp3",
+      "species": [
+        "beagle"
+      ],
+      "visual": "S00",
+      "kind": "audio",
+      "gate": "",
+      "title_zh": "巴赫《G 弦上的咏叹调》",
+      "duration_s": 183,
+      "sha256": "5f9722f47f5de30c28f1960954cf0c97b6ef71fa259c2ce3a789f1c50d2d4d0a",
+      "size_bytes": 7539682,
+      "attribution": {
+        "source": "[United States Air Force Band, Air Force Strings](https://commons.wikimedia.org/wiki/File:Air_-_Air_Force_Strings_-_United_States_Air_Force_Band.mp3)",
+        "license": "[美国政府录音，来源标记美国公有领域](https://creativecommons.org/publicdomain/mark/1.0/)",
+        "changes": "清理文件末尾空标签，保留编码音频帧。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "A08",
+      "title": "Nocturne Op. 27 No. 2",
+      "path": "media/A08_chopin-nocturne.mp3",
+      "species": [
+        "beagle"
+      ],
+      "visual": "S00",
+      "kind": "audio",
+      "gate": "",
+      "title_zh": "肖邦《降 D 大调夜曲》Op. 27 No. 2",
+      "duration_s": 378,
+      "sha256": "d15a7adbaf51c242c128de05149280a9177d4b16530bb747d2ff7ff5f452814a",
+      "size_bytes": 7490849,
+      "attribution": {
+        "source": "[Frédéric Chopin；Musopen 发布；文件未列演奏者](https://commons.wikimedia.org/wiki/File:NocturneOp27No2.mp3)",
+        "license": "[CC0](https://creativecommons.org/publicdomain/zero/1.0/)",
+        "changes": "清理元数据，保留音频。使用的是公开的同曲版本。"
+      },
+      "notes": "Preference exploration in healthy, awake animals; not sedation or treatment."
+    },
+    {
+      "id": "A09",
+      "title": "Sonata K.448, Andante",
+      "path": "media/A09_mozart-k448-andante.mp3",
+      "species": [
+        "beagle"
+      ],
+      "visual": "S00",
+      "kind": "audio",
+      "gate": "",
+      "title_zh": "莫扎特《D 大调双钢琴奏鸣曲》K.448 · 第二乐章",
+      "duration_s": 574,
+      "sha256": "61fec931ae88fe29933734bb64693c2ac56fc1c30641142fe179de193312fcc0",
+      "size_bytes": 8835961,
+      "attribution": {
+        "source": "[W. A. Mozart；NoNameTheAnt](https://imslp.org/wiki/Sonata_for_2_Pianos,_K.448_%28Mozart,_Wolfgang_Amadeus%29)",
+        "license": "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)",
+        "changes": "从演奏记录 #885399 截取第二乐章，转码为 MP3，衍生文件沿用同一许可。"
+      },
+      "notes": "Preference exploration in healthy, awake animals; not sedation or treatment."
+    },
+    {
+      "id": "A10",
+      "title": "Harp study sample",
+      "path": "media/A10_harp-study-sample.mp3",
+      "species": [
+        "beagle"
+      ],
+      "visual": "S00",
+      "kind": "audio",
+      "gate": "",
+      "title_zh": "中型犬竖琴音乐样本 · MedDogMusic",
+      "duration_s": 61,
+      "sha256": "e60ad2a9a5f6ab864ebcdb9e2a5e07f7ebd3115e6531cb98c9241f86c756f7f1",
+      "size_bytes": 2441536,
+      "attribution": {
+        "source": "[Tammie King 等；Walter T. Werzowa / HealthTunes](https://www.mdpi.com/article/10.3390/ani12020187/s1)",
+        "license": "[论文 CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)",
+        "changes": "从论文附件直接提取 MP3，保留原文件。"
+      },
+      "notes": "Preference exploration in healthy, awake animals; not sedation or treatment."
+    },
+    {
+      "id": "V01",
+      "title": "Rhesus adult and infant",
+      "path": "media/V01_rhesus-adult-infant.mp4",
+      "species": [
+        "rhesus"
+      ],
+      "visual": "",
+      "kind": "video",
+      "gate": "social",
+      "title_zh": "成体与幼仔相偎",
+      "duration_s": 8,
+      "sha256": "3f437986ff8de45dd7060af3747497cad766a39d7df30ee928e11cfd262f96b7",
+      "size_bytes": 1995486,
+      "attribution": {
+        "source": "[Silu](https://commons.wikimedia.org/wiki/File:Macaca_mulatta.ogv)",
+        "license": "[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)",
+        "changes": "画面截取原片 01:31–01:39。保留画面，另配 A02 林间风声（Borgory，CC0），调整响度和淡入淡出，非现场原声。画面改编按源许可发布。"
+      },
+      "notes": "Enable individually for this session; observe social vigilance and avoidance."
+    },
+    {
+      "id": "V02",
+      "title": "Rhesus social interaction — staff review only",
+      "path": "media/V02_rhesus-social.mp4",
+      "species": [
+        "rhesus"
+      ],
+      "visual": "",
+      "kind": "video",
+      "gate": "review",
+      "title_zh": "幼猴群体自然互动（Video S2）",
+      "duration_s": 30,
+      "sha256": "6494192d2071d847582db0194d740f70802a106c952774d234403002474c301a",
+      "size_bytes": 6661253,
+      "attribution": {
+        "source": "[Christopher J. Machado、Eliza Bliss-Moreau、Michael L. Platt、David G. Amaral](https://doi.org/10.1371/journal.pone.0026598.s005)",
+        "license": "[CC BY 2.5](https://creativecommons.org/licenses/by/2.5/)",
+        "changes": "保留画面，另配 A02 林间风声（Borgory，CC0），调整响度和淡入淡出，非现场原声。画面改编按源许可发布。"
+      },
+      "notes": "Staff review only; never present to animals."
+    },
+    {
+      "id": "V03",
+      "title": "Cynomolgus grooming",
+      "path": "media/V03_cyno-grooming.mp4",
+      "species": [
+        "cynomolgus"
+      ],
+      "visual": "",
+      "kind": "video",
+      "gate": "social",
+      "title_zh": "食蟹猴侧身相互理毛",
+      "duration_s": 15,
+      "sha256": "2a5f12a05c424ea3676fe22b5af03afa2036c411a6140ac4e9cedb959f4b3335",
+      "size_bytes": 1901114,
+      "attribution": {
+        "source": "[Bernard DUPONT](https://commons.wikimedia.org/wiki/File:Crab-eating_Macaques_%28Macaca_fascicularis%29_grooming.webm)",
+        "license": "[CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/)",
+        "changes": "保留画面，另配 A02 林间风声（Borgory，CC0），调整响度和淡入淡出，非现场原声。画面改编按源许可发布。"
+      },
+      "notes": "Enable individually for this session; observe social vigilance and avoidance."
+    },
+    {
+      "id": "V04",
+      "title": "Cynomolgus feeding",
+      "path": "media/V04_cyno-feeding.mp4",
+      "species": [
+        "cynomolgus"
+      ],
+      "visual": "",
+      "kind": "video",
+      "gate": "social",
+      "title_zh": "幼年食蟹猴在草地上进食",
+      "duration_s": 40,
+      "sha256": "228f10ff6738ec1555770e0308377dc52262bc5e6adfa9fb664a21f64adeaaff",
+      "size_bytes": 4587855,
+      "attribution": {
+        "source": "[Amada44](https://commons.wikimedia.org/wiki/File:Young_Crab-eating_macaque_%28Macaca_fascicularis%29_eating.webm)",
+        "license": "[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)",
+        "changes": "保留画面，另配 A02 林间风声（Borgory，CC0），调整响度和淡入淡出，非现场原声。画面改编按源许可发布。"
+      },
+      "notes": "Enable individually for this session; observe social vigilance and avoidance."
+    },
+    {
+      "id": "V06",
+      "title": "Forest creek",
+      "path": "media/V06_forest-creek.mp4",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "visual": "",
+      "kind": "video",
+      "gate": "",
+      "title_zh": "林溪岸边",
+      "duration_s": 30,
+      "sha256": "db965ea69ffef5bb00281dc0feb36668c4632a58360e106784ecd6327c7d1818",
+      "size_bytes": 4017249,
+      "attribution": {
+        "source": "[Extemporalist](https://commons.wikimedia.org/wiki/File:Overlooking_a_forest_creek_in_the_Tsimpsean_Peninsula.webm)",
+        "license": "[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)",
+        "changes": "截取原片 5–35 秒（结束点不含），缩放到 854×480，H.264/AAC，左右声道等权混为单声道，增益 +4 dB，首尾各 1.5 秒声音淡入淡出，无叠加音轨。定帧取自成片第 10 秒。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "V07",
+      "title": "Summer leaves",
+      "path": "media/V07_summer-leaves.mp4",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "visual": "",
+      "kind": "video",
+      "gate": "",
+      "title_zh": "夏日绿叶近景",
+      "duration_s": 25,
+      "sha256": "64fcafb60f78d056fd2a1752eb28c1fbd7724db81874c408c8b062337ad30083",
+      "size_bytes": 3381387,
+      "attribution": {
+        "source": "[Joaquim Baeta](https://commons.wikimedia.org/wiki/File:Leaves_in_summer.webm)",
+        "license": "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)",
+        "changes": "截取原片 26–51 秒（结束点不含），缩放到 854×480，H.264/AAC，左右声道等权混为单声道，增益 +8 dB，首尾各 1.5 秒声音淡入淡出，无叠加音轨。定帧取自成片第 10 秒。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "V08",
+      "title": "Animated leaves",
+      "path": "media/V08_animated-leaves.mp4",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "visual": "",
+      "kind": "video",
+      "gate": "",
+      "title_zh": "林间微风与橄榄叶",
+      "duration_s": 32,
+      "sha256": "6e219f175e5ebbdf4c91191d9b12ac33c14480997bb0bb913a30bd11ef683ff6",
+      "size_bytes": 1162653,
+      "attribution": {
+        "source": "[本项目原创动画，配音录音作者 Borgory](https://freesound.org/people/Borgory/sounds/751473/)",
+        "license": "[配音 CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)",
+        "changes": "原创画面。使用录音 Soft Wind in the Trees - Leaves rustle 第 8–40 秒。按题材配入实录，截取、响度处理、1.6 秒淡入、1.8 秒淡出，非画面同期录音。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "V09",
+      "title": "Animated river duck",
+      "path": "media/V09_animated-river-duck.mp4",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "visual": "",
+      "kind": "video",
+      "gate": "",
+      "title_zh": "芦苇塘的侧身游鸭",
+      "duration_s": 30,
+      "sha256": "aeeb531f194957e341e37290357d053f053761e61bcff4efcecaa65226c674ec",
+      "size_bytes": 717479,
+      "attribution": {
+        "source": "[本项目原创动画，配音录音作者 BurghRecords](https://freesound.org/people/BurghRecords/sounds/446019/)",
+        "license": "[配音 CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)",
+        "changes": "原创画面。使用录音 Gentle Stream Natural Stream Sound 第 8–38 秒。按题材配入实录，截取、响度处理、1.6 秒淡入、1.8 秒淡出，非画面同期录音。"
+      },
+      "notes": "Stop if chasing, lunging or avoidance is observed."
+    },
+    {
+      "id": "S00",
+      "title": "Dark screen / quiet control",
+      "title_zh": "深灰暗屏",
+      "path": "media/S00.jpg",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "visual": "S00",
+      "kind": "still",
+      "gate": "",
+      "duration_s": null,
+      "sha256": "dc7adb4d211867eb845029314143c8f18f5a0a43198f34b4205b1fc2908a924a",
+      "size_bytes": 8789,
+      "attribution": {
+        "source": "本项目生成",
+        "license": "单色画面",
+        "changes": "960 × 540 深灰。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "S01",
+      "title": "Forest creek still",
+      "title_zh": "林溪岸边",
+      "path": "media/S01.jpg",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "visual": "S01",
+      "kind": "still",
+      "gate": "",
+      "duration_s": null,
+      "sha256": "6c3ffa705d53fe8b4f0c7cd458a9c4c8aadb0afd25e634d5f6d0ff4b724f7bb3",
+      "size_bytes": 195402,
+      "attribution": {
+        "source": "[Extemporalist](https://commons.wikimedia.org/wiki/File:Overlooking_a_forest_creek_in_the_Tsimpsean_Peninsula.webm)",
+        "license": "[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)",
+        "changes": "取自 V06 成片第 10 秒，另存 JPEG。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "S02",
+      "title": "Summer leaves still",
+      "title_zh": "夏日绿叶",
+      "path": "media/S02.jpg",
+      "species": [
+        "rhesus",
+        "cynomolgus",
+        "beagle"
+      ],
+      "visual": "S02",
+      "kind": "still",
+      "gate": "",
+      "duration_s": null,
+      "sha256": "136200347520050dd11ab080f27eace8dc781db426c1e40485d2e4a4db9b3b26",
+      "size_bytes": 32309,
+      "attribution": {
+        "source": "[Joaquim Baeta](https://commons.wikimedia.org/wiki/File:Leaves_in_summer.webm)",
+        "license": "[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)",
+        "changes": "取自 V07 成片第 10 秒，另存 JPEG。"
+      },
+      "notes": ""
+    },
+    {
+      "id": "V10",
+      "title": "Dog relaxation video 1",
+      "title_zh": "犬用放松视频 1",
+      "path": "media/V10_dog_relax_1.mp4",
+      "species": [
+        "beagle"
+      ],
+      "visual": "S00",
+      "kind": "video",
+      "gate": "",
+      "duration_s": 689.609,
+      "sha256": "9a245f8b17853d97911b22b55713698237822a5709d845053bc2c4463080cf08",
+      "size_bytes": 226963993,
+      "source_archive": null,
+      "attribution": {
+        "source": "User-provided local download: dog videos/dog_relax_video1.mp4",
+        "license": "Not specified in the supplied file; original publisher rights retained.",
+        "changes": "Imported unchanged; original H.264 video and AAC stereo audio retained."
+      },
+      "notes": "User-selected audiovisual experience candidate. Program plays the complete file; full local file retained. Embedded metadata identifies Bilibili XCoder, but not the original page or author. No demonstrated treatment effect is asserted."
+    },
+    {
+      "id": "V11",
+      "title": "Dog relaxation video 2",
+      "title_zh": "犬用放松视频 2",
+      "path": "media/V11_dog_relax_2.mp4",
+      "species": [
+        "beagle"
+      ],
+      "visual": "S00",
+      "kind": "video",
+      "gate": "",
+      "duration_s": 1023.957,
+      "sha256": "00c77f0dc8dd84c16f305c28fce14bb7a1489124572e134fbe5db5e9a2d1edc0",
+      "size_bytes": 369226294,
+      "source_archive": null,
+      "attribution": {
+        "source": "User-provided local download: dog videos/dog_relaxvideo2.mp4",
+        "license": "Not specified in the supplied file; original publisher rights retained.",
+        "changes": "Imported unchanged; original H.264 video and AAC stereo audio retained."
+      },
+      "notes": "User-selected audiovisual experience candidate. Program plays the complete file; full local file retained. Embedded metadata identifies Bilibili XCoder, but not the original page or author. No demonstrated treatment effect is asserted."
+    }
+  ]
+}

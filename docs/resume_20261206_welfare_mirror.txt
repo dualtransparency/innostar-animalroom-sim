@@ -1,0 +1,67 @@
+Welfare thermal mirror game — 2026-12-06
+
+User reports sudden power-off, rebooted, asks for a thermal grayscale mirror
+game: physical rounded mirror,5s intro,crossfade,small CPU face/body detection,
+simple visual interactions; human testing first, animals later. No robot motion.
+
+Delivered
+- Welfare top section Mirror interaction, Live thermal camera / explicit Demo.
+- Silver rounded mirror with beveled glass;5s intro+1.5s crossfade, proportional
+  portrait image inside mirror, sides remain glass, no image stretching.
+- Plain, warm soft rectangle, gentle trail. Detection boxes are smoothed.
+- Human-face test YuNet or warm-region mode. No face/model -> clearly labelled
+  warm-region fallback, never claimed animal/identity/emotion recognition.
+- Fullscreen tap overlay has Try mirror effect for manual testing, Stop/Back;
+  existing Escape/Space work. No auto-start, no audio, media/game mutually exclusive.
+
+Pipeline
+scripts/welfare_mirror_source.py consumes existingthermal.json+checksummedrawNPY,
+  generates grayscale fromtemperaturematrix,90CWthenhorizontalmirror; cached,
+  originalcapturetimestampsandbootIDchecked;stale/offlineinvalidatedat0.6s.
+scripts/welfare_mirror_ui.py MirrorCanvas;33mstimeronlyactive.
+scripts/welfare_mirror_controller.py10Hzmaxread,2Hzmissingbackoff;asynchronous
+  QProcess singleflight2Hzmaxdetection;1.5stimeout;noGUIcv2,recording,devicehandle.
+scripts/welfare_mirror_detector.py usesisolatedPython/NumPy/OpenCVsinglethread,
+  boundedJSONL,rawgray,normalizedboxes;modelhashverified;no networkatruntime.
+scripts/setup_welfare_mirror.sh installs only ~/.local/share/dengo/mirror-tools/
+  opencv-python-headless4.10.0.84+numpy1.26.4, using systempip explicit--target
+  becauseensurepipmissing. Systemcv2remains4.5.4;GUIenvunchanged.
+external/welfare_mirror/ holds232589byteYuNet2023mar,MITlicense,fixedupstream
+  commit48b10fa505aeb51fbd127fc60a5c660040e823b7,checksumsandrequirements.
+Existing welfare_media_ui.py and twin_dashboard.py updated for lazy mirrorpage
+  and read-onlythermalpathinjection, no change to robot execution logic.
+
+Tests
+13sourcefixturetests+8canvaschecks+10detectorprotocol/modeltests+9integration
+  tests passed.19existingmediaUItests+Dashboardintegrationpassed.
+NativeQt7sdemorunwithactualisolatedworker:5smirror->crossfade->livefixture,
+  warm-regionfallbackreported,inference13.41ms,snapshotsthreephases,manualeffect,
+  stopcleansprocess/timers;QAudioOutputconstructionforbidden,norobotclient.
+AST/LFpassed;detectorwarmsteadybenchmark~10.8msYuNet+fallback,region~1.4ms.
+Evidence log/welfare_mirror_20261206/. Synthetic snapshots explicitlylabelled,
+  notphysicalcameraevidence. Source/GUIorientationandoldframerejectionverified.
+
+Outstanding physical validation
+Tiny-1C0bda:5840 andZED2b03:f880notUSBenumerated;no/dev/video*. Existingcollector
+reportsfound0. UseraskedviaasynctoolwhetherTiny1Cstillconnected;noanswerreceived
+whenfeaturefinished. Do not pretend livecamera/humanthermalrecognitiontested.
+YuNetisvisiblelight-trained;thermalhumanfaceaccuracyandactualanimalperformance
+requirecamerarecovery/sampletesting. No monkeyclassification orsegmentationyet.
+
+Shutdownread-onlyaudit
+Previousjournalends17:58:52,wtmpcrash,no normalshutdownsequence orsaveddefinitive
+reason. ExistingReadKMsg=noconfig;rsyslogkernelloglast17:50:04alsoinconclusive.
+CurrentCPU85–87Cwasobserved,critical100C;notproof ofoverheatshutdown.
+No drivers,services,CAN,loggeror powerconfigmodified. Reportshutdown_readonly.txt.
+
+Runtime
+Verifiedcurrentmotioncoordinatoraborted,noactiverequest;closedidleoldStudio
+normallyandopened --simulation-only --windowed --welfare. Leftidle,nogame/autoplay.
+Robotservicesleftunchanged.No CANcommands,motion,systemrestart,Gitpush.
+Userguide docs/welfare_mirror_game.md.
+
+Next
+1. UI:Welfare->Mirrorinteraction->Demo->Startmirrorgame can testflow now.
+2. OnceTiny1Cenumeratesandthermal.jsonfresh:Live thermal camera->Humanfacetest.
+3. Validatehorizontalmirroring,physicalorientation,head/bodyvisibilityandmodels
+withrealthermalframes;considerthermal-trainedanimalmodelonlyafterdataavailable.

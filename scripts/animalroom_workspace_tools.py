@@ -237,10 +237,13 @@ class WorkspaceTools:
         """Worker-safe read/decode. QPixmap/widget work stays on the GUI thread."""
         from twin_measurement_stream import read_measurements
         return read_measurements(self.snapshot_reader, self.image_reader, self.telemetry_dir,
-                                 previous_images, previous_versions)
+                                 previous_images, previous_versions,
+                                 images_enabled=getattr(self,'camera_preview_enabled',True))
 
     def _accept_measurements(self, result):
         snapshot, decoded, versions, elapsed = result
+        if not getattr(self,'camera_preview_enabled',True):
+            decoded,versions = {},{}
         presented = getattr(self, 'measurement_presented', None)
         if presented is not None:
             for key, digest in versions.items():

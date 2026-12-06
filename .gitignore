@@ -32,6 +32,7 @@ node_modules/
 /simulation/generated/
 /deploy/generated/
 /external/tiny1c_sdk/libiruvc.so
+/assets/welfare/media/
 *.o
 *.ko
 *.exe

@@ -1,0 +1,48 @@
+Welfare local dog video import — 2026-12-06
+
+User supplied:
+dog videos/dog_relax_video1.mp4
+dog videos/dog_relaxvideo2.mp4
+
+Copied unchanged to assets/welfare/media/V10_dog_relax_1.mp4 and
+V11_dog_relax_2.mp4; verified source/destination SHA256 equality. Originals
+remain in place. Both H.264 1080p30 + AAC stereo, no transcode needed.
+MP4 durations 689.609 and 1023.957 seconds (Qt rounds first to 689608 ms).
+Short FFmpeg and real Qt silent decode verified picture + nonzero audio.
+Video 1 sampled frames: resting dogs with person operating white bowls.
+Video 2 sampled frames: forest and coastal scenes. Visible Bilibili watermarks
+are not treated as verified authorship or permission. No public redistribution
+was performed; attribution records user-provided local files, license unknown.
+
+New Beagle-only program:
+Welfare -> Animal: Beagle -> Beagle relaxation videos
+ID beagle_relaxation, V10 first 60 s -> V11 first 60 s, total 120 s.
+Both retain original sound (muted=false), preset gain 10 percent, no quiet
+interval. The existing 60-second segment policy remains; this is not full-length
+playback even though full files are stored. Both also appear in individual media.
+Original ZIP restore skips source_archive:null entries and preserves these files.
+Other hosts need the two imported local videos copied separately.
+
+Changes:
+simulation/config/welfare_media.json — 23 items, V10/V11 local additions
+simulation/config/welfare_programs.json — 8 programs, Beagle relaxation card
+src/svtrobo_swerve/test/welfare_media_decode_check.py — derive expected number
+  from catalog and support repeatable --media-id for targeted silent checks
+docs/welfare_media_player.md — usage, source handling and program length
+
+Validation:
+46 existing media/program/UI tests passed.
+Real Qt V10/V11 decode: video frames + audio buffers, no errors, no QAudioOutput.
+UI fixture: Beagle-only visibility, Studio presentation requested, V10 -> V11
+without quiet, completion after 120 s, Stop cancels remaining queue.
+Evidence: log/welfare_dog_import_20261206/ (manifest, hashes, sample frames,
+tests, decoder logs, UI smoke and refreshed desktop screenshot).
+
+Refreshed only the verified simulation-only Studio viewer, closed normally and
+restarted with --simulation-only --scenario dog --windowed --welfare. Left idle.
+No robot/CAN/ROS/service operation, automatic audio playback, or volume changes.
+No Git push. Preserved all prior working tree edits.
+
+Run after closing the current viewer:
+cd ~/svtrobo_4ws
+bash scripts/start_digital_twin.sh --simulation-only --scenario dog --windowed --welfare

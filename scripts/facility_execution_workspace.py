@@ -165,6 +165,11 @@ class FacilityExecutionIntegration:
     def active(self):
         return self.session is not None and self.session.active
 
+    def _voice_call(self, method, *values, **fields):
+        callback = getattr(self.workspace.window, '_voice_call', None)
+        if callback is not None:
+            return callback(method, *values, **fields)
+
     def _plan_ready(self, plan):
         self.clear_review('New laboratory plan selected', clear_alignment=False)
         self.workspace.adopt_lab_plan(plan)
@@ -226,6 +231,11 @@ class FacilityExecutionIntegration:
                                    result_dir=self.workspace.result_dir/'physical')
         session.review()
         self.session, self.adapter = session, adapter
+        reviewed=session.latest_status
+        review_event=('preview_passed' if reviewed.get('state')=='ready' and
+                      reviewed.get('can_start') is True else 'preview_failed')
+        self._voice_call('notify',review_event,context='planning',
+                         run_id=str(session.latest_status.get('run_id') or ''))
         self.review_context = self._identity(context)
         self.last_refresh = 0.
         self.tick(time.monotonic(), force=True)
@@ -243,6 +253,8 @@ class FacilityExecutionIntegration:
         self.workspace.travelled_m = 0.
         self.workspace.previous_xy = None
         self.session.start()
+        self._voice_call('notify','execution_requested',context='physical',
+                         run_id=str(self.session.latest_status.get('run_id') or ''))
         self.physical_display = True
         self.workspace.last_render = 0.
         self.tick(time.monotonic(), force=True)
@@ -250,6 +262,8 @@ class FacilityExecutionIntegration:
     def stop(self):
         if self.session is not None:
             self.session.cancel()
+            self._voice_call('notify','stop_requested',context='physical',
+                             run_id=str(self.session.latest_status.get('run_id') or ''))
 
     def tick(self, now, *, force=False):
         if self.closed or (not force and now-self.last_refresh < .2):
@@ -262,6 +276,7 @@ class FacilityExecutionIntegration:
         if self.session is not None:
             status, snapshot = self.session.snapshot()
             self.last_status = status
+            self._voice_call('observe_facility',status)
             if active and snapshot:
                 self.workspace.measured_snapshot = snapshot
             current = self.review_context == self._identity(self.ui.context())

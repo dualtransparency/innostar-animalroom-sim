@@ -110,7 +110,7 @@ class ModalityCard(QWidget):
     def _draw_image(self, painter, rect):
         painter.fillRect(rect, QColor('#080C0F'))
         if self.image is None:
-            self._text(painter, rect, 'No current frame', '#7D8C95', 8.5,
+            self._text(painter, rect, self.state.get('placeholder','No current frame'), '#7D8C95', 8.5,
                        align=Qt.AlignmentFlag.AlignCenter)
             return
         ratio = self.devicePixelRatioF()
@@ -195,7 +195,18 @@ class ModalityCards:
         for name, card in self.widgets.items():
             setattr(self, name, card)
         self.state = {}
+        self.camera_preview_enabled = True
         self.set_measured({})
+
+    def set_camera_preview(self, enabled):
+        self.camera_preview_enabled = bool(enabled)
+        if not enabled:
+            for key in ('rgb','depth','thermal'):
+                state = dict(self.state.get(key,{}),image_valid=False,
+                             label='CAMERA PREVIEW · OFF',placeholder='Preview off')
+                if key != 'thermal':state['valid'] = False
+                self.state[key] = state
+                self.widgets[key].set_data(state,None)
 
     def set_measured(self, snapshot, images=None, now_ns=None):
         now = time.monotonic_ns() if now_ns is None else now_ns
@@ -206,7 +217,7 @@ class ModalityCards:
         sources = _dict(original.get('modalities'))
 
         def image_for(key, valid):
-            return _image(images, key) if valid and _dict(refs.get(key)).get('valid') is True else None
+            return _image(images, key) if self.camera_preview_enabled and valid and _dict(refs.get(key)).get('valid') is True else None
 
         def label(source, valid, prefix='REAL SENSOR'):
             stamp = _dict(sources.get(source)).get('source_stamp_ns')
@@ -251,6 +262,10 @@ class ModalityCards:
                       secondary='Directions verified' if distance['direction_verified'] else 'Direction mapping unverified',
                       note='Four measured beams, not a complete obstacle map. Missing values stay unavailable.')
         self.state = dict(rgb=rgb, thermal=thermal, depth=depth, ranges=ranges)
+        if not self.camera_preview_enabled:
+            for key in ('rgb','thermal','depth'):
+                self.state[key].update(label='CAMERA PREVIEW · OFF',placeholder='Preview off',
+                                       image_valid=False,note='Studio previews paused; shared sensors and telemetry remain active.')
         for key, image in (('rgb', rgb_image), ('thermal', thermal_image), ('depth', depth_image), ('ranges', None)):
             self.widgets[key].set_data(self.state[key], image)
 

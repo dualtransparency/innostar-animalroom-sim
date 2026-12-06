@@ -1,0 +1,3 @@
+# Installed only into ~/.local/share/dengo/mirror-tools by the setup script.
+numpy==1.26.4
+opencv-python-headless==4.10.0.84

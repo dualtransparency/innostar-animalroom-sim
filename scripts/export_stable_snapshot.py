@@ -21,7 +21,8 @@ ROOT_FILES = ('.gitattributes','AGENTS.md','openarm_execute_report_trajectory.py
               'openarm_real_moveit_plan_execute.py')
 INTEGRATED_ROOT_FILES = ('Makefile','NOTICE.md','requirements.txt','requirements-build.txt',
                          'constraints.txt','pyproject.toml','setup.cfg')
-EXTERNAL = ('external/zed_depth_research','external/tiny1c_sdk')
+EXTERNAL = ('external/zed_depth_research','external/tiny1c_sdk',
+            'external/engineer_speech','external/welfare_mirror')
 MAINTENANCE = ('maintenance/peak_usb_20261205/source','maintenance/peak_usb_20261205/tests',
                'maintenance/peak_usb_20261205/bundle','maintenance/peak_usb_livepatch_20261205')
 SKIP_PARTS = {'.git','node_modules','__pycache__','.pytest_cache','generated','__MACOSX',
@@ -48,6 +49,10 @@ def vendored_manifest():
 
 
 def _excluded(rel):
+    # Stimulus media are distributed separately, regardless of file extension.
+    # Keep their manifest, restore instructions and generated UI art in source.
+    if rel.parts[:3] == ('assets', 'welfare', 'media'):
+        return True
     # .obj is also Wavefront geometry. Keep reviewed model trees, while still
     # excluding Windows/compiler objects elsewhere in the vendor toolchains.
     mesh_obj=rel.suffix.lower()=='.obj' and rel.parts[0] in ('robot','assets','URDF')
@@ -142,6 +147,7 @@ node_modules/
 /simulation/generated/
 /deploy/generated/
 /external/tiny1c_sdk/libiruvc.so
+/assets/welfare/media/
 *.o
 *.ko
 *.exe
@@ -162,7 +168,7 @@ node_modules/
     for rel in generated:
         p=destination/rel;entries.append(dict(path=rel,sha256=digest(p),bytes=p.stat().st_size,
                                             source_modified_for_release=True))
-    report=dict(schema_version=1,version='dengo-integrated-2026-12-05' if vendor else 'stable-2026-12-05',kind='dengo_source_snapshot',
+    report=dict(schema_version=1,version='dengo-pre-canfix-2026-12-06' if vendor else 'stable-2026-12-06',kind='dengo_source_snapshot',
         source_vendor_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         source_history_imported=False,source_workspace_modified=False,
         submodules=[] if vendor else [UPSTREAM],
@@ -171,8 +177,9 @@ node_modules/
         excluded=['runtime logs and recordings','build/install/virtualenv/cache/node_modules',
                   'duplicate archives and Windows installers','kernel binaries/toolchains/downloads',
                   'optional Tiny1-C SDK binary: restore from pinned source with hash verification',
+                  'Welfare stimulus media: restore separately using assets/welfare/MEDIA_MANIFEST.json',
                   'legacy configured password: empty in release copy','cloud API keys and agent private memory'],
-        validation_scope='Software snapshot; laboratory physical workflow still requires attended validation')
+        validation_scope='Pre-CAN-fix software snapshot; laboratory physical workflow still requires attended validation; peak_usb log storm unresolved')
     (destination/'RELEASE_MANIFEST.json').write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n')
     return report
 

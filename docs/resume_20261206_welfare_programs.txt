@@ -1,0 +1,70 @@
+Welfare scenario programs and integrated Studio playback — 2026-12-06
+
+REQUEST
+Replace mandatory Active choice / separate-display steps with operator-triggered
+scenario programs. Show meaningful audio playback evidence. Prepare a future
+navigation/observation trigger interface without connecting autonomous playback.
+
+IMPLEMENTED
+- Seven finite program definitions in simulation/config/welfare_programs.json:
+  routine listening, nature scenes, slow visual exploration, familiar sensory
+  option, quiet observation, familiar social imagery, still/motion/sound comparison.
+- Species-specific media, quiet intervals and limited segments run sequentially
+  after one explicit click. No startup playback, infinite looping or queue resume.
+- Active choice is now an optional observation field. Operator/program initiation
+  is recorded separately; clicking does not claim animal choice or a diagnosis.
+- MediaPresentation is a page of the existing Studio window. One click enters
+  fullscreen; Stop cancels the entire program; Back/Esc returns to Studio.
+- Decoded position, decoder state and bounded PCM RMS dBFS indicate media activity.
+  These do not measure sound at the speaker or animal. No fake level animations.
+- Fullscreen transition preserves existing mode, preview state and facility task.
+  Hidden 3D rendering is skipped; telemetry and original task lifecycle continue.
+- Pure WelfareTriggerSuggestions accepts typed timestamped context and confidence,
+  deduplicates events and returns suggestions only. No navigation/perception hook
+  is connected. Emotion labels are observation contexts, not treatment claims.
+
+FILES
+scripts/welfare_media.py, welfare_program.py, welfare_media_ui.py;
+scripts/twin_dashboard.py; scripts/animalroom_workspace.py (render visibility only);
+simulation/config/welfare_programs.json; docs/welfare_media_player.md;
+src/svtrobo_swerve/test/test_welfare_*.py and welfare_dashboard_ui_check.py.
+Before-change backups and validation evidence: log/welfare_program_20261206/.
+Prior work summary: docs/resume_20261205_welfare.txt (its mandatory-choice UI
+description is superseded by this update).
+
+VALIDATION
+- 61 policy/program/dashboard helper tests passed.
+- 14 Qt fake-clock/fake-decoder UI tests passed, including queued cancellation,
+  interval advancement, hide/exit behavior, static images and decoder failure.
+- 3 PCM numeric tests passed without audio output.
+- Integrated dashboard fixture passed: fullscreen, restored preview/mission,
+  navigation, fixed stop footer, isolated cleanup, no physical execute requests.
+- Native QtMediaBackend test prohibited QAudioOutput construction: MP3 position
+  advanced with finite measured PCM; V01 decoded 200 frames / 8 seconds with one
+  EOF. Close cleared the source and produced no subsequent callbacks.
+- Final fullscreen controls use an isolated dark stylesheet; scenario hints are
+  visible on the program buttons. Original cream/white contrast issue corrected.
+- Test state is temporary, unrelated to real observation records.
+
+BOUNDARIES
+No motor, CAN, ROS node, robot service, kernel driver, journald or rsyslog changes.
+No robot movement or speaker exposure tests. Existing gain caps remain unchanged.
+GUI deadline is not an independent watchdog against an operating-system freeze.
+No Git commit, push or publication for this update. Workspace has pre-existing
+modified and untracked files; preserve them.
+
+RUN
+Python/config update; no ROS build or service restart required.
+  cd ~/svtrobo_4ws
+  bash scripts/start_digital_twin.sh --simulation-only --scenario dog --windowed --welfare
+Choose species and click an experience card. Separate second display is optional.
+See docs/welfare_media_player.md for programs, evidence and future trigger schema.
+
+DESKTOP HANDOFF
+New simulation-only Studio opened with --scenario dog --windowed --welfare.
+Verified desktop X11 window Dengo / Robot Studio. No media was started by the
+agent. Startup log/report/screenshot are in log/welfare_program_20261206/.
+Native desktop first launch/normal close report: last_ui_error=null, player
+available=true/error=null/autoplay=false/motion_linked=false, hardware execution
+eligible=false. Corrected inherited light labels on the cream Welfare panel
+and relaunched; final desktop files use the desktop_final prefix.

@@ -177,6 +177,7 @@ class FacilityModalities(QWidget):
             QWidget#facilityData QProgressBar::chunk { background:#CA0000; }
         ''')
         self.state = {'simulation': {}, 'measured': {}}
+        self.camera_preview_enabled = True
         layout = QVBoxLayout(self)
         layout.setContentsMargins(10, 10, 10, 10)
         layout.setSpacing(9)
@@ -236,6 +237,16 @@ class FacilityModalities(QWidget):
                             simulation.get('distance'), simulation.get('images'))
         self.set_measured(measured.get('snapshot', measured), measured.get('images'), measured.get('now_ns'))
 
+    def set_camera_preview(self, enabled):
+        self.camera_preview_enabled = bool(enabled)
+        if not enabled:
+            for tiles in (self.sim_tiles,self.measured_tiles):
+                for tile in tiles.values():
+                    tile.set_image(None,'CAMERA PREVIEW · OFF','Preview off')
+            for group in ('simulation','measured'):
+                previous = self.state.get(group,{})
+                previous['images'] = {key:False for key in previous.get('images',{})}
+
     def set_simulation(self, status, pose, distance=None, images=None):
         status = _dict(status)
         measured = status.get('source') == 'measured_robot_feedback'
@@ -271,7 +282,7 @@ class FacilityModalities(QWidget):
                              (' · feedback stale / last pose only' if stale else ''))
         displayed, captures = {}, {}
         for key, tile in self.sim_tiles.items():
-            image = _decoded_image(images, key)
+            image = _decoded_image(images, key) if self.camera_preview_enabled else None
             metadata = _dict(_dict(images).get(key)) if image is not None else {}
             target = metadata.get('target_id')
             target = target if isinstance(target, str) and target else None
@@ -280,9 +291,10 @@ class FacilityModalities(QWidget):
             provenance = ('LAST INSPECTION CAPTURE · '+(target or 'target unknown')+'\n'+
                           (f't = {captured:.1f} s simulated' if captured is not None else 'capture time unknown'))
             description = 'Synthetic RGB' if key == 'rgb' else 'Ideal MuJoCo depth · metres'
-            tile.set_image(image, ('SYNTHETIC CAPTURE DISABLED · measured streams below' if measured else
+            tile.set_image(image, ('CAMERA PREVIEW · OFF' if not self.camera_preview_enabled else
+                                  'SYNTHETIC CAPTURE DISABLED · measured streams below' if measured else
                                   provenance+' · '+description if image is not None else 'SIMULATED · no inspection capture'),
-                           'No synthetic frame')
+                           'No synthetic frame' if self.camera_preview_enabled else 'Preview off')
             displayed[key] = image is not None
             captures[key] = {'available': image is not None, 'target_id': target,
                              'captured_sim_s': captured, 'source': 'simulation', 'live_feed': False}
@@ -306,13 +318,14 @@ class FacilityModalities(QWidget):
             stamp = ref.get('source_stamp_ns')
             age = (now-stamp)/1e9 if _finite(now) and _finite(stamp) else None
             metadata_ok = source['valid'] and ref.get('valid') is True and _finite(age) and 0 <= age <= FRESHNESS_S
-            image = _decoded_image(images, key) if metadata_ok else None
+            image = _decoded_image(images, key) if self.camera_preview_enabled and metadata_ok else None
             title = 'REAL SENSOR · '+source['note']
             if source['valid'] and not metadata_ok:
                 title += ' · image metadata unavailable'
             elif metadata_ok and image is None:
                 title += ' · image unavailable'
-            self.measured_tiles[key].set_image(image, title, 'No current measured frame')
+            self.measured_tiles[key].set_image(image,title if self.camera_preview_enabled else 'CAMERA PREVIEW · OFF',
+                                             'No current measured frame' if self.camera_preview_enabled else 'Preview off')
             displayed[key] = image is not None
         source_count = sum(source['valid'] for source in sources.values())
         aligned = self.state.get('simulation', {}).get('source') == 'measured_robot_feedback'

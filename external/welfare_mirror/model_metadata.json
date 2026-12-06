@@ -1,0 +1,30 @@
+{
+  "name": "YuNet human face detection 2023mar",
+  "repository": "https://github.com/opencv/opencv_zoo",
+  "commit": "48b10fa505aeb51fbd127fc60a5c660040e823b7",
+  "source_directory": "https://github.com/opencv/opencv_zoo/tree/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet",
+  "license": "MIT",
+  "retrieved_utc": "2026-12-06",
+  "runtime": "opencv-python-headless 4.10.0.84; NumPy 1.26.4; CPU only; one OpenCV thread",
+  "intended_use": "Human-face candidate testing only. Thermal performance unvalidated; no monkey or animal classifier; no identity recognition.",
+  "files": [
+    {
+      "filename": "face_detection_yunet_2023mar.onnx",
+      "bytes": 232589,
+      "sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+      "url": "https://media.githubusercontent.com/media/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"
+    },
+    {
+      "filename": "LICENSE.yunet",
+      "bytes": 1085,
+      "sha256": "c83b8120c50ccbd4c4f96edf53141bdd566ebb8f8e9227e415326aa1b1aba958",
+      "url": "https://raw.githubusercontent.com/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet/LICENSE"
+    },
+    {
+      "filename": "README.upstream.md",
+      "bytes": 3221,
+      "sha256": "a140c9e9574ff99d3dc1c435d5e8b5e60690dc91597e66387cbbb52be12cce4c",
+      "url": "https://raw.githubusercontent.com/opencv/opencv_zoo/48b10fa505aeb51fbd127fc60a5c660040e823b7/models/face_detection_yunet/README.md"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+Animal welfare audiovisual player — 2026-12-05
+
+USER REQUEST
+Implement the root-level 实验动物房视听交互方案.md and its supplied ZIP in the
+existing MuJoCo UI. No robot movement was performed during development.
+
+IMPLEMENTED
+- Welfare rail/page in both Studio and animal-room views; --welfare opens it
+  without playback. Existing Facility tab indices retained.
+- 10 MP3, 8 MP4 and 3 JPG assets extracted to assets/welfare/media with SHA256
+  verification; original scheme and HTML retain media attribution/licensing.
+- Species choices: rhesus, cynomolgus and beagle. V02 remains review-only and
+  unavailable for animal playback; V05 absent; V01/V03/V04 individually enabled.
+- Manual fresh-choice confirmation, clean animal display required, one segment,
+  30/60-second settings, <=60-second cap, >=60-second quiet interval, no loop,
+  autoplay, mission-trigger or cloud decision. S00 is a silent/dark control.
+- 5/10/20% digital gain, optional video mute, fixed media-stop footer, optional
+  clean animal fullscreen, operator mirror, local observation/no-choice history.
+- Escape/Space, EOF, deadline, panel hide, animal window close, operator minimize
+  and app exit stop media. Stop blanks/silences before saving logs.
+- Optional player failure is isolated from existing dashboard startup/cleanup.
+  Welfare page compacts motion controls but retains the robot-plan stop action.
+
+IMPLEMENTATION / DEPENDENCY
+scripts/welfare_media.py, scripts/welfare_media_ui.py,
+simulation/config/welfare_media.json, assets/welfare/,
+scripts/twin_dashboard.py and scripts/digital_twin_viewer.py integration.
+PySide6-Addons==6.8.3 added to the existing isolated viewer venv and requirements;
+Essentials/shiboken/system Python/ROS/kernel/driver unchanged. No service reload.
+No ROS rebuild needed for this Python UI change.
+
+OPERATOR GUIDE
+docs/welfare_media_player.md
+State/history: ~/.local/state/dengo/welfare/ (not in the source tree).
+Normal launch, close any existing viewer normally first:
+  bash scripts/start_digital_twin.sh --simulation-only --scenario dog --windowed --welfare
+Open animal display -> select content/settings -> confirm choice -> Start segment.
+No audio is played simply by opening the interface.
+
+VALIDATION
+Evidence directory: log/welfare_player_20261205/
+- 21 media files match the catalog's SHA256 values.
+- 18 audio/video files produced decoded in-memory audio buffers; 8 videos also
+  produced valid image frames. No QAudioOutput was constructed for this test.
+- 3 static images decode; S00 leaves output blank and never creates a decoder.
+- Policy and dashboard helper unit tests passed. Native Qt UI tests cover stop,
+  expiry, EOF, fresh choice, missing backend, social/mute, no-choice association.
+- Integrated fixture checks passed: Welfare navigation in Studio/Facility,
+  persistent stop footer, no robot command submission from media operations,
+  hidden-page stop, fullscreen scene preservation, media cleanup failure isolation.
+- Actual MuJoCo + Qt/EGL startup passed in --simulation-only mode with empty
+  telemetry fixture. Report has no UI error and player available/no autoplay.
+- The old facility_dashboard_ui_check.py still fails its line305 'disconnected'
+  notice-text assertion. Running the exact pre-change dashboard backup produces
+  the same failure; it is not a welfare regression. No control policy was changed
+  to satisfy this pre-existing assertion.
+- Changed Python files checked for AST syntax and LF line endings.
+
+LIMITATIONS
+No speaker/animal exposure test was performed; decoder verification is not
+room-level sound calibration or evidence of animal preference/welfare benefit.
+The 60-second software deadline uses the Qt event loop and media position;
+it is not an independent-process/hardware watchdog during an OS/UI freeze.
+The previous peak_usb logging mitigation remains as-is; this work does not
+modify CAN, motor/hand/lift control, drivers, journald or rsyslog configuration.
+No GitHub push or release publication was performed for this feature.

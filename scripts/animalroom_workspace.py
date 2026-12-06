@@ -68,9 +68,14 @@ class FacilityWorkspace(WorkspaceTools):
         self.plan = None
         self._pending_lab_plan = None
         self.run = None
+        self._voice_run_id = ''
+        self._voice_run_state = None
+        self._voice_planning_id = None
         self.previewing = False
         self.job = None
         self.measurement_stream = LatestMeasurements(snapshot_reader, image_reader, telemetry_dir)
+        self.camera_preview_enabled = bool(getattr(window,'camera_preview_enabled',True))
+        self.measurement_stream.set_images_enabled(self.camera_preview_enabled)
         self.measurement_sequence = 0
         self.measurement_presented = {}
         self.timings = FrameTimings()
@@ -115,6 +120,7 @@ class FacilityWorkspace(WorkspaceTools):
         self.map.setMinimumSize(70, 60)
         window.map_pages.addWidget(self.map)
         self.modalities = FacilityModalities()
+        self.modalities.set_camera_preview(self.camera_preview_enabled)
         data_scroll = QScrollArea()
         data_scroll.setWidgetResizable(True)
         data_scroll.setWidget(self.modalities)
@@ -170,6 +176,87 @@ class FacilityWorkspace(WorkspaceTools):
         self.measurement_timer.timeout.connect(lambda: self.refresh_measurements(time.monotonic()))
         self.measurement_timer.start(50)
 
+    def _voice(self, event, *, context='simulation', run_id=None, details=None):
+        callback = getattr(self.window, '_voice_call', None)
+        if callback is not None:
+            callback('notify', event, context=context,
+                     run_id=getattr(self,'_voice_run_id','') if run_id is None else run_id,details=details)
+
+    def set_camera_preview(self, enabled):
+        """Pause display bitmaps while keeping measured telemetry available."""
+        self.camera_preview_enabled = bool(enabled)
+        self.measurement_stream.set_images_enabled(self.camera_preview_enabled)
+        self.measured_images,self.measured_versions = {},{}
+        self.modalities.set_camera_preview(self.camera_preview_enabled)
+        self.last_render = 0.
+        self._forward_measured_strip()
+
+    def _observe_sim_voice(self, status):
+        if self.run is None or (getattr(self, 'execution', None) and self.execution.physical_display):
+            self._voice_run_state = None
+            return
+        state = status.get('state')
+        previous = self._voice_run_state
+        self._voice_run_state = state
+        if previous is not None and state != previous:
+            event = {'running':'sim_started', 'paused':'sim_paused', 'blocked':'sim_paused',
+                     'completed':'sim_completed', 'stopped':'sim_cancelled', 'failed':'sim_failed'}.get(state)
+            if state == 'running' and previous in ('paused', 'blocked'):
+                event = 'sim_resumed'
+            if event:
+                self._voice(event)
+        if status.get('source')=='simulation':
+            self._observe_sim_workflow_voice(status)
+            callback = getattr(self.window,'_voice_call',None)
+            if callback is not None:
+                callback('observe_simulation',self.run,status,run_id=self._voice_run_id)
+
+    def _observe_sim_workflow_voice(self, status):
+        """Output-only stage narration; errors never pause a simulated task."""
+        if status.get('source')!='simulation' or getattr(self,'pose',None) is None:
+            return
+        try:
+            if not hasattr(self,'_voice_narrator'):
+                from engineer_simulation_narration import SimulationNarrator
+                self._voice_narrator=SimulationNarrator()
+            for event in self._voice_narrator.observe(self.run,status,self.pose.scene):
+                self._voice(event['key'],details=event['details'])
+            if (status.get('state')!='running' or self.scenario not in ('dog','monkey') or
+                    status.get('stage') not in ('aim','door_close','settle','gesture','observe')):
+                return
+            engine=getattr(self.run,'current_run',None) or self.run
+            target=engine.plan.get('target',{})
+            identity=(getattr(self.run,'run_id',None),target.get('id'))
+            if getattr(self,'_voice_visibility_run',None)!=identity[0]:
+                self._voice_visibility_run=identity[0]
+                self._voice_animals_seen=set()
+                self._voice_animals_unconfirmed=set()
+                self._voice_visibility_at=0.
+            now=time.monotonic()
+            if identity in self._voice_animals_seen or now-self._voice_visibility_at<1.:
+                return
+            self._voice_visibility_at=now
+            probe=getattr(self,'_voice_visibility_probe',None)
+            if probe is None or probe.pose is not self.pose:
+                from engineer_sim_visibility import SimAnimalVisibility
+                probe=self._voice_visibility_probe=SimAnimalVisibility(self.pose)
+            result=probe.evaluate(target)
+            self._voice_visibility_result=result
+            details=dict(source='simulation',scenario=self.scenario,
+                         target_id=target.get('id'),compartment_id=target.get('compartment_id'),
+                         room_id=target.get('room_id'),visibility=result)
+            if (result.get('visible') is True and
+                    result.get('evidence')=='animal_surface_first_hit_in_camera_frustum'):
+                self._voice_animals_seen.add(identity)
+                details.update(visible=True,evidence='simulation_geometry',animal_label=result.get('animal_label'))
+                self._voice('sim_animal_visible',details=details)
+            elif (status.get('stage')=='observe' and status.get('observation_elapsed_s',0.)>=4.
+                  and identity not in self._voice_animals_unconfirmed):
+                self._voice_animals_unconfirmed.add(identity)
+                self._voice('sim_animal_unconfirmed',details=details)
+        except Exception as exc:
+            self._voice_narration_error=type(exc).__name__+': '+str(exc)[:160]
+
     def navigate_role(self, index):
         """Navigate the active context without stopping or replacing a mission."""
         if not self.active:
@@ -190,6 +277,7 @@ class FacilityWorkspace(WorkspaceTools):
 
     def _update_actions(self, status=None):
         status = status if status is not None else self.run.status() if self.run else {}
+        self._observe_sim_voice(status)
         self.presentation_status = status
         error = self.display_error
         if not error and not self.panel.error_label.isHidden():
@@ -224,6 +312,11 @@ class FacilityWorkspace(WorkspaceTools):
         if self.busy:
             return
         self.busy = True
+        planning = getattr(callback, '__name__', '') == '_planned'
+        planning_id = 'plan-'+str(time.monotonic_ns())
+        if planning:
+            self._voice_planning_id = planning_id
+            self._voice('planning_started',context='planning',run_id=planning_id)
         self.panel.set_loading(True, 'Working locally · robot outputs disconnected')
         self._update_actions()
         job = _Job(function, self.window)
@@ -235,15 +328,22 @@ class FacilityWorkspace(WorkspaceTools):
                 try:
                     callback(value)
                 except Exception as exc:
+                    if planning:
+                        self._voice('planning_failed',context='planning',run_id=planning_id)
                     if on_error is not None:
                         on_error()
                     self.panel.set_error(str(exc))
+                finally:
+                    if planning:self._voice_planning_id = None
                 self._update_actions()
         def failed(message):
             self.busy = False
             if self.closing:
                 return
             self.panel.set_loading(False)
+            if planning:
+                self._voice('planning_failed',context='planning',run_id=planning_id)
+                self._voice_planning_id = None
             if on_error is not None:
                 on_error()
             self.panel.set_error(message)
@@ -493,6 +593,9 @@ class FacilityWorkspace(WorkspaceTools):
             'Route checked against static proxy geometry. Preview or run in simulation; physical execution stays disconnected.')
         self._update_actions()
 
+        self._voice('planning_ready',context='planning',
+                    run_id=getattr(self,'_voice_planning_id','') or str(plan.get('plan_hash') or ''))
+
     def _start_run(self, preview):
         if self.busy or not self.pose or not self.plan:
             return
@@ -526,6 +629,8 @@ class FacilityWorkspace(WorkspaceTools):
             result_dir.mkdir(parents=True, exist_ok=False)
             save_plan(result_dir/'plan.json', self.plan)
         self.run = Run(self.plan, initial_joints=reference['joints'], result_dir=result_dir)
+        self._voice_run_id = 'simulation-'+str(time.monotonic_ns())
+        self._voice_run_state = self.run.status().get('state')
         self._set_obstacles(getattr(self.run, 'obstacles', self.plan.get('dynamic_obstacles', [])))
         self._active_route_revision = None
         self.previewing = preview
@@ -541,6 +646,7 @@ class FacilityWorkspace(WorkspaceTools):
         self.presentation_status = self.run.status()
         if hasattr(self, 'agent_assist'):
             self.agent_assist.run_started(self.run, self.plan, preview)
+        self._voice('preview_started' if preview else 'sim_started')
         self._update_actions()
 
     def preview(self):
@@ -701,7 +807,7 @@ class FacilityWorkspace(WorkspaceTools):
         moving = status.get('state') in ('running','recovering_obstacle') or bool(physical and self.execution.active)
         render_due = (self.last_render == 0. or
                       now-self.last_render >= (self.render_interval if moving else 1.))
-        render_due = render_due and not w.isMinimized()
+        render_due = render_due and not w.isMinimized() and not getattr(w, 'welfare_display_active', False)
         pending = list(getattr(self.run, 'capture_pending', [])) if self.run else []
         capture_due = (self.run is not None and not pending and not hasattr(self.run, 'capture_pending')
                        and not self.previewing and not self.capture_saved and
@@ -721,7 +827,8 @@ class FacilityWorkspace(WorkspaceTools):
             render_start = time.perf_counter()
             view = w.facility_view.currentData()
             observing = status.get('stage')=='observe'
-            camera = ('robot/dengo_left_estimated' if view=='camera' or view=='auto' and observing else w.camera)
+            camera = ('robot/dengo_left_estimated' if self.camera_preview_enabled and
+                      (view=='camera' or view=='auto' and observing) else w.camera)
             self.renderer.update_scene(self.pose.data, camera=camera, scene_option=w.option)
             self._draw_obstacles()
             pixels = self.renderer.render()
@@ -842,6 +949,7 @@ class FacilityWorkspace(WorkspaceTools):
                 'measured_images_presented': dict(self.measurement_presented),
                 'render_target_hz': 1./self.render_interval,
                 'camera_framing': getattr(self, 'camera_framing', None),
+                'camera_preview_enabled': self.camera_preview_enabled,
                 'status': self.run.status() if self.run else None}
 
     def refresh_measurements(self, now):

@@ -2,9 +2,9 @@
 
 Robot control, multimodal observation, MuJoCo simulation and task planning for a dual-arm mobile robot. The application keeps the existing Dengo desktop UI for both animal-room simulation and measured robot state.
 
-This is the **2026-12-05 stable software snapshot**. Existing robot functions have accumulated on-host testing; the new laboratory execution strategy has passed offline and simulation validation. Its new physical mission workflow still requires attended testing and deployment of the corresponding controller updates. A successful simulation is not a claim of verified physical dynamics or absolute localization.
+This is the **2026-12-06 pre-CAN-fix software snapshot**. It saves the latest Welfare interaction, engineer speech and camera-preview controls before USB-CAN maintenance. Existing robot functions have accumulated on-host testing; the new laboratory execution strategy has passed offline and simulation validation. Its new physical mission workflow still requires attended testing and deployment of the corresponding controller updates. A successful simulation is not a claim of verified physical dynamics or absolute localization. The recurring `peak_usb` kernel log storm is **not fixed by this snapshot**; the previously prepared logging-only driver bundle has not been applied.
 
-Repository: <https://github.com/dualtransparency/innostar-animalroom-sim> · stable branch: `stable/dengo-integrated-2026-12-05` · tag: `dengo-integrated-2026-12-05`.
+Repository: <https://github.com/dualtransparency/innostar-animalroom-sim> · snapshot branch: `stable/dengo-2026-12-06-pre-canfix` · tag: `dengo-pre-canfix-2026-12-06`.
 
 ## Original simulation and integrated robot
 
@@ -19,6 +19,9 @@ This repository preserves the original animal-room commit and files (`sim/`, `as
 - Dog and monkey animal-room scenes from a pinned upstream repository, route planning, inspection workflows, simulation obstacles and saved missions.
 - A configurable laboratory environment, manual map-to-odometry starting alignment, shared simulation/execution task steps, bounded local recovery and measured completion tracking.
 - A local-first PydanticAI harness using OpenRouter for selected semantic planning requests, structured context, bounded tools and scoped memory. Cloud models do not issue direct motor commands.
+- Welfare media programs with fullscreen video/audio, animated dog/monkey music displays, and a circular thermal-grayscale mirror game with optional lightweight face effects.
+- Local Mandarin engineer speech for task steps, progress, observation, obstacles and completion, with cached fixed messages and concise Dengo wording.
+- A persistent **Camera preview** switch that pauses GUI image decoding and display for RGB, depth and thermal cards. It does not turn off shared capture, safety inputs or Welfare camera consumers.
 
 Some ROS package, service and telemetry identifiers retain `svtrobo` for compatibility with the installed robot stack. The application is branded Dengo / Innostar Animal Care.
 
@@ -36,7 +39,7 @@ Do not install the GUI or agent dependencies into the ROS system Python. Do not 
 Use a new directory. Do not clone over, reset or replace a workspace that currently controls a robot. The following conventional destination assumes `~/svtrobo_4ws` does not already exist:
 
 ```bash
-git clone --branch stable/dengo-integrated-2026-12-05 \
+git clone --branch stable/dengo-2026-12-06-pre-canfix \
   https://github.com/dualtransparency/innostar-animalroom-sim.git ~/svtrobo_4ws
 cd ~/svtrobo_4ws
 python3 scripts/restore_release_dependencies.py --check
@@ -44,7 +47,7 @@ python3 scripts/restore_release_dependencies.py --check
 
 The repository is public at https://github.com/dualtransparency/innostar-animalroom-sim. Anyone can read or clone it; the owner and authorized collaborators can push changes. The animal-room source is included at `external/innostar-animalroom-sim` with a verified provenance manifest, pinned to `dualtransparency/innostar-animalroom-sim` commit `10c19679c8c9ff21efa1e45ae65de66c75efb38b`. Do not update it to a moving branch without reviewing adapter compatibility.
 
-The exploded whole-robot models are versioned as ordinary files. The model/source resource set is roughly a few hundred megabytes; no individual release file needs Git LFS. Duplicate CAD archives, generated models, recordings, caches and local virtual environments are excluded.
+The exploded whole-robot models are versioned as ordinary files. The model/source resource set is roughly a few hundred megabytes; no individual release file needs Git LFS. Duplicate CAD archives, generated models, recordings, caches and local virtual environments are excluded. Welfare stimulus videos, music and still images are supplied separately: restore the 23 files listed in [the media manifest](assets/welfare/MEDIA_MANIFEST.json) using [the restoration guide](assets/welfare/RESTORE_MEDIA.md). A fresh clone includes the player, programs and UI artwork, but cannot play those media until restored.
 
 ## Prepare the isolated GUI
 
@@ -65,6 +68,15 @@ bash scripts/setup_facility_agent.sh --check
 ```
 
 The default cloud credential file is `~/.config/dengo/openrouter.env`. Create it locally, keep it readable only by its owner (`0600`), and configure `OPENROUTER_API_KEY` there. Credentials and local agent memory are not part of this repository. See [the agent harness guide](docs/facility_agent_harness.md) for policy and model configuration.
+
+Optional local speech and mirror detection use their own environments under `~/.local/share/dengo/`; these commands do not play audio, open a camera or access robot devices:
+
+```bash
+bash scripts/setup_engineer_speech.sh
+bash scripts/setup_welfare_mirror.sh
+```
+
+Speech setup downloads the pinned voice model, verifies its hash and prepares fixed-message audio caches. Mirror setup verifies the included small YuNet model and installs its isolated CPU dependencies. The GUI requirements include Qt Multimedia (`PySide6-Addons`) for the Welfare player; reinstall the pinned requirements when updating an older GUI environment.
 
 ## Open simulation only
 
@@ -111,7 +123,7 @@ The exported legacy LinkerHand `setting.yaml` has an empty `PASSWORD` field. It 
 
 ## Validation and documentation
 
-The saved laboratory preview completed, including simulated pedestrian pause/resume. The loaded MuJoCo model passed a 189-pose static geometry screening with no collision candidates. New task runner, adapter, UI and related regression tests passed using fake physical feedback. No physical movement or control-service reload was performed for that laboratory software update.
+The saved laboratory preview completed, including simulated pedestrian pause/resume. The loaded MuJoCo model previously passed a 189-pose static geometry screening with no collision candidates. This update adds 164 passing engineer-speech checks, 14 laboratory/preview checks and five camera-toggle checks. Four offline mission scenarios and an audible dog-room run exercised the production simulation workflow. No robot movement was performed for this snapshot. See the release notes for validation limits and separately restored dependencies.
 
 Run the main offline checks without a second native MuJoCo model:
 
@@ -124,7 +136,11 @@ QT_QPA_PLATFORM=offscreen OPENBLAS_NUM_THREADS=1 \
   -s src/svtrobo_swerve/test -p 'test_motion_environment.py'
 ```
 
-- [Stable snapshot notes](docs/stable_release_20261205.md)
+- [Current snapshot notes and validation scope](docs/stable_release_20261206.md)
+- [Previous integrated snapshot notes](docs/stable_release_20261205.md)
+- [Welfare player and programs](docs/welfare_media_player.md)
+- [Thermal mirror game](docs/welfare_mirror_game.md)
+- [Engineer voice setup](docs/engineer_voice.md) and [language rules](docs/engineer_voice_language.md)
 - [Laboratory execution and starting alignment SOP](docs/laboratory_execution_sop.md)
 - [Digital twin quickstart](docs/digital_twin_quickstart.txt)
 - [Agent harness architecture](docs/facility_agent_harness.md)

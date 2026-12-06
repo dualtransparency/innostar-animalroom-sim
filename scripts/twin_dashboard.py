@@ -795,9 +795,12 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             self.last_pose_frame=None;self.pose_render_pending=True
             self.performance=FrameTimings()
             self.facility=None
+            self.welfare=None;self.welfare_tab_index=None;self.welfare_error=None
+            self.welfare_display_active=False;self.welfare_display_restore=None
             self.display_active=False;self.previous_geometry=None;self.previous_maximized=False
             settings_path=helpers.get('display_settings_path',Path.home()/'.config/svtrobo/twin-display.ini')
             self.display_settings=QSettings(str(settings_path),QSettings.Format.IniFormat)
+            self.camera_preview_enabled=self.display_settings.value('camera/preview_enabled',True,type=bool)
             self.social_state={};self.social_input={};self.display_state={}
             self.display_camera=pose.mj.MjvCamera();self.display_camera.lookat[:]=[0,0,.88]
             self.display_camera.distance=2.85;self.display_camera.azimuth=135;self.display_camera.elevation=-12
@@ -806,11 +809,25 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             self.current_proposal=None;self.compiled_program=None;self.compiled_key=None;self.await_preview_render=None;self.program_sampler=helpers.get('preview_program')
             self.route_reference_snapshot=None;self.route_template_id=None;self.ui_ready=False;self.last_execution_history=None;self.program_planned_trace=[]
             self.route_library_dir=Path(helpers.get('route_library_dir',Path.home()/'.local/share/svtrobo/routes'))
+            self.engineer_voice=None;self.engineer_voice_error=None
+            self._voice_preview_id=''
+            self._voice_preview_failure_id=None
+            try:
+                if 'engineer_voice_factory' in helpers:
+                    voice_factory=helpers['engineer_voice_factory']
+                else:
+                    from engineer_voice import EngineerVoice
+                    voice_factory=EngineerVoice
+                if voice_factory is not None:
+                    self.engineer_voice=voice_factory(self,
+                        settings_path=helpers.get('engineer_voice_settings_path'),
+                        enabled_default=helpers.get('engineer_voice_enabled',True))
+            except Exception as exc:self.engineer_voice_error=str(exc)[:200]
             self.build_ui()
             self.fullscreen_shortcut=QShortcut(QKeySequence('F11'),self)
-            self.fullscreen_shortcut.activated.connect(lambda:self.set_presentation(not self.display_active))
+            self.fullscreen_shortcut.activated.connect(self.toggle_selected_display)
             self.exit_display_shortcut=QShortcut(QKeySequence('Escape'),self)
-            self.exit_display_shortcut.activated.connect(lambda:self.set_presentation(False) if self.display_active else None)
+            self.exit_display_shortcut.activated.connect(self.exit_selected_display)
             self.ui_ready=True
             # Fixed render size; resizing the Qt window never recompiles a model/context.
             pose.model.vis.global_.offwidth=960
@@ -824,11 +841,55 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
                 planner=helpers.get('facility_planner'),result_dir=helpers.get('facility_results'),
                 snapshot_reader=lambda:read_snapshot(args.telemetry_dir,args.mapping),
                 image_reader=helpers.get('read_image_bytes'),telemetry_dir=args.telemetry_dir)
+            self.set_camera_preview(self.camera_preview_enabled,persist=False)
+            # Append after Facility so existing navigation indices remain stable.
+            # Welfare receives no motion client or mission callbacks. The mirror
+            # reads only existing thermal telemetry, never a camera/control handle.
+            welfare_page=QWidget();welfare_layout=QVBoxLayout(welfare_page)
+            welfare_layout.setContentsMargins(0,0,0,0);welfare_layout.setSpacing(6)
+            welfare_scroll=QScrollArea();welfare_scroll.setWidgetResizable(True)
+            welfare_layout.addWidget(welfare_scroll,1)
+            try:
+                from welfare_media_ui import WelfarePanel
+                self.welfare=WelfarePanel(self,session=helpers.get('welfare_session'),
+                    state_dir=helpers.get('welfare_state_dir'),
+                    backend_factory=helpers.get('welfare_backend_factory'),
+                    telemetry_dir=args.telemetry_dir,
+                    mirror_factory=helpers.get('welfare_mirror_factory'))
+                welfare_scroll.setWidget(self.welfare)
+                welfare_layout.addWidget(self.welfare.take_transport())
+                self.pages.addWidget(self.welfare.presentation)
+                self.welfare.presentation_requested.connect(lambda:self.set_welfare_presentation(True))
+                self.welfare.presentation.exit_requested.connect(lambda:self.set_welfare_presentation(False))
+            except Exception as exc:
+                self.welfare_error=str(exc)
+                unavailable=QLabel('Welfare player unavailable\n'+str(exc))
+                unavailable.setWordWrap(True);welfare_scroll.setWidget(unavailable)
+            self.welfare_tab_index=self.tabs.addTab(welfare_page,'Welfare')
             self.timer=QTimer(self);self.timer.timeout.connect(self.tick);self.timer.start(30)
             scenario=getattr(args,'scenario','studio')
             if scenario!='studio':QTimer.singleShot(0,lambda:self.facility.select_scene(scenario))
+            if getattr(args,'welfare',False):QTimer.singleShot(0,lambda:self.select_tab(4))
             if helpers.get('on_window_ready'):QTimer.singleShot(0,lambda:helpers['on_window_ready'](self))
             if args.duration_s:QTimer.singleShot(max(1,int(args.duration_s*1000)),self.close)
+        def _voice_call(self, method, *values, **fields):
+            """Optional, output-only UI observer; failure cannot change execution."""
+            if getattr(self,'engineer_voice',None) is None:return None
+            try:return getattr(self.engineer_voice,method)(*values,**fields)
+            except Exception as exc:
+                self.engineer_voice_error=str(exc)[:200]
+                return None
+        @staticmethod
+        def _voice_execution_id(request):
+            request=dict_value(request)
+            return ':'.join(str(value or '') for value in (
+                request.get('boot_id'),request.get('session_id'),
+                request.get('target_request_id') or request.get('request_id')))
+        def _voice_preview_failed(self, run_id=None):
+            run_id=self._voice_preview_id if run_id is None else str(run_id)
+            if run_id==self._voice_preview_failure_id:return
+            self._voice_preview_failure_id=run_id
+            self._voice_call('notify','preview_failed',context='planning',run_id=run_id)
         def build_ui(self):
             self.pages=ModePages();self.setCentralWidget(self.pages)
             workspace=QWidget();workspace.setObjectName('workspace');self.pages.addWidget(workspace)
@@ -841,12 +902,12 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             titles=QVBoxLayout();titles.setSpacing(3);titles.addWidget(label('Innostar Animal Care','brand'));titles.addWidget(label('Robot state · Route planning · Simulation','topSub'));bar.addLayout(titles);bar.addStretch()
             self.live_button=button('现场镜像',lambda:self.set_mode('live'),'mode');self.sim_button=button('仿真预览',lambda:self.set_mode('sim'),'mode')
             for b in (self.live_button,self.sim_button):b.setCheckable(True);bar.addWidget(b)
-            self.fullscreen_button=button('Display  F11',lambda:self.set_presentation(True),'mode');self.fullscreen_button.setIcon(dengo_icon('fullscreen',16,'ink'));bar.addWidget(self.fullscreen_button)
+            self.fullscreen_button=button('Display  F11',self.show_selected_display,'mode');self.fullscreen_button.setIcon(dengo_icon('fullscreen',16,'ink'));bar.addWidget(self.fullscreen_button)
             self.live_button.setChecked(True);self.connection=label('等待数据','pill');bar.addWidget(self.connection);outer.addWidget(top)
             body=QHBoxLayout();body.setContentsMargins(0,0,0,0);body.setSpacing(0);outer.addLayout(body,1)
             rail=QFrame();rail.setObjectName('rail');rail.setFixedWidth(92);rl=QVBoxLayout(rail);rl.setContentsMargins(8,20,8,16);rl.setSpacing(12)
             self.nav_buttons=[]
-            for index,(title,symbol) in enumerate((('Plan','route'),('Observe','activity'),('Actions','hand'),('Facility','map'))):
+            for index,(title,symbol) in enumerate((('Plan','route'),('Observe','activity'),('Actions','hand'),('Facility','map'),('Welfare','play'))):
                 b=DisplayToolButton();b.setText(title);b.setObjectName('railButton');b.setIcon(dengo_icon(symbol,26,'red'));b.setIconSize(QSize(26,26));b.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon);b.setCheckable(True);b.setMinimumSize(74,72);b.clicked.connect(lambda checked=False,i=index:self.select_tab(i));rl.addWidget(b);self.nav_buttons.append(b)
             self.nav_buttons[0].setChecked(True);rl.addStretch();rail_note=label('ROBOT\nWORKSPACE','topSub');rail_note.setAlignment(Qt.AlignmentFlag.AlignCenter);rl.addWidget(rail_note);body.addWidget(rail)
             main=QHBoxLayout();main.setContentsMargins(18,17,18,16);main.setSpacing(16);body.addLayout(main,1)
@@ -858,6 +919,12 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             self.facility_view.currentIndexChanged.connect(self.facility_camera_changed)
             self.facility_view.setToolTip('Simulation camera only; estimated CAD mounting')
             self.facility_view.setVisible(False);sh.addWidget(self.facility_view)
+            self.camera_preview_toggle=DisplayCheckBox('Camera preview')
+            self.camera_preview_toggle.setObjectName('cameraPreviewToggle')
+            self.camera_preview_toggle.setChecked(self.camera_preview_enabled)
+            self.camera_preview_toggle.setToolTip('Pause Studio RGB / depth / thermal previews and image decoding. Shared sensor acquisition, safety telemetry and Welfare remain active.')
+            self.camera_preview_toggle.toggled.connect(self.set_camera_preview)
+            sh.addWidget(self.camera_preview_toggle)
             self.follow=DisplayCheckBox('Follow');self.follow.setToolTip('Follow the robot with the camera');sh.addWidget(self.follow)
             for title,callback,symbol in (('Reset view',self.reset_camera,'reset'),('Capture',self.save_screenshot,'camera')):
                 control=button('',callback);control.setIcon(dengo_icon(symbol,18));control.setToolTip(ui_text(title));control.setFixedWidth(42);sh.addWidget(control)
@@ -897,6 +964,8 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             side=QWidget();side.setFixedWidth(420);side_layout=QVBoxLayout(side);side_layout.setContentsMargins(0,0,0,0);side_layout.setSpacing(8)
             self.build_operator_deck(side_layout)
             self.tabs=QTabWidget();self.tabs.currentChanged.connect(self.tab_changed);side_layout.addWidget(self.tabs,1);main.addWidget(side)
+            voice_panel=self._voice_call('panel')
+            if voice_panel is not None:side_layout.addWidget(voice_panel)
             overview=QScrollArea();overview.setWidgetResizable(True);holder=QWidget();cards=QVBoxLayout(holder);cards.setContentsMargins(0,5,6,0);cards.setSpacing(10)
             self.build_trial_card(cards)
             self.arms=Card('双臂  /  14 关节','角度来自真机反馈；模型方向与零位仍有候选项。');cards.addWidget(self.arms)
@@ -923,8 +992,50 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             self.tabs.setCurrentIndex(0);self.tabs.blockSignals(False);self.tab_changed(0)
             self.notice=label('模型动画不会自动执行；真机仅执行上方同一哈希、通过后台校验的当前计划。','warning',True);self.notice.setMaximumHeight(44);self.operator_layout.addWidget(self.notice)
             self.statusBar().showMessage(ui_text('DENGO  /  Live telemetry · Whole-body model · Waiting for fresh feedback'))
+        def show_selected_display(self):
+            if self.welfare is not None and self.tabs.currentIndex()==self.welfare_tab_index:
+                self.set_welfare_presentation(True)
+            else:self.set_presentation(True)
+        def toggle_selected_display(self):
+            if self.welfare_display_active:self.set_welfare_presentation(False)
+            elif self.display_active:self.set_presentation(False)
+            else:self.show_selected_display()
+        def exit_selected_display(self):
+            if self.welfare_display_active:self.set_welfare_presentation(False)
+            elif self.display_active:self.set_presentation(False)
+        def set_welfare_presentation(self,enabled):
+            """Media in this Studio window; never change robot/preview authority."""
+            enabled=bool(enabled)
+            if self.welfare is None or enabled==self.welfare_display_active:return
+            if enabled:
+                if self.map_dialog is not None:self.map_dialog.close()
+                self.welfare_display_restore=(self.pages.currentWidget(),self.saveGeometry(),
+                    self.isMaximized(),self.isFullScreen(),self.statusBar().isVisible())
+                self.welfare.set_presentation_active(True)
+                self.welfare_display_active=True
+                self.pages.setCurrentWidget(self.welfare.presentation)
+                self.statusBar().hide();self.showFullScreen();self.welfare.presentation.setFocus()
+            else:
+                # Clear first so an optional player's exit signal cannot recurse.
+                self.welfare_display_active=False
+                try:self.welfare.stop('presentation_exit')
+                except Exception as exc:self.welfare_error='Player exit: '+str(exc)
+                previous,geometry,maximized,fullscreen,status_visible=self.welfare_display_restore
+                self.pages.setCurrentWidget(previous)
+                self.welfare.set_presentation_active(False)
+                self.statusBar().setVisible(status_visible)
+                if fullscreen:self.showFullScreen()
+                else:
+                    self.showNormal();self.restoreGeometry(geometry)
+                    if maximized:self.showMaximized()
+                self.welfare_display_restore=None
+                self.last_render=0.
+                if self.facility is not None:self.facility.last_render=0.
         def set_presentation(self,enabled,*,persist=True):
             """Switch presentation only. No prepare/execute/stop request is sent."""
+            if self.welfare_display_active:
+                self.set_welfare_presentation(False)
+                if not enabled:return
             facility_active=self.facility is not None and self.facility.active
             enabled=bool(enabled)
             if enabled==self.display_active:return
@@ -957,7 +1068,30 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
         def measured_strip_visible(self):
             return bool(not self.display_active and not self.isMinimized() and self.bottom_panel.isVisible())
         def update_measured_strip(self,snapshot,images):
-            self.modality_cards.set_measured(snapshot,images)
+            self.modality_cards.set_measured(snapshot,images if self.camera_preview_enabled else {})
+        def set_camera_preview(self,enabled,*,persist=True):
+            """Local display policy; no camera handles, services or robot writes."""
+            self.camera_preview_enabled=bool(enabled)
+            self.camera_preview_toggle.blockSignals(True)
+            self.camera_preview_toggle.setChecked(self.camera_preview_enabled)
+            self.camera_preview_toggle.blockSignals(False)
+            self.image_cache,self.image_versions={},{}
+            self.modality_cards.set_camera_preview(self.camera_preview_enabled)
+            self.robot_display.set_camera_preview(self.camera_preview_enabled)
+            for tile in self.images.values():
+                tile.full_image=None;tile.clear();tile.setEnabled(self.camera_preview_enabled)
+                tile.setText('Waiting for current frame' if self.camera_preview_enabled else 'Camera preview off')
+            self.vision_image_labels['left'].setText('MONO RGB' if self.camera_preview_enabled else 'MONO RGB · PREVIEW OFF')
+            self.vision_image_labels['depth'].setText('DEPTH' if self.camera_preview_enabled else 'DEPTH · PREVIEW OFF')
+            item=self.facility_view.model().item(self.facility_view.findData('camera'))
+            if item is not None:item.setEnabled(self.camera_preview_enabled)
+            if not self.camera_preview_enabled and self.facility_view.currentData()=='camera':
+                self.facility_view.setCurrentIndex(self.facility_view.findData('orbit'))
+            if self.facility is not None:self.facility.set_camera_preview(self.camera_preview_enabled)
+            self.last_render=0.;self.last_strip_refresh=0.
+            if persist:
+                self.display_settings.setValue('camera/preview_enabled',self.camera_preview_enabled)
+                self.display_settings.sync()
         def refresh_map_caption(self):
             measured_facility=(self.facility is not None and self.facility.active and
                                self.facility.execution.physical_display)
@@ -990,7 +1124,7 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             self.robot_display.set_data(self.display_state,
                 images=self.image_cache)
         def build_operator_deck(self,layout):
-            panel=QFrame();panel.setObjectName('panel');deck=QVBoxLayout(panel);deck.setContentsMargins(12,10,12,10);deck.setSpacing(6)
+            panel=QFrame();self.operator_panel=panel;panel.setObjectName('panel');deck=QVBoxLayout(panel);deck.setContentsMargins(12,10,12,10);deck.setSpacing(6)
             self.plan_title=label('请选择动作或路线','section',True);self.plan_title.setFixedHeight(40);self.plan_title.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);deck.addWidget(self.plan_title)
             self.trial_preview_status=label('模型预览：等待当前计划','previewReadiness',True);deck.addWidget(self.trial_preview_status)
             self.trial_execution_status=label('真机执行：接口未就绪','executionReadiness',True);self.trial_execution_status.setFixedHeight(38);self.trial_execution_status.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);deck.addWidget(self.trial_execution_status)
@@ -1063,6 +1197,9 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
                     if not self.route_origin_current():raise ValueError('机器人已离开旧路线起点，请点击路线区“保留路线，从当前位置重新出发”，再预览校验；不会自动执行')
                     if not self.update_route_proposal():return
                 self.trial_client.select(self.current_proposal);request=self.trial_client.prepare();self.trial_requests.append(request)
+                self._voice_preview_id=request.get('request_id','')
+                self._voice_preview_failure_id=None
+                self._voice_call('notify','preview_started',context='planning',run_id=self._voice_preview_id)
                 self.compiled_program=None;self.compiled_key=None;self.await_preview_render=None;self.trial_execute_button.setEnabled(False)
                 self.trial_local_message='已提交只读编译校验；准备过程不会使能或转舵。';self.notice.setText(self.trial_local_message)
             except (OSError,ValueError,TypeError,KeyError) as exc:
@@ -1071,6 +1208,7 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
                 # read-only request. Keep its identity to consume the reply.
                 self.invalidate_program_preview(invalidate_client=not (pending and pending!=previous_prepare));self.stop_preview()
                 self.trial_local_message='准备未完成：'+str(exc);self.notice.setText(self.trial_local_message)
+                self._voice_preview_failed(pending or previous_prepare or '')
             self.refresh_trial()
         def load_compiled_preview(self,view):
             if self.display_active:return
@@ -1095,9 +1233,13 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             self.trial_execute_button.setEnabled(False)
             try:
                 self.set_mode('live');request=self.trial_client.execute();self.trial_requests.append(request)
+                self._voice_call('notify','execution_requested',context='physical',run_id=self._voice_execution_id(request))
                 self.trial_local_message='执行请求已提交 · 等待仲裁确认；不会自动重复。'
                 self.notice.setText('现场镜像：绿色为实测，蓝色为已编译计划。停止按钮、手柄 B 或实体急停可中止。')
-            except (OSError,ValueError,TypeError,KeyError) as exc:self.trial_local_message='本次点击未新增执行：'+str(exc)
+            except (OSError,ValueError,TypeError,KeyError) as exc:
+                self.trial_local_message='本次点击未新增执行：'+str(exc)
+                self._voice_call('notify','execution_rejected',context='physical',
+                    run_id=self._voice_execution_id(getattr(self.trial_client,'last_owned_execution',None)))
             self.refresh_trial()
         def stop_current_plan(self):
             if self.facility is not None and self.facility.active:return self.facility.stop()
@@ -1105,9 +1247,14 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             if self.trial_client is None:return
             try:
                 request=self.trial_client.stop()
-                if request:self.trial_requests.append(request)
+                if request:
+                    self.trial_requests.append(request)
+                    self._voice_call('notify','stop_requested',context='physical',run_id=self._voice_execution_id(request))
                 self.trial_local_message=('停止请求已提交 · 等待底盘与上身停止/保持确认。' if request else '执行器已确认停止，可选择并预览下一计划。')
-            except (OSError,ValueError,TypeError,KeyError) as exc:self.trial_local_message='停止请求未确认：'+str(exc)+'；必要时使用实体急停或手柄 B。'
+            except (OSError,ValueError,TypeError,KeyError) as exc:
+                self.trial_local_message='停止请求未确认：'+str(exc)+'；必要时使用实体急停或手柄 B。'
+                self._voice_call('notify','stop_request_failed',context='physical',
+                    run_id=self._voice_execution_id(dict_value(getattr(self.trial_client,'state',None))))
             self.robot_display.stop_button.setToolTip(ui_text(self.trial_local_message))
             self.robot_display.stop_status.setText(ui_text(self.trial_local_message))
             self.refresh_trial()
@@ -1116,11 +1263,19 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             if self.trial_client is None:return
             try:view=self.trial_client.poll()
             except (OSError,ValueError,TypeError,KeyError) as exc:
+                self._voice_call('observe_motion',{'connected':False,'input_connected':False,'state':{}})
+                self._voice_call('observe_physical_progress',{'connected':False,'state':{}},{})
                 self.trial_execute_button.setEnabled(False);self.trial_preview_button.setEnabled(False);self.trial_state_label.setText('计划接口不可用：'+str(exc))
                 self.trial_preview_status.setText('模型预览：接口不可用，当前校验状态未知');self.trial_execution_status.setText('真机执行：接口未就绪');self.trial_blocker_text.setPlainText(str(exc));self.trial_blocker_text.setVisible(True)
                 policy=range_policy_display({});self.trial_range_policy.setText(policy['summary']);self.route_policy_note.setText(policy['details']);return
-            self.trial_status=view;state=dict_value(view.get('state'));inputs=dict_value(view.get('inputs'));phase=state.get('phase');stage=state.get('stage')
+            self.trial_status=view;self._voice_call('observe_motion',view)
+            self._voice_call('observe_physical_progress',view,self.odom)
+            state=dict_value(view.get('state'));inputs=dict_value(view.get('inputs'));phase=state.get('phase');stage=state.get('stage')
             prepared=dict_value(view.get('prepared'));program=dict_value(view.get('program'))
+            if (view.get('connected') is True and self._voice_preview_id and
+                    (view.get('prepare_error') or
+                     prepared.get('prepare_request_id')==self._voice_preview_id and prepared.get('eligible') is False)):
+                self._voice_preview_failed()
             if not program and self.compiled_program is not None:
                 # A retired backend session must not leave a checked preview
                 # animating in this window. Preserve the user's route draft.
@@ -1129,6 +1284,7 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             try:self.load_compiled_preview(view)
             except (ImportError,OSError,ValueError,TypeError,KeyError) as exc:
                 self.trial_local_message='本地预览拒绝：'+str(exc);self.await_preview_render=None;self.trial_execute_button.setEnabled(False)
+                self._voice_preview_failed()
             self.trial_preview_button.setEnabled(view.get('can_prepare') is True);self.play_button.setEnabled(view.get('can_prepare') is True)
             current_key=(state.get('session_id'),prepared.get('ticket_id'),prepared.get('plan_hash'))
             self.trial_execute_button.setEnabled(view.get('can_execute') is True and self.compiled_key==current_key and self.await_preview_render is None)
@@ -1243,6 +1399,11 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             layout.addWidget(button('仅演示底盘轨迹（不校验执行）',self.start_route))
             self.speed.valueChanged.connect(self.route_settings_changed);self.route_cue.toggled.connect(self.route_settings_changed);self.route_name.textEdited.connect(self.route_settings_changed)
         def select_tab(self,index):
+            if self.welfare_display_active:self.set_welfare_presentation(False)
+            if index==4 and self.welfare_tab_index is not None:
+                self.tabs.setCurrentIndex(self.welfare_tab_index)
+                self.tab_changed(self.welfare_tab_index)
+                return
             handled=self.facility is not None and self.facility.navigate_role(index)
             if not handled:self.tabs.setCurrentIndex(index)
             self.tab_changed(self.tabs.currentIndex())
@@ -1253,7 +1414,16 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             getattr(target,action)(*values)
         def tab_changed(self,index):
             role=self.facility.role_for_tab(index) if self.facility is not None and self.facility.active else index
+            if index==self.welfare_tab_index:role=4
+            elif role==4:role=-1  # Facility Data is not the Welfare rail action.
             for i,b in enumerate(self.nav_buttons):b.setChecked(i==role)
+            # Make room for the media controls while retaining the existing
+            # robot-stop action. Visibility changes never submit motion requests.
+            for control in (self.plan_title,self.trial_preview_status,self.trial_execution_status,
+                            self.trial_preview_button,self.trial_execute_button):
+                control.setVisible(role!=4)
+            if hasattr(self,'notice'):self.notice.setVisible(role!=4)
+            self.trial_stop_button.setText('Stop robot plan' if role==4 else '停止计划')
             if hasattr(self,'route_editor'):self.refresh_map_editable()
         def set_mode(self,mode):
             if self.facility is not None and self.facility.active:
@@ -1529,6 +1699,11 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
         def refresh_images(self, measurements=None):
             # Read double-buffered JPEGs immediately after their metadata, before
             # rendering can stall the Qt thread long enough for paths to rotate.
+            if not self.camera_preview_enabled:
+                self.image_cache,self.image_versions={},{}
+                for tile in self.images.values():
+                    tile.full_image=None;tile.clear();tile.setText('Camera preview off')
+                return
             refs=dict_value(dict_value(self.snapshot).get('image_refs'));decoded={};versions={}
             if measurements is not None:
                 decoded,versions=dict(measurements[1]),dict(measurements[2])
@@ -1557,6 +1732,7 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
                     tile.clear();tile.setText('热像数据不可用' if eye=='thermal' else '深度暂不可用' if eye=='depth' else '相机数据不可用')
                 else:tile.setPixmap(QPixmap.fromImage(image).scaled(340 if eye=='thermal' else 162,190 if eye=='thermal' else 92,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
         def show_camera(self,eye):
+            if not self.camera_preview_enabled:return
             image=self.images[eye].full_image
             if image is None:return
             dialog=QDialog(self);dialog.setWindowTitle(ui_text({'left':'左眼 RGB','depth':'CPU 双目深度估计','thermal':'Tiny-1C 热红外'}[eye]+' · 当前帧'));layout=QVBoxLayout(dialog)
@@ -1594,6 +1770,7 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
                 self.sim_trace=self.sim_trace[-2000:]
         def tick(self):
             now=time.monotonic();dt=min(.1,max(0.,now-self.last_tick));self.last_tick=now
+            self._voice_call('set_media_busy',bool(self.welfare is not None and self.welfare.is_busy))
             try:
                 if self.facility is not None:self.facility.refresh_measurements(now)
                 if self.facility is not None and self.facility.active:
@@ -1642,7 +1819,7 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
                     xyz=frame['base_pose']['xyz'];self.camera.lookat[:]=[xyz[0],xyz[1],xyz[2]+.88]
                 trial_running=dict_value(self.trial_status.get('inputs')).get('execution_enabled') is True
                 render_period=1/(8 if trial_running else 12) if self.pose_render_pending or self.preview_playing else 1.
-                if not self.isMinimized() and (self.last_render==0 or now-self.last_render>=render_period):
+                if not self.welfare_display_active and not self.isMinimized() and (self.last_render==0 or now-self.last_render>=render_period):
                     render_start=time.perf_counter()
                     if self.display_active and frame.get('base_pose'):
                         xyz=frame['base_pose']['xyz'];self.display_camera.lookat[:]=[xyz[0],xyz[1],xyz[2]+.88]
@@ -1657,8 +1834,10 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
                         expected=self.await_preview_render
                         try:
                             self.trial_client.mark_preview_checked(expected[2],expected_key=expected);self.await_preview_render=None;self.trial_local_message='同一编译计划已完成关键帧校验并显示。'
+                            self._voice_call('notify','preview_passed',context='planning',run_id=self._voice_preview_id)
                         except (OSError,ValueError,TypeError,KeyError) as exc:
                             self.await_preview_render=None;self.trial_client.invalidate_preview();self.trial_local_message='本地预览拒绝：'+str(exc)
+                            self._voice_preview_failed()
                 if self.measured_strip_visible() and now-self.last_strip_refresh>=.2:
                     self.update_measured_strip(self.snapshot or {},self.image_cache);self.last_strip_refresh=now
                 if self.snapshot and now-self.last_cards>=.5:
@@ -1694,6 +1873,10 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
             if self.closed:return
             self.closed=True
             if hasattr(self,'timer'):self.timer.stop()
+            self._voice_call('close')
+            if self.welfare is not None:
+                try:self.welfare.close_player()
+                except Exception as exc:self.welfare_error='Player shutdown: '+str(exc)
             facility_report=self.facility.report() if self.facility is not None else None
             if self.facility is not None:self.facility.close()
             if self.trial_client is not None:self.trial_client.close()
@@ -1706,6 +1889,12 @@ def run_dashboard(args, pose, buffer, read_snapshot, start, *, helpers=None):
                 preview_kind=self.preview_kind,preview_elapsed_s=self.preview_elapsed,simulated_trace_xy=self.sim_trace,
                 last_ui_error=self.error,hardware_execution_eligible=False)
             report['facility_simulation']=facility_report
+            report['welfare_player']={'available':self.welfare is not None,
+                'error':self.welfare_error,'autoplay':False,'motion_linked':False,
+                'studio_fullscreen':self.welfare_display_active}
+            report['engineer_voice']={'available':self.engineer_voice is not None,
+                'status':self._voice_call('status') if self.engineer_voice is not None else None,
+                'integration_error':self.engineer_voice_error,'output_only':True}
             report['performance']=self.performance.report()
             report['display_modalities']=dict_value(self.snapshot).get('modalities',{})
             report['display_snapshot_error']=dict_value(self.snapshot).get('presentation_error')

@@ -600,7 +600,28 @@ class RobotDisplay(QWidget):
         bottom.addWidget(shortcut)
         layout.addLayout(bottom)
         self.presentation_source = None
+        self.camera_preview_enabled = True
         self.set_data({})
+
+    def set_camera_preview(self, enabled):
+        self.camera_preview_enabled = bool(enabled)
+        self.camera_images['left'].placeholder = 'Waiting for RGB image' if enabled else 'Camera preview off'
+        self.depth_image.placeholder = 'Waiting for depth image' if enabled else 'Camera preview off'
+        self.thermal_image.placeholder = 'Waiting for thermal image' if enabled else 'Camera preview off'
+        if not enabled:
+            self.last_display_images = {}
+            self._show_camera_preview_off()
+
+    def _show_camera_preview_off(self):
+        for image in (self.camera_images['left'],self.depth_image,self.thermal_image):
+            image.placeholder = 'Camera preview off'
+            image.set_image(None)
+            image.update()
+        for label in (self.rgb_status,self.depth_status,self.thermal_status):
+            label.setText('Preview off')
+        for note in (self.rgb_note,self.depth_note,self.thermal_note):
+            note.setText('Studio preview paused · sensor acquisition unchanged')
+        self.camera.set_badge('Camera preview off',False)
 
     def set_robot_image(self, image):
         self.robot_image.set_image(image)
@@ -661,6 +682,8 @@ class RobotDisplay(QWidget):
         status = status if isinstance(status, dict) else {}
         frame = frame if isinstance(frame, dict) else {}
         images = images if isinstance(images, dict) else {}
+        if not self.camera_preview_enabled:
+            images = {}
         measured = status.get('source') == 'measured_robot_feedback'
         if measured:
             from twin_display_state import build_display_state
@@ -787,11 +810,15 @@ class RobotDisplay(QWidget):
         self.health.setText('●  SIMULATION / '+str(scenario or 'FACILITY').upper())
         self.health.setStyleSheet('color: #3E628C;')
         self.stop_button.setEnabled(state in ('running', 'paused', 'blocked'))
+        if not self.camera_preview_enabled:
+            self._show_camera_preview_off()
 
     def refresh_vision(self, *_):
         if self.presentation_source == 'simulation':
             return
         state, images = self.last_display_state, self.last_display_images
+        if not self.camera_preview_enabled:
+            images = {}
         camera = state.get('camera') or {}
         depth = state.get('depth') or {}
         depth_pair = (depth.get('valid') is True and depth.get('image_valid') is True
@@ -824,11 +851,13 @@ class RobotDisplay(QWidget):
         self.thermal_note.setText(thermal.get('note') or 'Waiting for fresh thermal data')
         visible_count = int(rgb_visible) + int(depth_pair) + int(thermal_visible)
         self.camera.set_badge(f'{visible_count}/3 streams', rgb_visible and depth_pair and thermal_visible)
+        if not self.camera_preview_enabled:
+            self._show_camera_preview_off()
 
     def set_data(self, state, images=None, *, presentation_source='measured'):
         self._set_presentation_source(presentation_source)
         state = state if isinstance(state, dict) else {}
-        self.last_display_state, self.last_display_images = state, images or {}
+        self.last_display_state, self.last_display_images = state, (images or {}) if self.camera_preview_enabled else {}
         self.refresh_vision()
         odom = state.get('odometry') or {}
         self.trail.data = odom

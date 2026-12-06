@@ -1,0 +1,32 @@
+{
+  "voice": "zh_CN-huayan-medium",
+  "language": "zh-CN",
+  "speakers": 1,
+  "sample_rate": 22050,
+  "source_repository": "https://huggingface.co/rhasspy/piper-voices",
+  "revision": "a6a610ca99eea18a5730d7db5b46ad129b80d5ac",
+  "runtime": "piper-tts==1.3.0",
+  "runtime_license": "GPL-3.0-or-later",
+  "dataset_license": "Unknown (upstream MODEL_CARD)",
+  "model_license_note": "Repository metadata advertises MIT, but voice MODEL_CARD says dataset license Unknown; do not infer verified training-data rights.",
+  "files": [
+    {
+      "filename": "zh_CN-huayan-medium.onnx",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/a6a610ca99eea18a5730d7db5b46ad129b80d5ac/zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx",
+      "sha256": "9929917bf8cabb26fd528ea44d3a6699c11e87317a14765312420be230be0f3d",
+      "size_bytes": 63201294
+    },
+    {
+      "filename": "zh_CN-huayan-medium.onnx.json",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/a6a610ca99eea18a5730d7db5b46ad129b80d5ac/zh/zh_CN/huayan/medium/zh_CN-huayan-medium.onnx.json",
+      "sha256": "d521dc45504a8ccc99e325822b35946dd701840bfb07e3dbb31a40929ed6a82b",
+      "size_bytes": 4822
+    },
+    {
+      "filename": "MODEL_CARD",
+      "url": "https://huggingface.co/rhasspy/piper-voices/resolve/a6a610ca99eea18a5730d7db5b46ad129b80d5ac/zh/zh_CN/huayan/medium/MODEL_CARD",
+      "sha256": "25d7d8f7a03e9382e629c5c4f074176e7ca84e08be12a873022e91fcac98c2c7",
+      "size_bytes": 276
+    }
+  ]
+}

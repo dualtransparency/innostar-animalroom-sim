@@ -1,0 +1,70 @@
+Welfare full-length playback and animal display — 2026-12-06
+
+Latest user requirements implemented
+- Audio/video full-file mode replaces the arbitrary 60-second and 15-minute
+  sequence limits. All existing audiovisual preset steps now playback_mode=full.
+  V10+V11 full length is 1713.566 seconds, approximately 28 min 34 s.
+- Full mode waits for actual decoder EOF; time spent loading/stalled is not
+  subtracted from file playback. Manual selection defaults Full track; timed
+  excerpts remain explicit choices. Static images / Quiet observation retain
+  their finite authored times. No automatic loop or restart.
+- Fullscreen animal display is black with no permanent text, logo, controls,
+  meters or progress bar. Music shows a large native-vector dog or macaque with
+  independent limb/head/ear/tail motion, smooth mouth movement and blinking.
+- Tap reveals operator control overlay for 5 seconds. Overlay does not resize
+  canvas. Esc/Space and ordinary stop/back controls retain stopping behavior.
+- Fullscreen/second-screen video uses aspect-preserving cover with edge crop;
+  no stretch. Operator preview uses contain.
+- Shared 33 ms animation timer runs only for active music. Animation epoch and
+  canvas survive continuous audio track changes, avoiding blank-frame flashes.
+  Rendering has no filesystem I/O, decoder access or robot references.
+- Actual Qt EOF callback is deferred one event turn and guarded by source
+  generation to prevent stale or duplicate EOF advancing replacement playback.
+- Audio remains a single Qt decoder: smooth visual continuity is verified;
+  sample-accurate gapless audio or audio beat/lip synchronization is not claimed.
+
+Volume
+- User explicitly requested SYSTEM output 100 percent. Default USB Jieli
+  CD002-AUDIO sink verified and explicitly set to 100 percent / 0 dB both channels.
+- module-device-restore and module-stream-restore are loaded. No application or
+  desktop startup setting forcing 80 percent was found.
+- Preset gain10 / manual gain20 and selectable5/10/20 remain separate from system
+  master volume, preserving the already working level. This distinction was
+  communicated. No audible test or new automatic playback was performed.
+
+Main changes
+scripts/welfare_media.py: resolve_playback, full/timed session state,
+  update_playback memory-only decoder progress, time_limit_reached status.
+scripts/welfare_program.py: resolve full lengths, remove 60 s/900 s caps.
+simulation/config/welfare_media.json, welfare_programs.json: full defaults.
+scripts/welfare_media_ui.py: clean overlays, proportional cover, continuous
+  animation timer, actual duration/progress, EOF handoff generation guard.
+scripts/welfare_music_ui.py: articulated code-native characters.
+docs/welfare_media_player.md: updated current usage and limits.
+Old generated animal PNGs and user media remain untouched.
+
+Verification
+- 21 media policy tests, 12 program tests, 19 UI tests, 6 output tests passed.
+- Dashboard integration fixture passed (no physical execution client).
+- Native Qt smoke with QAudioOutput construction forbidden passed:
+  V10 stays playing past simulated 10000-second wall-clock advance; actual
+  decoder EOF after seek-near-end advances V10 -> V11 exactly once; V11 EOF
+  completes; A06 -> A07 keeps animation epoch and never sends null frame;
+  manual stop cancels remainder, clears frame and stops animation timer.
+  These are targeted EOF tests, not a full 28-minute endurance playback.
+- 360-frame 1280x720 renderer benchmark: mean3.61 ms, P95 4.85 ms, max8.18 ms.
+  This is renderer timing, not a whole-system loaded benchmark.
+- Black backgrounds, legibility of revealed overlay and video cover inspected.
+  AST/LF/JSON passed.
+- Evidence: log/welfare_animal_display_20261206/ including silent MP4 previews,
+  screenshots, tests and native_full_result.json.
+
+Runtime
+Only verified simulation-only Studio was closed normally and reopened with
+--simulation-only --scenario dog --windowed --welfare. Left idle, no autoplay.
+No robot motion, CAN/ROS/driver/service edits, system restart or Git push.
+
+Run after closing the existing viewer:
+cd ~/svtrobo_4ws
+bash scripts/start_digital_twin.sh --simulation-only --scenario dog --windowed --welfare
+Python/config-only update; no ROS compilation required on this host.
